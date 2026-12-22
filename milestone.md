@@ -114,7 +114,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 
 | ID | Sprint | Outcome | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| S00 | Planning baseline | Decisions, references, and sprint protocol are versioned | — | Not started |
+| S00 | Planning baseline | Decisions, references, and sprint protocol are versioned | — | Done |
 | S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Not started |
 | S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01 | Not started |
 | S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Not started |
@@ -231,6 +231,8 @@ Occurs after S22. Requires all v1 flows, launch policies, operational checks, an
 - The next permitted action is S01 contract work only.
 
 **Evidence:** Document links and accepted review note.
+
+**Stop gate:** S00 must be accepted before any S01 work begins. After acceptance, stop; the next permitted action is the S01 contract pass only, and acceptance of S00 does not authorize S01 implementation.
 
 ---
 
@@ -1022,7 +1024,7 @@ Update this table only during sprint closeout.
 
 | Sprint | Status | Decision/evidence links | Known follow-ups |
 | --- | --- | --- | --- |
-| S00 | Not started | — | — |
+| S00 | Done | [Closeout review](docs/reviews/s00-closeout.md); [UI reference](docs/references/ui-reference.md); [decision register](docs/decisions/README.md) | Next permitted action: S01 contract pass only |
 | S01 | Not started | — | — |
 | S02 | Not started | — | — |
 | S03 | Not started | — | — |
