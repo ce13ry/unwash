@@ -1,0 +1,1086 @@
+# Unwash Feature-Based Implementation Roadmap
+
+Status: Working draft v0.1  
+Planning model: Feature-based sprints; no calendar estimates  
+Product authority: `features.md`  
+Technical authority: `specs.md`  
+
+This roadmap converts the product and technical specifications into small, independently verifiable increments. It is intentionally structured to prevent a single prompt, branch, or implementation pass from attempting the entire application.
+
+## AI agent usage contract
+
+**Primary audience:** AI agents planning, implementing, reviewing, and verifying the project. This file is the operational control document for implementation scope.
+
+- Read `features.md`, `specs.md`, this roadmap, and relevant accepted decision records before starting a sprint pass.
+- Work on exactly one active sprint and one named bounded pass. Do not begin a later pass or sprint because the current work finished early.
+- Treat dependencies, exclusions, acceptance criteria, stop gates, and the global definitions of ready/done as enforceable constraints.
+- Do not mark work complete from code inspection alone when the sprint requires tests, browser verification, human content review, capacity evidence, or a decision record.
+- Update sprint status and evidence only during an authorized closeout pass. Never mark a sprint `Done` while required evidence or acceptance criteria remain incomplete.
+- Preserve unrelated user work and avoid speculative refactors outside the active sprint.
+- If required information is missing, distinguish a genuine blocker from a decision that is explicitly scheduled for a later sprint. Do not resolve either by silently expanding scope.
+- The prompt-boundary templates in Section 10 are the default execution format for future implementation sessions.
+
+## 1. How to use this roadmap
+
+### Authority and change control
+
+Use the following precedence when requirements conflict:
+
+1. The user's current explicit decision.
+2. Accepted product behavior in `features.md`.
+3. Accepted technical decisions in `specs.md`.
+4. The active sprint's acceptance criteria.
+5. Proposed technical mechanisms and examples.
+
+Preserve product invariants, but question mechanisms when implementation evidence shows a better option. Material deviations must update the relevant document before implementation continues.
+
+A material deviation includes:
+
+- Changing authentication, database, hosting, API style, or mobile strategy.
+- Changing a lesson, review, placement, milestone, or character-lifecycle rule.
+- Changing the versioned curriculum format after content has been authored.
+- Removing authorization, idempotency, transactional, accessibility, or retention protections.
+- Expanding v1 scope into an item explicitly deferred by `features.md` or `specs.md`.
+
+### Sprint execution protocol
+
+Only one sprint may be active at a time. Within a sprint, execute only one bounded pass at a time:
+
+1. **Contract pass:** Confirm assumptions, finalize relevant data/API/UI contracts, fixtures, and acceptance tests.
+2. **Domain pass:** Implement and test framework-neutral rules and state transitions.
+3. **Persistence/API pass:** Implement migrations, queries, transactions, authorization, validation, and API procedures.
+4. **UI pass:** Implement the smallest complete user experience for the sprint.
+5. **Verification pass:** Run automated tests, manually exercise the user flow, inspect responsive/accessibility behavior, and collect evidence.
+6. **Closeout pass:** Update documentation, record decisions, mark checklist items, and stop.
+
+Not every sprint needs all six passes. Discovery sprints may stop after contract/evidence review. A prompt should name the sprint and pass it is allowed to perform. It must not begin a later pass or sprint without a new instruction.
+
+### Status vocabulary
+
+- `Not started`: No implementation work accepted.
+- `Contracting`: Assumptions and contracts are being finalized.
+- `Implementing`: Approved implementation is in progress.
+- `Verifying`: Scope is implemented and being tested/reviewed.
+- `Blocked`: A named external decision or dependency prevents progress.
+- `Done`: Acceptance criteria and the sprint gate have passed.
+
+### Global definition of ready
+
+A sprint may enter `Implementing` only when:
+
+- Its user-visible or evidence-producing outcome is clear.
+- Dependencies are `Done`.
+- Included and excluded scope are understood.
+- Relevant product rules are linked.
+- Required schema/API decisions for that sprint are recorded.
+- Test fixtures and acceptance criteria are concrete.
+- No unresolved decision could materially change the implementation.
+
+### Global definition of done
+
+A sprint is `Done` only when:
+
+- Every acceptance criterion passes.
+- Required automated tests pass locally and in CI where available.
+- The primary flow and specified failure/retry states are manually verified.
+- New user-owned data is authorized and validated server-side.
+- Responsive and keyboard behavior is checked for new UI.
+- Free-tier/storage/request impact is reviewed when applicable.
+- Documentation and the decision register reflect the implementation.
+- No known critical or high-severity defect remains.
+- The closeout explicitly states that the next sprint has not begun.
+
+## 2. Product-wide guardrails
+
+Every sprint must preserve these rules unless `features.md` is deliberately revised:
+
+- The MVP is a mobile-first responsive web application.
+- Account creation/sign-in is required before onboarding.
+- Simplified and Traditional Mandarin are separate learning tracks.
+- Script track and confirmed placement become locked when learning begins.
+- Lessons introduce 5–10 new characters Monday–Saturday; Sunday is review-only.
+- Only one scheduled lesson/review is available per local calendar day.
+- Lesson progress persists at section checkpoints, not after every card.
+- Lock-In Review requires three correct passes per new character within the current section.
+- Practice never automatically demotes a character.
+- Users retain control over manual re-queue decisions.
+- Curriculum releases and already-assigned lesson items are immutable.
+- Audio never autoplays and every published pronunciation is explicitly defined and human-reviewed.
+- HSK 3.0 defines scope; Unwash controls the heritage-speaker teaching order.
+- No XP, hearts, badges, leaderboards, or notification pressure is introduced.
+- Core learning behavior is available through the authenticated HTTP API for a future Expo client.
+
+## 3. Roadmap overview
+
+| ID | Sprint | Outcome | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| S00 | Planning baseline | Decisions, references, and sprint protocol are versioned | — | Not started |
+| S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Not started |
+| S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01 | Not started |
+| S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Not started |
+| S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Not started |
+| S05 | Account entry | User can sign in with email code or Google and reach a protected shell | S01, S03 | Not started |
+| S06 | Track and pronunciation preferences | User can choose a track and Pinyin/Zhuyin during onboarding | S02, S05 | Not started |
+| S07 | Placement diagnosis | User completes a versioned diagnosis and confirms a recommendation | S04, S06 | Not started |
+| S08 | Learning plan and milestone ranking | User selects target, pace, and ranked eligible milestones | S07 | Not started |
+| S09 | Onboarding completion | Learning profile locks correctly and returns to the correct step on interruption | S08 | Not started |
+| S10 | Home and local learning day | Home shows canonical progress/activity and the correct daily action | S04, S09 | Not started |
+| S11 | Lesson assignment and checkpoints | A stable daily lesson can start, exit, resume, and navigate backward correctly | S10 | Not started |
+| S12 | Two-day warmup | Previous two days' characters appear once and may be re-queued | S11 | Not started |
+| S13 | Learn new characters | Teaching cards, audio, examples, and Already Know replacement work | S12 | Not started |
+| S14 | Lock-In Review | Round rotation enforces three correct passes locally and commits one checkpoint | S13 | Not started |
+| S15 | In-context reading and completion | Unknown selection updates lifecycle and completes the ordinary lesson | S14 | Not started |
+| S16 | Milestone achievement | Newly completed milestones produce one idempotent achievement moment | S15 | Not started |
+| S17 | Today's Flashcards | User can run repeatable single-pass practice for today's characters | S13 | Not started |
+| S18 | All Flashcards and library | User can practice endless cycles and browse/filter learned characters | S15 | Not started |
+| S19 | Difficulty detection and manual correction | Three misses in five trigger a controlled, non-automatic decision | S17, S18 | Not started |
+| S20 | Sunday review and weekly report | Weekly characters can be reviewed and a stable report is saved | S15, S19 | Not started |
+| S21 | Activity history and settings | User can inspect history and safely change permitted preferences | S10, S20 | Not started |
+| S22 | Production readiness | The complete MVP is accessible, secure, observable, recoverable, and capacity-tested | S16–S21 | Not started |
+
+The IDs describe dependency order, not calendar duration. S17 may proceed before S16 only if its dependencies are satisfied and only one sprint remains active at a time.
+
+## 4. Decision and ambiguity register
+
+These are planning inputs, not permission to silently invent product behavior.
+
+| Decision | Required by | Default for planning | Resolution evidence |
+| --- | --- | --- | --- |
+| Neon vs. Supabase | S02 | Neon remains provisional | Walking-skeleton transaction, sustained-activity estimate, storage/egress comparison |
+| Hono + tRPC composition | S01 | Hono routes health/webhooks and mounts tRPC | Minimal deployed API and bundle/complexity review |
+| Timezone editing policy | S10, S21 | Detect automatically; changes apply to next unassigned day | Product decision recorded before S10 implementation |
+| Curriculum owner/reviewer | S04 | Must be named before content approval | Named owner and approval checklist |
+| Diagnosis scoring | S07 | No algorithm may be invented during UI implementation | Versioned rubric tested against example personas |
+| Traditional track production | S04/S07 | Schema supports it; launch inclusion is unresolved | Content-quality and reviewer decision |
+| Data region and minimum age | S22 | No child-directed positioning assumed | Written launch policy and privacy review |
+| Admin/CMS need | S04/S22 | Version-controlled imports for v1 | Confirm content owner can use repository workflow |
+| Canva reference artifact | S03 | Directional only | Exported snapshot plus reference note in repository |
+
+## 5. Validation gates
+
+### Gate A — Architecture accepted
+
+Occurs after S01. Requires:
+
+- A deployed static web client can call the Worker API.
+- Clerk-compatible token verification is proven with a test identity or isolated fixture.
+- A real transaction reaches the candidate Postgres provider through Drizzle.
+- Retry/idempotency and an authorization failure are demonstrated.
+- Cloudflare CPU/request behavior and database wake-up latency are recorded.
+- Neon is accepted or replaced with a documented decision.
+
+No broad feature implementation begins before Gate A passes.
+
+### Gate B — Design and content foundation accepted
+
+Occurs after S03 and S04. Requires:
+
+- The Canva reference is stored and labeled non-authoritative.
+- The representative responsive screen captures the desired mood without copying dimensions blindly.
+- Curriculum schemas validate a small real fixture.
+- Every sample audio item has explicit numbered Pinyin and approval status.
+- At least one difficult/polyphonic example passes human review.
+- Traditional/Pinyin and Traditional/Zhuyin layout risks have been exercised, even if Traditional content is not yet launch-ready.
+
+No large-scale content authoring begins before Gate B passes.
+
+### Gate C — Onboarding accepted
+
+Occurs after S09. Requires a new account to complete the full flow, resume interruptions, receive deterministic placement, rank only eligible milestones, and enter learning with locked fields.
+
+### Gate D — Core learning loop accepted
+
+Occurs after S16. Requires one complete Monday–Saturday vertical slice, including resume/back behavior, lifecycle changes, Already Know replacement, completion, and milestone idempotency.
+
+### Gate E — MVP release candidate accepted
+
+Occurs after S22. Requires all v1 flows, launch policies, operational checks, and full-story browser verification.
+
+## 6. Sprint specifications
+
+### S00 — Planning baseline
+
+**Outcome:** The project has a stable planning source, reference inventory, decision process, and progress mechanism.
+
+**Includes**
+
+- Confirm `features.md`, `specs.md`, and this file as working authorities.
+- Export the beta Canva composite to `docs/references/beta-ui-v1.png` when the source file is available.
+- Add `docs/references/ui-reference.md` stating what the image does and does not authorize.
+- Create `docs/decisions/` and a concise decision-record template.
+- Record accepted versus provisional stack decisions.
+
+**Excludes**
+
+- Application scaffolding.
+- Pixel-perfect design work.
+- Resolving every later product question.
+
+**Bounded passes**
+
+1. Inventory documents and missing reference assets.
+2. Confirm decision statuses and unresolved questions.
+3. Add reference/decision templates.
+4. Review this roadmap for coverage and accept it.
+
+**Acceptance criteria**
+
+- Every sprint has a dependency, outcome, exclusions, tests/evidence, and stop gate.
+- The UI reference is explicitly non-binding.
+- No empty or contradictory authority file remains.
+- The next permitted action is S01 contract work only.
+
+**Evidence:** Document links and accepted review note.
+
+---
+
+### S01 — Technical walking skeleton
+
+**Outcome:** A minimal production-shaped request travels from the web app through authenticated API infrastructure to Postgres and back.
+
+**Includes**
+
+- pnpm workspace with `apps/web`, `apps/api`, and shared configuration.
+- React/Vite shell and Cloudflare Worker/Hono API.
+- tRPC health and authenticated `me`-style procedure.
+- Candidate Postgres provider connection through Drizzle.
+- Environment validation without exposing secrets.
+- CI for format, lint, typecheck, unit test, and production builds.
+- Minimal preview/deployment instructions.
+
+**Excludes**
+
+- Product screens beyond a diagnostic shell.
+- Final user tables beyond what the spike needs.
+- Curriculum and lesson behavior.
+- Turborepo unless measured workspace friction justifies it.
+
+**Contract decisions**
+
+- Worker routing and same-origin `/api` shape.
+- Clerk token-verification boundary.
+- Database driver and transaction support in Workers.
+- Error envelope and request ID format.
+
+**Acceptance criteria**
+
+- Static web app loads on a narrow and desktop viewport.
+- Public health request succeeds.
+- Missing/invalid authentication is rejected consistently.
+- Authenticated request returns only the caller's test identity.
+- A transactional test write/read/rollback succeeds.
+- Secrets do not appear in client output or logs.
+- CI fails on a deliberately demonstrated type/test failure and passes after restoration.
+
+**Tests/evidence**
+
+- API unit test, database integration test, and one browser smoke test.
+- Recorded Worker CPU/request and database cold/warm behavior.
+- Gate A decision record, including Neon versus Supabase conclusion.
+
+**Stop gate:** Do not build feature tables or onboarding UI until Gate A passes.
+
+---
+
+### S02 — Data foundation
+
+**Outcome:** Core identity, curriculum-release, user-state, and idempotency conventions exist as executable migrations rather than conceptual prose.
+
+**Includes**
+
+- ID, timestamp, enum, naming, deletion, and migration conventions.
+- Initial Drizzle schema for users, learning profiles, tracks, levels, curriculum releases, and operation idempotency.
+- Clerk webhook/lazy `ensureUser` contract, with implementation deferred to S05 if appropriate.
+- Database test utilities and deterministic fixtures.
+- Migration apply/rollback development workflow.
+
+**Excludes**
+
+- Full lesson/practice schema before the corresponding contracts are reviewed.
+- Production curriculum import.
+- Direct client access to database tables.
+
+**Acceptance criteria**
+
+- A blank database migrates to the expected schema.
+- Constraints reject duplicate Clerk identities and invalid enum/state values.
+- Test isolation works without shared mutable user data.
+- Migration history is committed and reproducible.
+- Schema does not embed Simplified/Traditional as a mere display toggle.
+
+**Tests/evidence:** Schema tests, migration smoke test, and schema diagram or table inventory.
+
+**Stop gate:** Review physical schema against `specs.md` before S04–S06 use it.
+
+---
+
+### S03 — Design foundation
+
+**Outcome:** A small accessible design system reproduces the reference's mood and supports real Chinese content responsively.
+
+**Includes**
+
+- Semantic tokens for paper, charcoal, jade, missed/unknown red, borders, spacing, radii, type, and motion.
+- Selected interface and Chinese font stacks with documented licensing/loading/fallbacks.
+- Base button, card, writing grid, audio control, progress indicator, character display, focus treatment, and page shell.
+- One representative teaching-card screen using realistic Simplified/Pinyin and Traditional/Zhuyin fixtures.
+- Reduced-motion and contrast/touch-target checks.
+
+**Excludes**
+
+- Implementing every Canva screen.
+- Treating exact Canva sizes, typography, or layout as requirements.
+- Building product state or API behavior.
+
+**Reference interpretation**
+
+- Preserve warmth, character prominence, quiet density, paper/jade/charcoal direction, and restrained scholarly motifs.
+- Reconsider small text, color-only feedback, undersized Already Know action, and “Weekly Streak” language.
+
+**Acceptance criteria**
+
+- Components remain usable at 320 CSS pixels wide and at 200% text zoom where applicable.
+- Keyboard focus is visible and controls have accessible names.
+- Red/green states are distinguishable without color alone.
+- Long readings, Zhuyin, and Traditional fixtures do not break layout.
+- Reviewer accepts the general feeling without requiring pixel similarity.
+
+**Tests/evidence:** Component tests, accessibility scan, and screenshots at representative viewports.
+
+**Stop gate:** Freeze only semantic tokens and primitive APIs needed by upcoming sprints; visual refinement remains allowed.
+
+---
+
+### S04 — Curriculum and pronunciation vertical slice
+
+**Outcome:** A versioned, validated curriculum fixture can be imported and can support one coherent onboarding-to-weekly-review vertical slice.
+
+**Includes**
+
+- Zod/JSON source schemas for releases, tracks, levels, characters, readings, compounds, sentences/spans, milestones, audio manifests, diagnosis items, and legacy HSK crosswalks.
+- Explicit HSK 3.0 provenance and rights-review record.
+- Original Unwash ordering fields separate from HSK scope.
+- A small representative dataset sufficient for diagnosis samples and at least one lesson week.
+- Offline TTS generation script with hard input budget, explicit numbered-Pinyin pronunciation control, content-hashed output names, and no runtime credentials.
+- Human pronunciation review workflow and approval metadata.
+- Transactional immutable-release import and diff/validation report.
+
+**Excludes**
+
+- Full HSK curriculum production.
+- Runtime content generation.
+- Publishing unreviewed TTS.
+- Assuming the Traditional dataset is complete merely because the schema supports it.
+
+**Acceptance criteria**
+
+- Invalid references, duplicate stable IDs, missing primary readings, bad sentence spans, and unapproved audio fail validation.
+- Reimport of the same release is idempotent or safely rejected.
+- Published releases cannot be mutated in place.
+- The fixture covers polyphonic, neutral-tone, long-compound, Traditional, and Zhuyin examples.
+- A reviewer can reproduce the content diff and audio approval trail.
+- The generation script cannot exceed its configured free-quota budget or run from production.
+
+**Tests/evidence:** Schema fixtures, import transaction test, audio manifest report, reviewer sign-off, Gate B decision.
+
+**Stop gate:** Do not scale content production until Gate B passes.
+
+---
+
+### S05 — Account entry
+
+**Outcome:** A user can sign in using email one-time code or Google and reliably enter a protected, branded application shell.
+
+**Includes**
+
+- Clerk React integration for email code and Google only.
+- Protected route shell, signed-out entry, loading/error states, sign-out, and session expiry behavior.
+- Idempotent local-user creation through verified webhook plus `ensureUser` fallback.
+- Minimal account menu and privacy-conscious logging.
+
+**Excludes**
+
+- Passwords, Apple, MFA, organizations, anonymous learning, and profile customization.
+- Onboarding questions beyond routing to the first incomplete step.
+
+**Acceptance criteria**
+
+- Both accepted sign-in methods reach the same local account.
+- Signed-out users cannot access protected routes or APIs.
+- Delayed/duplicated webhooks do not duplicate users or block entry.
+- Refresh and a second browser tab resolve session state correctly.
+- Sign-out removes protected content and cached user-owned queries.
+
+**Tests/evidence:** Clerk-supported test flow, webhook signature/retry tests, protected-route browser test.
+
+**Stop gate:** Review account lifecycle and error copy before collecting onboarding data.
+
+---
+
+### S06 — Track and pronunciation preferences
+
+**Outcome:** A signed-in user can select a Mandarin track and pronunciation display and resume that onboarding step.
+
+**Includes**
+
+- Simplified or Traditional track selection.
+- Pinyin or Zhuyin preference.
+- One question/task per screen pattern and onboarding progress shell.
+- Persisted, server-validated draft profile.
+
+**Excludes**
+
+- Starting learning or permanently locking the track.
+- Converting content between tracks at display time.
+- Diagnosis scoring.
+
+**Acceptance criteria**
+
+- Refresh and sign-in on another device restore the selections.
+- Only supported track/pronunciation combinations are accepted.
+- No learning state exists merely from choosing preferences.
+- Back/forward navigation preserves valid progress without skipping required steps.
+
+**Tests/evidence:** Validation/unit tests and browser resume test.
+
+**Stop gate:** Confirm how the required Traditional launch curriculum will be produced and reviewed before presenting the track as selectable outside controlled fixtures.
+
+---
+
+### S07 — Placement diagnosis
+
+**Outcome:** A user completes a finite, versioned three-step diagnosis and confirms a deterministic recommended starting level.
+
+**Includes**
+
+- HSK self-estimate with “I don't know.”
+- Practical reading questions.
+- Edge sentences with per-character unknown selection.
+- Versioned scoring rubric and diagnosis content.
+- Recommended result, explanation, and confirmation.
+- Raw responses retained for audit/evaluation.
+
+**Excludes**
+
+- Framing placement as a grade.
+- Retaking after learning begins.
+- Adaptive ML or opaque scoring.
+- Complete production question bank beyond the validated slice.
+
+**Contract gate before implementation**
+
+- Define item counts, scoring weights, band boundaries, insufficient-evidence behavior, and representative personas.
+
+**Acceptance criteria**
+
+- Identical answers and content version produce the same recommendation.
+- Unknown-character selections are unambiguous and keyboard accessible.
+- Progress accurately reflects remaining items.
+- Interrupted diagnosis resumes without losing accepted answers.
+- Boundary fixtures exercise every recommended level and “I don't know.”
+- User explicitly confirms before placement becomes selected; it is not yet locked until learning starts.
+
+**Tests/evidence:** Scoring unit suite, fixture personas, API authorization tests, end-to-end diagnosis flow.
+
+**Stop gate:** Product/curriculum owner accepts the scoring rubric and sample outcomes.
+
+---
+
+### S08 — Learning plan and milestone ranking
+
+**Outcome:** A placed user selects target range, daily pace, and a complete priority order of eligible real-world milestones.
+
+**Includes**
+
+- Target HSK range validation against confirmed start.
+- Daily bundle size from 5–10.
+- Eligibility filtering below start and above target.
+- Accessible milestone reordering with pointer and keyboard controls.
+- Server-side rank uniqueness and completeness.
+
+**Excludes**
+
+- Learning-state lock until final confirmation in S09.
+- Changing past assignments when priorities later change.
+- Optional/omitted eligible milestones.
+
+**Acceptance criteria**
+
+- Invalid ranges and bundle sizes are rejected server-side.
+- Every eligible milestone appears exactly once in the saved ranking.
+- Assumed-mastered and out-of-scope milestones are not rankable.
+- Reordering persists across refresh/device.
+- The UI explains that priority changes order, not ultimate coverage.
+
+**Tests/evidence:** Eligibility/ranking property tests, keyboard reorder test, onboarding browser flow.
+
+**Stop gate:** Review eligible milestone content for the representative range.
+
+---
+
+### S09 — Onboarding completion and profile lock
+
+**Outcome:** A user can review and commit onboarding, after which the application reliably routes to learning and enforces locked v1 fields.
+
+**Includes**
+
+- Onboarding state machine and incomplete-step routing.
+- Atomic final confirmation of track, placement, target, pace, and priorities.
+- `learning_started_at` and immutability enforcement.
+- Recovery from retried final submission.
+
+**Excludes**
+
+- A second track, placement reset, or diagnosis retake.
+- Account deletion implementation.
+
+**Acceptance criteria**
+
+- Final submission is atomic and idempotent.
+- Track and placement cannot be changed through UI or API afterward.
+- Bundle size remains editable later.
+- Partially onboarded accounts never receive lessons.
+- Completed accounts cannot be routed back into editable diagnosis.
+- Full S05–S09 flow passes Gate C.
+
+**Tests/evidence:** State-transition tests, concurrent/retry integration test, full onboarding browser test.
+
+**Stop gate:** Gate C review; freeze onboarding API v1 shapes unless a recorded migration is made.
+
+---
+
+### S10 — Home and canonical local learning day
+
+**Outcome:** The signed-in learner sees accurate progress, weekly activity, and the correct daily lesson/review action for their stored timezone.
+
+**Includes**
+
+- Timezone detection/confirmation policy and server-derived local date.
+- Progress card, learned/target counts, prioritized milestone nodes, and next-milestone remainder.
+- Monday–Sunday activity strip.
+- Today action states: Start, Resume, Completed with server-derived next unlock, or Sunday Review.
+- Today's and All Flashcards entry points.
+- Settings icon placement.
+
+**Excludes**
+
+- Full calendar expansion and settings behavior until S21.
+- Client-authoritative completion/countdown.
+- “Weekly Streak” pressure language.
+
+**Acceptance criteria**
+
+- Day/weekday and next unlock are correct around midnight and DST fixtures.
+- Browser clock manipulation cannot unlock another lesson.
+- No-data/loading/error/empty states are usable.
+- Progress reflects server state, not cached guesses.
+- Home is responsive and meets the accepted design direction.
+
+**Tests/evidence:** Timezone/DST unit tests, home API integration tests, viewport/accessibility browser test.
+
+**Stop gate:** Accept timezone-editing policy before S21.
+
+---
+
+### S11 — Daily lesson assignment, exit, resume, and backward navigation
+
+**Outcome:** A Monday–Saturday lesson is assigned once, remains stable, and obeys section-level checkpoint/navigation rules.
+
+**Includes**
+
+- `lesson_instances`, immutable lesson items, section checkpoints, and operation idempotency.
+- Lazy first-open assignment transaction.
+- Stable ordering by milestone priority, re-queue priority, curriculum order, and tie-breaker.
+- Exit warning and resume at beginning of current section.
+- Backward-navigation warning and transactional discard of later progress.
+- One lesson per user/local date across tabs/devices.
+
+**Excludes**
+
+- Full UI content for each section; use clear placeholders where later sprints attach features.
+- Midnight cron assignment.
+- Persisting in-section card position.
+
+**Acceptance criteria**
+
+- Concurrent starts create one lesson and one assignment set.
+- Curriculum/priority changes do not mutate an assigned lesson.
+- Exit loses only current-section transient state.
+- Back navigation discards exactly the affected later checkpoints after confirmation.
+- Completed lessons cannot restart or assign replacements.
+- Empty eligible queue has a defined completion/no-content state.
+
+**Tests/evidence:** Transaction/concurrency tests and multi-tab exit/resume browser test.
+
+**Stop gate:** Review state diagram and transaction boundaries before teaching behavior is added.
+
+---
+
+### S12 — Two-day warmup
+
+**Outcome:** The lesson begins with each eligible character from the previous two days exactly once, with controlled manual re-queue.
+
+**Includes**
+
+- Eligibility query across local dates and learned/already-known items.
+- Familiar reveal/audio pattern.
+- Manual “send back to To-Learn” decisions.
+- One section-completion mutation with idempotent lifecycle events.
+
+**Excludes**
+
+- Got-it scoring, pass counts, or automatic demotion.
+- Characters outside the previous two learning days.
+
+**Acceptance criteria**
+
+- Eligible characters appear once with no duplicates.
+- Re-queued items receive the defined bounded priority boost.
+- Repeated completion requests do not duplicate events.
+- Empty warmup advances cleanly.
+- Leaving mid-warmup restarts the warmup section.
+
+**Tests/evidence:** Date-boundary eligibility tests, re-queue transaction test, browser flow.
+
+**Stop gate:** Confirm re-queue placement feels “near the front” with representative queues.
+
+---
+
+### S13 — Learn new characters and Already Know replacement
+
+**Outcome:** Users can learn the assigned bundle through pronunciation-first teaching cards and replace characters they already know without consuming a daily slot.
+
+**Includes**
+
+- Explicit Pinyin/Zhuyin, reviewer-approved manual audio, writing grid, English gloss, common compounds, and optional example sentence.
+- Card progress and Next behavior.
+- Already Know state transition to learned, later-review eligibility, and atomic replacement assignment.
+- Replacement chain audit and finite no-more-content handling.
+
+**Excludes**
+
+- Compound audio and sentence TTS.
+- Runtime-generated examples.
+- Handwriting/stroke order.
+
+**Acceptance criteria**
+
+- Audio never autoplays and selected reading matches displayed pronunciation.
+- Already Know immediately removes the item from later lesson sections, schedules verification reviews, and pulls exactly one eligible replacement.
+- Retries/double taps cannot learn or replace twice.
+- Replacement does not exceed the selected daily count.
+- Example sentences remain optional and accessible.
+- Missing/unapproved audio prevents curriculum publication rather than failing during a lesson.
+
+**Tests/evidence:** Replacement transaction/concurrency tests, audio interaction tests, responsive teaching-card review.
+
+**Stop gate:** Human review representative teaching cards before continuing to recognition testing.
+
+---
+
+### S14 — Lock-In Review
+
+**Outcome:** Each non-skipped new character must receive three correct recognition passes through a fair round-based rotation before the section can complete.
+
+**Includes**
+
+- Bare front, deliberate reveal, and revealed pronunciation/audio/gloss.
+- Missed and Got it controls.
+- Pure reducer/queue algorithm with per-item `pass_count` held only in the active client section.
+- Single idempotent completion checkpoint after all items reach three.
+
+**Excludes**
+
+- Server call for every answer.
+- Persisting partial pass counts.
+- Penalizing or resetting pass count on Missed.
+
+**Acceptance criteria**
+
+- Got it increments only that item to a maximum of three.
+- Missed leaves pass count unchanged and moves item to the back.
+- Cleared items leave the queue; repeats occur only naturally when few items remain.
+- Refresh/exit restarts the entire Lock-In section as warned.
+- Completion cannot occur until all applicable items reach three.
+- Already Known items never appear.
+
+**Tests/evidence:** Exhaustive reducer tests including one-card and repeated-miss cases, keyboard/screen-reader interaction test.
+
+**Stop gate:** Review interaction pacing with the representative bundle size of 5 and 10.
+
+---
+
+### S15 — In-context reading and ordinary lesson completion
+
+**Outcome:** Users mark unknown characters in curated sentences, atomically update character lifecycle, view a concise summary, and complete the day.
+
+**Includes**
+
+- Approximately three curated sentences constrained by today's and previously learned characters.
+- Character-span selection reserved for unknown marking; red plus underline treatment.
+- Finish transaction: selected eligible characters re-queue, unselected applicable new characters become learned.
+- Summary of covered characters and preferred pronunciation.
+- Completed Home state and next-unlock instant.
+
+**Excludes**
+
+- Character-tap audio in sentences.
+- Dense performance statistics.
+- Milestone celebration, added in S16.
+
+**Acceptance criteria**
+
+- Selection is reversible before Finish and accessible without relying on color.
+- Sentence spans map correctly for punctuation and repeated characters.
+- Finish commits lifecycle changes, lesson completion, events, and activity atomically.
+- Retry cannot duplicate learning/re-queue events.
+- Already Known items remain learned and are represented appropriately in summary.
+- Completed lesson cannot be reopened for mutation.
+- Home immediately reflects canonical completion.
+
+**Tests/evidence:** Span tests, lifecycle transaction test, end-to-end complete lesson, Gate D partial review.
+
+**Stop gate:** Validate a complete ordinary 10–15 minute lesson with real fixture content.
+
+---
+
+### S16 — Milestone achievement
+
+**Outcome:** Completing the final required character for a prioritized milestone produces one restrained, practical achievement moment.
+
+**Includes**
+
+- Transactional milestone detection during lesson completion.
+- Unique persisted user-milestone completion.
+- Completion-summary Continue behavior when an achievement is pending.
+- Practical ability explanation, real-world action prompt, restrained optional audio/confetti, and reduced-motion behavior.
+- Final Return Home action.
+
+**Excludes**
+
+- Badges, points, recurring challenges, or separate achievement economy.
+- Replaying achievement because of retries or page refresh.
+
+**Acceptance criteria**
+
+- Milestone triggers exactly once on the correct completion boundary.
+- Reordering does not revoke completed milestones or alter past learning.
+- Summary cannot accidentally bypass a newly triggered achievement.
+- Reduced-motion/audio preferences are respected.
+- No achievement appears on ordinary lessons.
+- Gate D passes the full core learning loop.
+
+**Tests/evidence:** Boundary/idempotency tests and ordinary-versus-achievement browser paths.
+
+**Stop gate:** Gate D acceptance before scaling practice/report features.
+
+---
+
+### S17 — Today's Flashcards
+
+**Outcome:** Users can practice today's characters in quick, repeatable single-pass sessions without changing learned state automatically.
+
+**Includes**
+
+- Familiar reveal card and Missed/Got it controls.
+- Each current-day character exactly once per pass.
+- Try Again after the final card.
+- Practice attempt submission for later difficulty evaluation.
+- Safe exit at any time.
+
+**Excludes**
+
+- Three-pass behavior.
+- Automatic demotion.
+- Required session summary.
+
+**Acceptance criteria**
+
+- A pass contains no duplicates or omissions.
+- Response does not alter lifecycle automatically.
+- Try Again begins a fresh pass over the same eligible set.
+- Today's deck remains available after lesson completion and handles pre-lesson/empty states explicitly.
+- Exiting returns to Home without corrupting the pass or lesson.
+
+**Tests/evidence:** Deck-order unit tests and start/exit/retry browser flow.
+
+**Stop gate:** Confirm casual-session pacing and request count against capacity budget.
+
+---
+
+### S18 — All Flashcards practice and character library
+
+**Outcome:** Users can practice endless non-repeating learned-character cycles and browse a useful learned-character reference library.
+
+**Includes**
+
+- Randomized full-library cycles with no repeats until exhaustion, then reshuffle.
+- Exit directly to library.
+- Paginated/filterable library by milestone, HSK level, pronunciation, and recently learned.
+- Character, pronunciation, manual audio, and Chinese/pronunciation-only compound examples.
+- Manual Send back to To-Learn entry point, with confirmation.
+
+**Excludes**
+
+- English translations on library compounds.
+- Global search beyond required filters unless trivial.
+- Offline deck sync.
+
+**Acceptance criteria**
+
+- Every eligible learned character appears once before any repeat.
+- Cycle behavior remains valid across empty, one-card, and changing-library cases.
+- Filters compose predictably and pagination does not duplicate rows.
+- Selecting a library character deliberately plays the correct audio.
+- Manual re-queue is authorized, idempotent, and immediately reflected.
+- Practice can be any length without a mandatory summary.
+
+**Tests/evidence:** Shuffle property tests, pagination/filter integration tests, library/practice browser flows.
+
+**Stop gate:** Review query/index behavior with a realistically sized learned library.
+
+---
+
+### S19 — Rolling difficulty detection and controlled correction
+
+**Outcome:** The third miss within the latest five observed practice appearances triggers an immediate choice without automatic demotion.
+
+**Includes**
+
+- Shared server-authoritative rolling-window logic for Today's and All Flashcards.
+- Immediate popup on the third miss, including three consecutive misses before five total observations.
+- Send back or Keep Practicing decision.
+- Window reset after either decision.
+- Bounded detailed-attempt retention.
+
+**Excludes**
+
+- Triggering from Lock-In Review.
+- Automatic re-queue.
+- Permanent storage of every practice answer.
+
+**Acceptance criteria**
+
+- All miss/hit sequences of length up to five produce the specified outcome.
+- Exactly one unresolved prompt exists per character/window.
+- Retry/concurrent devices cannot trigger duplicate decisions or re-queues.
+- Keep Practicing resets observation without changing learned state.
+- Send back transitions once and resets observation.
+- Attempt cleanup does not break active windows or weekly counts.
+
+**Tests/evidence:** Table/property tests for sequences, concurrency integration test, both popup decisions end-to-end.
+
+**Stop gate:** Verify practice request/storage budgets with representative traffic.
+
+---
+
+### S20 — Sunday review and weekly performance report
+
+**Outcome:** Sunday replaces the daily lesson with one unscored review of the week's learned characters and saves a historically stable report.
+
+**Includes**
+
+- Sunday local-date routing and no-new-character enforcement.
+- Each character learned that local week once as an ordinary reveal card.
+- Manual Send back to To-Learn only; no Missed/Got it or multi-pass requirement.
+- Empty-week state directing to All Flashcards.
+- Snapshot report for days practiced, new learned, reviewed, sent back, and milestone progress.
+- Report schema version.
+
+**Excludes**
+
+- Retrospectively changing saved reports.
+- Normal Monday–Saturday lessons on Sunday.
+
+**Acceptance criteria**
+
+- Week boundaries are correct across timezone/DST fixtures.
+- Review eligibility is stable and duplicate-free.
+- No new assignment occurs on Sunday.
+- Completing review saves one report atomically and idempotently.
+- Later re-queue or curriculum changes do not alter the saved report.
+- Empty Sunday creates no misleading performance counts.
+
+**Tests/evidence:** Week-boundary/report snapshot tests and empty/non-empty Sunday browser flows.
+
+**Stop gate:** Product review of report usefulness and non-gamified tone.
+
+---
+
+### S21 — Activity history and settings
+
+**Outcome:** Users can inspect historical activity/reports and safely modify only preferences permitted after learning starts.
+
+**Includes**
+
+- Expandable activity-only calendar across prior weeks/months.
+- Total days learned.
+- Past Sunday access to saved reports.
+- Daily bundle size changes affecting future unassigned lessons only.
+- Pronunciation-display preference if product confirms it remains editable.
+- Milestone reordering affecting future queue selection only.
+- Timezone setting according to the accepted policy.
+
+**Excludes**
+
+- Character-level history by date.
+- Placement retake, track switch, or mutation of assigned/completed lessons.
+- Dark mode.
+
+**Acceptance criteria**
+
+- Calendar status matches canonical lesson/report history.
+- Saved reports open from the correct Sunday.
+- Bundle-size change does not modify today's assigned lesson.
+- Reordering does not change learned state or past assignments.
+- Locked fields reject direct API mutation.
+- Timezone changes cannot create two lessons for one real intended learning day under the accepted policy.
+
+**Tests/evidence:** Settings invariants, calendar queries, timezone-change tests, responsive history/settings flow.
+
+**Stop gate:** Review all post-onboarding mutability rules against product spec.
+
+---
+
+### S22 — Production readiness and release candidate
+
+**Outcome:** The integrated MVP is safe and understandable to release within the stated free-tier envelope.
+
+**Includes**
+
+- Full accessibility and responsive review.
+- Security headers, rate limits, input bounds, authorization audit, webhook verification, secret review, and dependency audit.
+- Sentry/PostHog integration with explicit events, sampling/caps, and no sensitive autocapture.
+- Account export/deletion flow and documented privacy/age/region policy.
+- Database backup/restore exercise and migration runbook.
+- Retention/compaction job verification.
+- Realistic load/capacity test and quota dashboard/checklist.
+- Browser/device matrix and full-story Playwright suite.
+- Content/audio approval report for the launch slice.
+- Operational runbook for provider outage/quota exhaustion.
+
+**Excludes**
+
+- Native mobile app, offline sync, notifications/widgets, Japanese, handwriting, dark mode, and gamification.
+- Claiming an SLA from free-tier services.
+
+**Acceptance criteria**
+
+- Complete account → onboarding → Monday lesson → practice → Sunday report story passes.
+- Cross-user authorization tests show no data leakage.
+- Retry/double-submit tests preserve lifecycle invariants.
+- Critical screens pass keyboard and automated accessibility checks; manual screen-reader smoke test is documented.
+- Restore test recovers a known snapshot.
+- Account deletion removes/anonymizes all documented user data targets.
+- Load results fit below agreed warning thresholds or produce a paid/migration decision.
+- Launch content has no missing/unapproved audio or broken references.
+- No critical/high defects remain and all prior gates are recorded as accepted.
+
+**Evidence:** Release checklist, test reports, capacity report, restore record, content report, and Gate E sign-off.
+
+**Stop gate:** Release is a deliberate user decision; completing S22 does not authorize deployment or public launch by itself.
+
+## 7. Product-story traceability
+
+| Product story | Primary sprint(s) | Verification point |
+| --- | --- | --- |
+| US-01 — Guided diagnosis without requiring HSK knowledge | S07 | “I don't know,” practical questions, edge sentences, and deterministic recommendation pass end-to-end |
+| US-02 — Reorder eligible milestones without undoing progress | S08, S21 | Initial complete ranking and later future-only reorder invariants pass |
+| US-03 — Choose 5–10 daily characters | S08, S21 | Range validation and future-unassigned-lesson behavior pass |
+| US-04 — Review previous two learning days | S12 | Eligibility, one appearance, empty state, and manual re-queue pass |
+| US-05 — Connect characters to familiar pronunciation/compounds | S04, S13 | Reviewed audio and teaching-card content pass human/content validation |
+| US-06 — Skip a known character without losing a daily slot | S13 | Atomic learn/review scheduling/replacement behavior passes retry tests |
+| US-07 — Prove recognition and read in context | S14, S15 | Pass-three reducer and contextual lifecycle transaction pass |
+| US-08 — One scheduled lesson per local day | S10, S11 | Server date, unique constraint, completion lock, and countdown pass |
+| US-09 — Quick downtime flashcard practice | S17, S18 | Single-pass and arbitrary-length practice flows pass usability review |
+| US-10 — Surface repeated difficulty without automatic demotion | S19 | All rolling-window sequences and both user decisions pass |
+| US-11 — Sunday consolidation and saved summaries | S20, S21 | Sunday replacement, immutable report, and historical access pass |
+| US-12 — Practical milestone achievement | S16 | Exact-once trigger and real-world action moment pass |
+
+Every product story must have passing evidence before Gate E. This matrix is traceability, not permission to omit detailed rules from `features.md`.
+
+## 8. Cross-sprint test matrix
+
+| Concern | First established | Continuously required |
+| --- | --- | --- |
+| Format, lint, typecheck, builds | S01 | Every code sprint |
+| Domain/state unit tests | S02/S07 | Every rule change |
+| Database migrations/constraints | S02 | Every schema change |
+| Cross-user authorization | S05 | Every user-owned API |
+| Idempotency/concurrency | S02/S09 | Every lifecycle mutation |
+| Curriculum validation | S04 | Every content release |
+| Pronunciation approval | S04 | Every new audio asset |
+| Responsive and keyboard UI | S03 | Every UI sprint |
+| End-to-end browser flows | S05 | Each completed feature slice |
+| Timezone/DST | S10 | Daily/weekly feature changes |
+| Storage/request budget | S01/S04 | Data-intensive features |
+| Full-story regression | S15 | Every release candidate |
+
+## 9. Progress and evidence log
+
+Update this table only during sprint closeout.
+
+| Sprint | Status | Decision/evidence links | Known follow-ups |
+| --- | --- | --- | --- |
+| S00 | Not started | — | — |
+| S01 | Not started | — | — |
+| S02 | Not started | — | — |
+| S03 | Not started | — | — |
+| S04 | Not started | — | — |
+| S05 | Not started | — | — |
+| S06 | Not started | — | — |
+| S07 | Not started | — | — |
+| S08 | Not started | — | — |
+| S09 | Not started | — | — |
+| S10 | Not started | — | — |
+| S11 | Not started | — | — |
+| S12 | Not started | — | — |
+| S13 | Not started | — | — |
+| S14 | Not started | — | — |
+| S15 | Not started | — | — |
+| S16 | Not started | — | — |
+| S17 | Not started | — | — |
+| S18 | Not started | — | — |
+| S19 | Not started | — | — |
+| S20 | Not started | — | — |
+| S21 | Not started | — | — |
+| S22 | Not started | — | — |
+
+## 10. Prompt boundary template
+
+Use a prompt shaped like this for implementation work:
+
+```text
+Work only on Sprint Sxx, <named pass> from milestone.md.
+
+Read features.md, specs.md, milestone.md, and relevant accepted decision records.
+State the assumptions and exact files/contracts in scope before editing.
+Do not begin another pass or sprint.
+Preserve unrelated user changes.
+Run the tests required by this pass.
+Report acceptance criteria addressed, evidence, remaining criteria, and blockers.
+Do not mark the sprint Done unless its full definition of done and stop gate pass.
+```
+
+For a closeout prompt:
+
+```text
+Audit Sprint Sxx only against its acceptance criteria and global definition of done.
+Fix only in-scope defects required for those criteria.
+Run the required verification, update the evidence log and relevant docs, then stop.
+Do not start Sprint Sxx+1.
+```
+
+## 11. Future roadmap boundary
+
+The following may receive separate roadmaps only after the web MVP reaches Gate E:
+
+- Expo native mobile application.
+- Home/lock-screen widget.
+- Push notifications with an explicitly low-pressure product policy.
+- Japanese curriculum.
+- Offline lesson/practice synchronization.
+- Handwriting or stroke-order practice.
+- Dark mode.
+
+They are not hidden acceptance criteria for any sprint above.
