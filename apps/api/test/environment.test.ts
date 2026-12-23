@@ -9,7 +9,7 @@ const validBindings: WorkerBindings = {
   CLERK_AUTHORIZED_PARTIES: 'https://preview.example.com',
   CLERK_PUBLISHABLE_KEY: 'pk_test_fixture',
   CLERK_SECRET_KEY: 'sk_test_fixture',
-  DATABASE_URL: 'postgresql://fixture.invalid/unwash',
+  HYPERDRIVE: { connectionString: 'postgresql://fixture.invalid/unwash' },
 };
 
 describe('server environment validation', () => {
@@ -27,10 +27,27 @@ describe('server environment validation', () => {
     'APP_ENV',
     'CLERK_AUTHORIZED_PARTIES',
     'CLERK_PUBLISHABLE_KEY',
-    'DATABASE_URL',
   ] as const)('fails closed when %s is missing', (name) => {
     const incomplete = { ...validBindings, [name]: '' };
     expect(() => validateServerEnvironment(incomplete)).toThrow(name);
+  });
+
+  it('fails closed when the HYPERDRIVE binding is missing', () => {
+    const incomplete: Partial<WorkerBindings> = { ...validBindings };
+    delete incomplete.HYPERDRIVE;
+    expect(() =>
+      validateServerEnvironment(incomplete as WorkerBindings),
+    ).toThrow('Missing required server binding: HYPERDRIVE');
+  });
+
+  it('rejects a malformed HYPERDRIVE value without printing it', () => {
+    const malformed = {
+      ...validBindings,
+      HYPERDRIVE: { connectionString: 'https://user:secret@fixture.invalid' },
+    };
+    expect(() => validateServerEnvironment(malformed)).toThrow(
+      /^Invalid server binding: HYPERDRIVE$/,
+    );
   });
 
   it('requires one server-side Clerk verification credential', () => {

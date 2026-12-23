@@ -6,4 +6,4 @@ export const s01TransactionProbe = pgTable('s01_transaction_probe', {
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
     .notNull(),
-});
+}).enableRLS();

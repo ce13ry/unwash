@@ -10,7 +10,7 @@ const bindings: WorkerBindings = {
   CLERK_AUTHORIZED_PARTIES: 'http://localhost:5173',
   CLERK_PUBLISHABLE_KEY: 'pk_test_fixture',
   CLERK_SECRET_KEY: 'sk_test_fixture',
-  DATABASE_URL: 'postgresql://fixture.invalid/unwash',
+  HYPERDRIVE: { connectionString: 'postgresql://fixture.invalid/unwash' },
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -116,8 +116,10 @@ describe('S01 API contract', () => {
   });
 
   it('returns only the subject established by the verifier', async () => {
+    const databasePing = vi.fn(async () => undefined);
     const app = createApp({
       createRequestId: () => requestId,
+      databasePing,
       verifyAuth: async () => ({ subject: 'user_fixture_alpha' }),
     });
     const response = await app.request(
@@ -130,6 +132,7 @@ describe('S01 API contract', () => {
     expect(response.status).toBe(200);
     expect(body.result.data).toEqual({ subject: 'user_fixture_alpha' });
     expect(JSON.stringify(body)).not.toContain('user_fixture_beta');
+    expect(databasePing).not.toHaveBeenCalled();
   });
 
   it('keeps the database diagnostic authenticated and non-production', async () => {
@@ -150,5 +153,32 @@ describe('S01 API contract', () => {
     expect(await response.json()).toMatchObject({
       result: { data: { status: 'ok' } },
     });
+  });
+
+  it('returns a bounded error when the database is unreachable', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const app = createApp({
+      createRequestId: () => requestId,
+      verifyAuth: async () => ({ subject: 'user_fixture_alpha' }),
+    });
+    const response = await app.request(
+      '/api/trpc/diagnostic.database',
+      {},
+      {
+        ...bindings,
+        HYPERDRIVE: {
+          connectionString:
+            'postgresql://fixture_user:fixture_pw@127.0.0.1:1/unwash',
+        },
+      },
+    );
+    const text = await response.text();
+
+    expect(response.status).toBe(500);
+    expect(JSON.parse(text).error.data).toMatchObject({
+      appCode: 'DATABASE_UNAVAILABLE',
+      requestId,
+    });
+    expect(text).not.toMatch(/fixture_user|fixture_pw|127\.0\.0\.1|ECONN/);
   });
 });

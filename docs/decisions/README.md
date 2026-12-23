@@ -42,6 +42,7 @@ These records set the S01 walking-skeleton boundary and the database decision ma
 | [ADR-003](003-database-candidate.md) | Neon HTTP is the first S01 database candidate | Superseded by ADR-005 | None; Neon evidence retained for history |
 | [ADR-004](004-api-errors-and-request-ids.md) | Server-owned UUIDv4 request IDs and bounded error metadata | Accepted | None for S01 |
 | [ADR-005](005-supabase-migration.md) | Supabase Postgres replaces Neon | Accepted | Driver, transaction, latency, and CPU evidence in S01A |
+| [ADR-006](006-supabase-connection.md) | Hyperdrive with `pg`, caching disabled | Accepted | S01A runtime evidence |
 
 ## Open decisions already scheduled
 
