@@ -115,8 +115,9 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | ID | Sprint | Outcome | Depends on | Status |
 | --- | --- | --- | --- | --- |
 | S00 | Planning baseline | Decisions, references, and sprint protocol are versioned | — | Done |
-| S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Not started |
-| S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01 | Not started |
+| S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Done |
+| S01A | Supabase migration | The walking skeleton runs on Supabase Postgres instead of Neon | S01 | Not started |
+| S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A | Not started |
 | S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Not started |
 | S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Not started |
 | S05 | Account entry | User can sign in with email code or Google and reach a protected shell | S01, S03 | Not started |
@@ -146,7 +147,7 @@ These are planning inputs, not permission to silently invent product behavior.
 
 | Decision | Required by | Default for planning | Resolution evidence |
 | --- | --- | --- | --- |
-| Neon vs. Supabase | S02 | Neon remains provisional | Walking-skeleton transaction, sustained-activity estimate, storage/egress comparison |
+| Neon vs. Supabase | S01A | Resolved: Supabase, by user decision | [ADR-005](docs/decisions/005-supabase-migration.md); Supabase runtime evidence is still required in S01A |
 | Hono + tRPC composition | S01 | Hono routes health/webhooks and mounts tRPC | Minimal deployed API and bundle/complexity review |
 | Timezone editing policy | S10, S21 | Detect automatically; changes apply to next unassigned day | Product decision recorded before S10 implementation |
 | Curriculum owner/reviewer | S04 | Must be named before content approval | Named owner and approval checklist |
@@ -170,6 +171,8 @@ Occurs after S01. Requires:
 - Neon is accepted or replaced with a documented decision.
 
 No broad feature implementation begins before Gate A passes.
+
+**Result (2026-12-23):** Accepted with the retry/idempotency demonstration deferred to S02, and on condition that S01A proves Supabase before S02 begins. See the [Gate A review](docs/evidence/s01/gate-a-review.md).
 
 ### Gate B — Design and content foundation accepted
 
@@ -284,6 +287,55 @@ Occurs after S22. Requires all v1 flows, launch policies, operational checks, an
 
 ---
 
+### S01A — Supabase migration
+
+**Outcome:** The S01 walking skeleton runs on Supabase Postgres with the same behavior, and Neon is no longer used by the application.
+
+**Includes**
+
+- A Supabase project for non-production use, created by the user or with explicit approval.
+- Replacement of the Neon driver inside the existing database adapter, keeping Drizzle and committed SQL migrations.
+- Conversion of the disposable transaction probe and its integration test.
+- Preview secret update and redeployment, when that pass is explicitly authorized.
+- Closing Supabase's own data API access to application tables.
+- Updated environment examples, runbook, and provider evidence.
+
+**Excludes**
+
+- S02 schema, user tables, or operation-idempotency implementation.
+- Supabase Auth, Storage, Realtime, Edge Functions, or direct client database access.
+- Production deployment and product UI.
+- Deleting the Neon project without separate user approval.
+- Data migration; only the disposable probe table exists.
+
+**Contract decisions**
+
+- Driver and connection mode from Cloudflare Workers, including connection cleanup.
+- Transaction approach that S02 will inherit.
+- How local, preview, and production databases stay separate within the plan's project limit.
+- Handling of free-project pausing, and the backup approach required before real user data exists.
+
+**Acceptance criteria**
+
+- The committed migration applies to a blank Supabase database.
+- The controlled integration test proves write/read, rollback, and cleanup against Supabase.
+- The deployed preview passes the signed-in identity and read-only database checks.
+- Missing or invalid authentication is still rejected, and no secret appears in client output or logs.
+- Application tables cannot be read or written through Supabase's data API with a public key.
+- No Neon package, import, or binding value remains in the application.
+- Worker CPU stays within the 10 ms free limit across the recorded samples, or the result is escalated to the user.
+- CI passes.
+
+**Tests/evidence**
+
+- Unit and live integration tests, preview smoke test, and secret scan.
+- At least five post-idle and five warm authenticated database samples, with individual CPU and wall times.
+- Results linked from ADR-005.
+
+**Stop gate:** S02 cannot begin until S01A is Done. If Supabase fails a criterion, stop and return to the user with the evidence.
+
+---
+
 ### S02 — Data foundation
 
 **Outcome:** Core identity, curriculum-release, user-state, and idempotency conventions exist as executable migrations rather than conceptual prose.
@@ -307,6 +359,7 @@ Occurs after S22. Requires all v1 flows, launch policies, operational checks, an
 - A blank database migrates to the expected schema.
 - Constraints reject duplicate Clerk identities and invalid enum/state values.
 - Test isolation works without shared mutable user data.
+- Repeating an operation with the same operation ID applies it exactly once, proven by a retry integration test (deferred from Gate A).
 - Migration history is committed and reproducible.
 - Schema does not embed Simplified/Traditional as a mere display toggle.
 
@@ -1025,7 +1078,8 @@ Update this table only during sprint closeout.
 | Sprint | Status | Decision/evidence links | Known follow-ups |
 | --- | --- | --- | --- |
 | S00 | Done | [Closeout review](docs/reviews/s00-closeout.md); [UI reference](docs/references/ui-reference.md); [decision register](docs/decisions/README.md) | Next permitted action: S01 contract pass only |
-| S01 | Not started | — | — |
+| S01 | Done | [Closeout review](docs/reviews/s01-closeout.md); [Gate A review](docs/evidence/s01/gate-a-review.md); [test report](docs/evidence/s01/test-report.md) | Next permitted action: S01A contract pass only |
+| S01A | Not started | [ADR-005](docs/decisions/005-supabase-migration.md) | Must be Done before S02 |
 | S02 | Not started | — | — |
 | S03 | Not started | — | — |
 | S04 | Not started | — | — |

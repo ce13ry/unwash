@@ -46,7 +46,7 @@ This document proposes the technical foundation for the product in `features.md`
 | API | tRPC over HTTP on a Hono/Cloudflare Worker + TanStack Query | End-to-end typed API usable by both React web and React Native without code generation, on a generous commercial-use free tier. |
 | Validation | Zod at API and content-import boundaries | Runtime validation where TypeScript alone cannot help. |
 | Authentication | Clerk | React and Expo SDKs avoid building identity, session, recovery, and OAuth flows. |
-| Database | PostgreSQL on Neon | Relational integrity and transactions fit lesson state; managed serverless operation and scale-to-zero suit a small free-tier deployment. |
+| Database | PostgreSQL on Supabase | Relational integrity and transactions fit lesson state; managed Postgres with no published compute-hour limit on its free plan. S01 ran on Neon; sprint S01A migrates and verifies it (ADR-005). |
 | ORM/migrations | Drizzle ORM + Drizzle Kit | SQL-shaped, typed schema and migrations without hiding relational behavior. |
 | Object storage | Cloudflare R2 behind a custom media domain | S3-compatible storage for pronunciation and milestone audio with low coupling to the app host. |
 | Styling | Tailwind CSS for web + CSS custom-property design tokens | Fast web implementation while keeping colors, spacing, radii, and typography portable. |
@@ -528,7 +528,7 @@ The goal is a genuine $0 infrastructure bill during development and an early pub
 | --- | --- | --- |
 | Cloudflare Workers | 100,000 Worker requests/day on Free; 10 ms CPU per invocation | API request volume or CPU-heavy server code. Keep curriculum generation/imports out of requests. |
 | Clerk | 50,000 monthly retained users per application | Paid features or growth beyond the retained-user allowance, not basic email/Google auth. |
-| Neon | 100 CU-hours/month, 1 GB Postgres storage, and 5 GB public transfer per project | Storage/event growth and transfer will likely bind before user count. Free compute can suspend when quota is exhausted. |
+| Supabase | 500 MB database storage, 5 GB egress, and 2 active projects | Storage/event growth and egress will likely bind first. Low-activity free projects pause after about a week and need a manual resume; free projects have no automatic backups. |
 | Cloudflare R2 | 10 GB storage, 1 million Class A writes, 10 million Class B reads/month, and free egress | Very safe for immutable short audio, but monitor read count. Use Standard storage because the free tier does not apply to Infrequent Access. |
 | Google Cloud TTS | A monthly free synthesis allowance varies by voice; current Neural2 allowance is far above the few thousand characters needed for a curriculum release | Billing must be enabled and pricing can change. The generation script must impose its own hard character ceiling. |
 | PostHog | 1 million analytics events/month on Free | Over-instrumentation. Keep the explicit event dictionary small and set billing limits/no-overage behavior. |
@@ -544,13 +544,13 @@ Design and load-test the v1 system for the following conservative envelope while
 - At most **50 API requests per active learner/day** after section-level batching: about 50,000 Worker requests/day.
 - At most **30 audio plays per active learner/day**: about 900,000 R2 reads/month at 1,000 DAU.
 - At most **10 product analytics events per active learner/day**: about 300,000 PostHog events/month at 1,000 DAU.
-- Compact API responses, bounded attempt retention, and fewer than 1 GB of total indexed Postgres data.
+- Compact API responses, bounded attempt retention, and less than 500 MB of total indexed Postgres data.
 
 These are engineering budgets, not a promise that every provider will sustain exactly 1,000 DAU for every usage pattern. Test with realistic lesson traffic before opening access.
 
 ### Cost controls
 
-- Expose a small internal usage dashboard or documented monthly checklist for Worker requests, Neon compute/storage/egress, Clerk retained users, R2 reads/storage, and analytics events.
+- Expose a small internal usage dashboard or documented monthly checklist for Worker requests, Supabase storage/egress, Clerk retained users, R2 reads/storage, and analytics events.
 - Alert at 60% and 80% of any available quota where the provider supports alerts.
 - Prefer hard usage caps/drop behavior over automatic overage for analytics and monitoring.
 - Make TTS generation an offline, manual release command with no production credentials in the runtime application.
@@ -621,7 +621,7 @@ Database migrations are committed SQL artifacts. Apply them through a controlled
 | Future native framework | Expo / React Native | Proposed |
 | Authentication | Clerk | Proposed |
 | API | tRPC + TanStack Query | Proposed |
-| Database | Neon PostgreSQL + Drizzle | Proposed |
+| Database | Supabase PostgreSQL + Drizzle | Accepted; runtime verification in S01A (ADR-005) |
 | Audio storage | Cloudflare R2 | Proposed |
 | Curriculum authoring | Version-controlled files and validated imports | Proposed |
 | Architecture | Modular monolith in a pnpm/Turborepo monorepo | Proposed |
@@ -696,8 +696,8 @@ Do not add these in the initial implementation:
 - [Clerk Expo quickstart](https://clerk.com/docs/expo/getting-started/quickstart)
 - [tRPC client and TanStack Query integration](https://trpc.io/docs/client)
 - [Drizzle with PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql)
-- [Neon plans and limits](https://neon.com/docs/introduction/plans)
-- [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
+- [Supabase pricing and limits](https://supabase.com/pricing)
+- [Supabase free-project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
 - [Cloudflare R2 S3 compatibility](https://developers.cloudflare.com/r2/get-started/s3/)
 - [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/)
 - [Google Cloud TTS Mandarin Pinyin phonemes](https://docs.cloud.google.com/text-to-speech/docs/phonemes)
