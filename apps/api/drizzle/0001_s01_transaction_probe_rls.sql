@@ -1,0 +1,1 @@
+ALTER TABLE "s01_transaction_probe" ENABLE ROW LEVEL SECURITY;

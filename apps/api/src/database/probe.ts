@@ -20,22 +20,28 @@ export type TransactionProbeResult = {
   writeReadCount: number;
 };
 
+// Drizzle wraps the driver error, so the Postgres code is on its cause.
+function isUniqueViolation(error: unknown) {
+  const cause = error instanceof Error ? (error.cause ?? error) : error;
+  return (cause as { code?: unknown } | undefined)?.code === '23505';
+}
+
 export async function runTransactionProbe(
   database: S01Database,
   fixture: TransactionProbeFixture,
 ): Promise<TransactionProbeResult> {
   const writeReadCount = await (async () => {
     try {
-      const [, selected] = await database.batch([
-        database.insert(s01TransactionProbe).values({
+      const selected = await database.transaction(async (transaction) => {
+        await transaction.insert(s01TransactionProbe).values({
           probeId: fixture.writeRead.probeId,
           marker: fixture.writeRead.marker,
-        }),
-        database
+        });
+        return transaction
           .select({ probeId: s01TransactionProbe.probeId })
           .from(s01TransactionProbe)
-          .where(eq(s01TransactionProbe.marker, fixture.writeRead.marker)),
-      ]);
+          .where(eq(s01TransactionProbe.marker, fixture.writeRead.marker));
+      });
       return selected.length;
     } finally {
       await database
@@ -48,17 +54,18 @@ export async function runTransactionProbe(
     let rollbackFailedAsExpected = false;
     try {
       try {
-        await database.batch([
-          database.insert(s01TransactionProbe).values({
+        await database.transaction(async (transaction) => {
+          await transaction.insert(s01TransactionProbe).values({
             probeId: fixture.rollback.firstProbeId,
             marker: fixture.rollback.marker,
-          }),
-          database.insert(s01TransactionProbe).values({
+          });
+          await transaction.insert(s01TransactionProbe).values({
             probeId: fixture.rollback.conflictingProbeId,
             marker: fixture.rollback.marker,
-          }),
-        ]);
-      } catch {
+          });
+        });
+      } catch (error) {
+        if (!isUniqueViolation(error)) throw error;
         rollbackFailedAsExpected = true;
       }
 

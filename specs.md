@@ -46,7 +46,7 @@ This document proposes the technical foundation for the product in `features.md`
 | API | tRPC over HTTP on a Hono/Cloudflare Worker + TanStack Query | End-to-end typed API usable by both React web and React Native without code generation, on a generous commercial-use free tier. |
 | Validation | Zod at API and content-import boundaries | Runtime validation where TypeScript alone cannot help. |
 | Authentication | Clerk | React and Expo SDKs avoid building identity, session, recovery, and OAuth flows. |
-| Database | PostgreSQL on Supabase | Relational integrity and transactions fit lesson state; managed Postgres with no published compute-hour limit on its free plan. S01 ran on Neon; sprint S01A migrates and verifies it (ADR-005). |
+| Database | PostgreSQL on Supabase | Relational integrity and transactions fit lesson state; managed Postgres with no published compute-hour limit on its free plan. S01 ran on Neon; sprint S01A migrates and verifies it (ADR-005). Workers connect through Hyperdrive with caching disabled (ADR-006). |
 | ORM/migrations | Drizzle ORM + Drizzle Kit | SQL-shaped, typed schema and migrations without hiding relational behavior. |
 | Object storage | Cloudflare R2 behind a custom media domain | S3-compatible storage for pronunciation and milestone audio with low coupling to the app host. |
 | Styling | Tailwind CSS for web + CSS custom-property design tokens | Fast web implementation while keeping colors, spacing, radii, and typography portable. |
@@ -529,6 +529,7 @@ The goal is a genuine $0 infrastructure bill during development and an early pub
 | Cloudflare Workers | 100,000 Worker requests/day on Free; 10 ms CPU per invocation | API request volume or CPU-heavy server code. Keep curriculum generation/imports out of requests. |
 | Clerk | 50,000 monthly retained users per application | Paid features or growth beyond the retained-user allowance, not basic email/Google auth. |
 | Supabase | 500 MB database storage, 5 GB egress, and 2 active projects | Storage/event growth and egress will likely bind first. Low-activity free projects pause after about a week and need a manual resume; free projects have no automatic backups. |
+| Cloudflare Hyperdrive | 100,000 database queries/day and about 20 database connections | At 50,000 requests/day, stay below 1.4 queries per request on average to remain under 70% of the quota. |
 | Cloudflare R2 | 10 GB storage, 1 million Class A writes, 10 million Class B reads/month, and free egress | Very safe for immutable short audio, but monitor read count. Use Standard storage because the free tier does not apply to Infrequent Access. |
 | Google Cloud TTS | A monthly free synthesis allowance varies by voice; current Neural2 allowance is far above the few thousand characters needed for a curriculum release | Billing must be enabled and pricing can change. The generation script must impose its own hard character ceiling. |
 | PostHog | 1 million analytics events/month on Free | Over-instrumentation. Keep the explicit event dictionary small and set billing limits/no-overage behavior. |

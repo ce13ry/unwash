@@ -6,7 +6,7 @@ export type WorkerBindings = {
   CLERK_JWT_KEY?: string;
   CLERK_PUBLISHABLE_KEY: string;
   CLERK_SECRET_KEY?: string;
-  DATABASE_URL: string;
+  HYPERDRIVE: { connectionString: string };
 };
 
 export type ServerEnvironment = {
@@ -26,7 +26,7 @@ const allowedEnvironments = new Set<AppEnvironment>([
 
 function requireValue(
   source: WorkerBindings,
-  name: keyof WorkerBindings,
+  name: Exclude<keyof WorkerBindings, 'HYPERDRIVE'>,
 ): string {
   const value = source[name];
   if (typeof value !== 'string' || value.trim() === '') {
@@ -73,14 +73,17 @@ export function validateServerEnvironment(
     throw new Error('Invalid server binding: CLERK_AUTHORIZED_PARTIES');
   }
 
-  const databaseUrl = requireValue(source, 'DATABASE_URL');
+  const databaseUrl = source.HYPERDRIVE?.connectionString;
+  if (!databaseUrl) {
+    throw new Error('Missing required server binding: HYPERDRIVE');
+  }
   try {
     const url = new URL(databaseUrl);
     if (url.protocol !== 'postgresql:' && url.protocol !== 'postgres:') {
       throw new Error('wrong protocol');
     }
   } catch {
-    throw new Error('Invalid server binding: DATABASE_URL');
+    throw new Error('Invalid server binding: HYPERDRIVE');
   }
 
   return {
