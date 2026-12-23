@@ -1,0 +1,36 @@
+{
+  "fixtureVersion": 1,
+  "requestIdPattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+  "cases": [
+    {
+      "id": "health",
+      "method": "GET",
+      "path": "/api/health",
+      "expectedStatus": 200,
+      "expectedBody": { "status": "ok" }
+    },
+    {
+      "id": "api-root-not-found",
+      "method": "GET",
+      "path": "/api",
+      "expectedStatus": 404,
+      "expectedAppCode": "NOT_FOUND",
+      "mustNotContain": ["<html", "stack", "DATABASE_URL", "authorization"]
+    },
+    {
+      "id": "api-child-not-found",
+      "method": "GET",
+      "path": "/api/nope",
+      "expectedStatus": 404,
+      "expectedAppCode": "NOT_FOUND",
+      "mustNotContain": ["<html", "stack", "DATABASE_URL", "authorization"]
+    },
+    {
+      "id": "malformed-trpc",
+      "method": "GET",
+      "path": "/api/trpc/auth.me?input=%7Bnot-json",
+      "expectedStatus": 400,
+      "expectedAppCode": "INVALID_REQUEST"
+    }
+  ]
+}

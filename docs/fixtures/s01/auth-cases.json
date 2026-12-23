@@ -1,0 +1,54 @@
+{
+  "fixtureVersion": 1,
+  "note": "Symbolic verifier inputs only. These are not signed Clerk tokens.",
+  "identities": {
+    "alpha": { "verifiedSubject": "user_fixture_alpha" },
+    "beta": { "verifiedSubject": "user_fixture_beta" }
+  },
+  "cases": [
+    {
+      "id": "missing",
+      "authorization": null,
+      "expectedAppCode": "UNAUTHORIZED"
+    },
+    {
+      "id": "wrong-scheme",
+      "authorization": "Basic fixture",
+      "expectedAppCode": "UNAUTHORIZED"
+    },
+    {
+      "id": "malformed",
+      "authorization": "Bearer fixture.malformed",
+      "expectedAppCode": "UNAUTHORIZED"
+    },
+    {
+      "id": "expired",
+      "authorization": "Bearer fixture.expired",
+      "expectedAppCode": "UNAUTHORIZED"
+    },
+    {
+      "id": "wrong-signature",
+      "authorization": "Bearer fixture.wrong-signature",
+      "expectedAppCode": "UNAUTHORIZED"
+    },
+    {
+      "id": "wrong-issuer",
+      "authorization": "Bearer fixture.wrong-issuer",
+      "expectedAppCode": "UNAUTHORIZED"
+    },
+    {
+      "id": "disallowed-party",
+      "authorization": "Bearer fixture.disallowed-party",
+      "expectedAppCode": "UNAUTHORIZED"
+    },
+    {
+      "id": "verified-alpha-with-beta-noise",
+      "authorization": "Bearer fixture.verified-alpha",
+      "untrustedInput": {
+        "userId": "user_fixture_beta",
+        "subject": "user_fixture_beta"
+      },
+      "expectedBody": { "subject": "user_fixture_alpha" }
+    }
+  ]
+}

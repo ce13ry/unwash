@@ -22,7 +22,7 @@ This register mirrors `specs.md` Section 18. It does not silently change those s
 | Future native framework | Expo + React Native | Proposed | Revisit only in the post-MVP mobile roadmap |
 | Authentication provider | Clerk | Proposed | S01 token boundary and S05 account-flow evidence |
 | API/client data layer | tRPC + TanStack Query | Proposed | S01 routing, bundle, and client-boundary evidence |
-| Database/ORM | Neon PostgreSQL + Drizzle | Proposed | S01 Gate A Neon-versus-Supabase decision |
+| Database/ORM | Supabase PostgreSQL + Drizzle | Accepted | [ADR-005](005-supabase-migration.md); runtime verification in S01A |
 | Audio storage | Cloudflare R2 | Proposed | S04 delivery/cost evidence |
 | Curriculum authoring | Version-controlled files with validated imports | Proposed | S04 content-owner workflow evidence |
 | Repository architecture | Modular monolith in a pnpm workspace; Turborepo only if justified | Proposed | S01 workspace-friction evidence |
@@ -31,14 +31,24 @@ This register mirrors `specs.md` Section 18. It does not silently change those s
 | Audio sourcing | Free-quota TTS with explicit reading, mandatory fluent/native review, and self/volunteer replacements | Accepted | `features.md` pronunciation rule and `specs.md` Section 11 |
 | Production hosting | Cloudflare Workers/static assets; no commercial dependence on Vercel Hobby | Accepted | `specs.md` Sections 2, 15, and 18 |
 
+## S01 records
+
+These records set the S01 walking-skeleton boundary and the database decision made at its closeout.
+
+| Record | Decision | Status | Remaining evidence |
+| --- | --- | --- | --- |
+| [ADR-001](001-worker-routing.md) | One Worker owns same-origin static assets and Hono/tRPC API routing | Accepted | None for S01; see the [closeout review](../reviews/s01-closeout.md) |
+| [ADR-002](002-clerk-verification-boundary.md) | Clerk session tokens are verified at the API boundary and yield only a subject | Accepted | None for S01; S05 owns the account flow |
+| [ADR-003](003-database-candidate.md) | Neon HTTP is the first S01 database candidate | Superseded by ADR-005 | None; Neon evidence retained for history |
+| [ADR-004](004-api-errors-and-request-ids.md) | Server-owned UUIDv4 request IDs and bounded error metadata | Accepted | None for S01 |
+| [ADR-005](005-supabase-migration.md) | Supabase Postgres replaces Neon | Accepted | Driver, transaction, latency, and CPU evidence in S01A |
+
 ## Open decisions already scheduled
 
 These questions are not S00 implementation work. Resolve each in the named sprint before it can materially affect implementation.
 
 | Question | Required by | Current planning default |
 | --- | --- | --- |
-| Neon versus Supabase | S01/S02 | Neon remains provisional pending Gate A evidence |
-| Hono and tRPC composition | S01 | Hono owns health/webhooks and mounts tRPC |
 | Timezone editing policy | S10/S21 | Detect automatically; changes affect the next unassigned day |
 | Curriculum author and pronunciation reviewer | S04 | Named owners required before content approval |
 | Diagnosis scoring rubric | S07 | No algorithm may be invented during UI work |

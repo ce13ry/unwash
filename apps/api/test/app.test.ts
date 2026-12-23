@@ -1,0 +1,154 @@
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createApp } from '../src/app';
+import type { WorkerBindings } from '../src/environment';
+
+const requestId = '00000000-0000-4000-8000-000000000000';
+const bindings: WorkerBindings = {
+  APP_ENV: 'local',
+  CLERK_AUTHORIZED_PARTIES: 'http://localhost:5173',
+  CLERK_PUBLISHABLE_KEY: 'pk_test_fixture',
+  CLERK_SECRET_KEY: 'sk_test_fixture',
+  DATABASE_URL: 'postgresql://fixture.invalid/unwash',
+};
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('S01 API contract', () => {
+  it('returns public health with a canonical request ID', async () => {
+    const app = createApp({ createRequestId: () => requestId });
+    const response = await app.request('/api/health', {}, bindings);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('x-request-id')).toBe(requestId);
+    expect(await response.json()).toEqual({ status: 'ok' });
+  });
+
+  it('returns JSON for unmatched API paths', async () => {
+    const createRequestId = vi.fn(() => requestId);
+    const app = createApp({ createRequestId });
+    for (const path of ['/api', '/api/nope']) {
+      const response = await app.request(path, {}, bindings);
+      const body = (await response.json()) as {
+        error: { requestId: string };
+      };
+
+      expect(response.status).toBe(404);
+      expect(response.headers.get('x-request-id')).toBe(requestId);
+      expect(response.headers.get('content-type')).toContain(
+        'application/json',
+      );
+      expect(body.error.requestId).toBe(response.headers.get('x-request-id'));
+      expect(JSON.stringify(body)).not.toContain('<html');
+      expect(createRequestId).toHaveBeenCalledOnce();
+      createRequestId.mockClear();
+    }
+  });
+
+  it('normalizes every symbolic invalid-auth fixture to UNAUTHORIZED', async () => {
+    const fixturePath = fileURLToPath(
+      new URL('../../../docs/fixtures/s01/auth-cases.json', import.meta.url),
+    );
+    const fixture = JSON.parse(await readFile(fixturePath, 'utf8')) as {
+      cases: Array<{
+        authorization: string | null;
+        expectedAppCode?: string;
+        id: string;
+      }>;
+    };
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    for (const testCase of fixture.cases.filter(
+      (candidate) => candidate.expectedAppCode === 'UNAUTHORIZED',
+    )) {
+      const app = createApp({
+        createRequestId: () => requestId,
+        verifyAuth: async () => {
+          if (testCase.id === 'missing') return null;
+          throw new Error(`Rejected fixture category: ${testCase.id}`);
+        },
+      });
+      const response = await app.request(
+        '/api/trpc/auth.me',
+        {
+          headers: testCase.authorization
+            ? { authorization: testCase.authorization }
+            : {},
+        },
+        bindings,
+      );
+      const body = (await response.json()) as {
+        error: { data: { appCode: string; requestId: string } };
+      };
+
+      expect(response.status, testCase.id).toBe(401);
+      expect(body.error.data, testCase.id).toMatchObject({
+        appCode: 'UNAUTHORIZED',
+        requestId,
+      });
+      expect(JSON.stringify(body), testCase.id).not.toContain(
+        testCase.authorization ?? 'fixture-never-present',
+      );
+    }
+  });
+
+  it('returns bounded metadata for malformed tRPC JSON', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const app = createApp({
+      createRequestId: () => requestId,
+      verifyAuth: async () => ({ subject: 'user_fixture_alpha' }),
+    });
+    const response = await app.request(
+      '/api/trpc/auth.me?input=%7Bnot-json',
+      {},
+      bindings,
+    );
+    const body = (await response.json()) as {
+      error: { data: { appCode: string; requestId: string } };
+    };
+
+    expect(response.status).toBe(400);
+    expect(body.error.data).toMatchObject({
+      appCode: 'INVALID_REQUEST',
+      requestId,
+    });
+    expect(JSON.stringify(body)).not.toContain('stack');
+  });
+
+  it('returns only the subject established by the verifier', async () => {
+    const app = createApp({
+      createRequestId: () => requestId,
+      verifyAuth: async () => ({ subject: 'user_fixture_alpha' }),
+    });
+    const response = await app.request(
+      '/api/trpc/auth.me',
+      { headers: { 'x-user-id': 'user_fixture_beta' } },
+      bindings,
+    );
+    const body = (await response.json()) as { result: { data: unknown } };
+
+    expect(response.status).toBe(200);
+    expect(body.result.data).toEqual({ subject: 'user_fixture_alpha' });
+    expect(JSON.stringify(body)).not.toContain('user_fixture_beta');
+  });
+
+  it('keeps the database diagnostic authenticated and non-production', async () => {
+    const databasePing = vi.fn(async () => undefined);
+    const app = createApp({
+      createRequestId: () => requestId,
+      databasePing,
+      verifyAuth: async () => ({ subject: 'user_fixture_alpha' }),
+    });
+    const response = await app.request(
+      '/api/trpc/diagnostic.database',
+      {},
+      bindings,
+    );
+
+    expect(response.status).toBe(200);
+    expect(databasePing).toHaveBeenCalledOnce();
+    expect(await response.json()).toMatchObject({
+      result: { data: { status: 'ok' } },
+    });
+  });
+});
