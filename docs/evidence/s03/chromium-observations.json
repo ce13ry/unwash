@@ -1,0 +1,518 @@
+{
+  "hans-pinyin": {
+    "fallbackWhileLoading": "loading",
+    "delayed": [
+      "unwash-inter-latin.woff2",
+      "unwash-noto-serif-sc.woff2",
+      "unwash-noto-serif-tc.woff2"
+    ],
+    "loaded": {
+      ".design-han--display": [
+        [
+          {
+            "familyName": "Unwash Noto Serif SC",
+            "postScriptName": "UnwashNotoSerifSC",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-han": [
+        [
+          {
+            "familyName": "Unwash Noto Serif SC",
+            "postScriptName": "UnwashNotoSerifSC",
+            "isCustomFont": true,
+            "glyphCount": 6
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-pronunciation, .fixture-compounds li:last-child .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "Unwash Inter",
+            "postScriptName": "UnwashInter-Text",
+            "isCustomFont": true,
+            "glyphCount": 21
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-han": [
+        [
+          {
+            "familyName": "Unwash Noto Serif SC",
+            "postScriptName": "UnwashNotoSerifSC",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-pronunciation, .fixture-sample-type .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "Unwash Inter",
+            "postScriptName": "UnwashInter-Text",
+            "isCustomFont": true,
+            "glyphCount": 12
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 5
+          },
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 3
+          }
+        ]
+      ]
+    },
+    "blocked": {
+      ".design-han--display": [
+        [
+          {
+            "familyName": "SimSun",
+            "postScriptName": "SimSun",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-han": [
+        [
+          {
+            "familyName": "SimSun",
+            "postScriptName": "SimSun",
+            "isCustomFont": false,
+            "glyphCount": 6
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-pronunciation, .fixture-compounds li:last-child .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 21
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-han": [
+        [
+          {
+            "familyName": "SimSun",
+            "postScriptName": "SimSun",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-pronunciation, .fixture-sample-type .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 12
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 6
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 3
+          }
+        ]
+      ]
+    }
+  },
+  "hant-zhuyin": {
+    "fallbackWhileLoading": "loading",
+    "delayed": [
+      "unwash-inter-latin.woff2",
+      "unwash-noto-serif-tc.woff2",
+      "unwash-noto-serif-sc.woff2"
+    ],
+    "loaded": {
+      ".design-han--display": [
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-han": [
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 6
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-pronunciation, .fixture-compounds li:last-child .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 18
+          },
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 3
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 4
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 4
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 3
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-han": [
+        [
+          {
+            "familyName": "Unwash Noto Serif SC",
+            "postScriptName": "UnwashNotoSerifSC",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-pronunciation, .fixture-sample-type .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "Unwash Inter",
+            "postScriptName": "UnwashInter-Text",
+            "isCustomFont": true,
+            "glyphCount": 12
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 5
+          },
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ],
+        [
+          {
+            "familyName": "Unwash Noto Serif TC",
+            "postScriptName": "UnwashNotoSerifTC",
+            "isCustomFont": true,
+            "glyphCount": 3
+          }
+        ]
+      ]
+    },
+    "blocked": {
+      ".design-han--display": [
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-han": [
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 6
+          }
+        ]
+      ],
+      ".fixture-compounds li:last-child .design-pronunciation, .fixture-compounds li:last-child .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 22
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 3
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 3
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-han": [
+        [
+          {
+            "familyName": "SimSun",
+            "postScriptName": "SimSun",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ]
+      ],
+      ".fixture-sample-type .design-pronunciation, .fixture-sample-type .design-zhuyin-syllable": [
+        [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 12
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 6
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        [
+          {
+            "familyName": "微軟正黑體",
+            "postScriptName": "MicrosoftJhengHeiRegular",
+            "isCustomFont": false,
+            "glyphCount": 3
+          }
+        ]
+      ]
+    }
+  },
+  "keyboard": {
+    "visited": [
+      "Home",
+      "Play pronunciation",
+      "Next",
+      "I Already Know This Character",
+      "Simplified / Pinyin",
+      "Traditional / Zhuyin",
+      "✓Got it",
+      "×Missed",
+      "Play pronunciation",
+      "Play pronunciation",
+      "Play pronunciation"
+    ],
+    "progress": "Card 1 of 10",
+    "tree": "- main:\n  - link \"Home\":\n    - /url: \"#fixture-cases\"\n  - heading \"Today's Lesson\" [level=1]\n  - progressbar \"Lesson progress\"\n  - region \"Han Chinese\":\n    - text: ㄏㄢˋ\n    - button \"Play pronunciation\"\n    - status\n    - text: 漢\n    - heading \"Han Chinese\" [level=2]\n    - heading \"Common words\" [level=3]\n    - list:\n      - listitem: 漢字 ㄏㄢˋ ㄗˋ Chinese characters\n      - listitem: 漢語 ㄏㄢˋ ㄩˇ Chinese language\n      - listitem: 好漢 ㄏㄠˇ ㄏㄢˋ hero\n      - listitem: 漢語水平考試 ㄏㄢˋ ㄩˇ ㄕㄨㄟˇ ㄆㄧㄥˊ ㄎㄠˇ ㄕˋ Chinese proficiency test\n    - button \"Next\"\n    - button \"I Already Know This Character\"\n    - status\n  - navigation \"Fixture cases\":\n    - heading \"Fixture cases\" [level=2]\n    - list:\n      - listitem:\n        - link \"Simplified / Pinyin\":\n          - /url: \"?case=hans-pinyin\"\n      - listitem:\n        - link \"Traditional / Zhuyin\":\n          - /url: \"?case=hant-zhuyin\"\n  - region \"Component samples\":\n    - heading \"Component samples\" [level=2]\n    - button \"Got it\"\n    - button \"Missed\"\n    - button \"Disabled\" [disabled]\n    - text: 漢 Unknown\n    - status\n    - button \"Play pronunciation\" [disabled]\n    - status: Loading pronunciation…\n    - button \"Play pronunciation\" [disabled]\n    - status: Playing pronunciation…\n    - button \"Play pronunciation\" [disabled]\n    - status: Pronunciation audio is unavailable.\n    - paragraph: Simplified glyph 骨\n    - paragraph: Traditional glyph 骨\n    - paragraph: Pinyin nǚ · ǖ ǘ ǚ ǜ\n    - paragraph: Zhuyin 媽媽 ㄇㄚ ˙ㄇㄚ",
+    "accessibleFeedback": "- button \"Got it\"\n- button \"Missed\"\n- button \"Disabled\" [disabled]\n- text: 汉 Unknown\n- status"
+  }
+}
