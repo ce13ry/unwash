@@ -2,7 +2,7 @@
 
 - **Date** 2026-12-24
 - **Branch** s03/contract
-- **Status at verification** Local checks and owner review passed. Branch CI and closeout follow separately.
+- **Status** Local checks, owner review, and CI passed. See the [S03 closeout](../../reviews/s03-closeout.md).
 - **Owner review** The owner approved the visuals after seeing the darker feedback buttons, underlined Already Know action, and compact mobile layout. See the [S03 contract](../../contracts/s03-contract.md).
 
 ## Acceptance checklist
@@ -61,7 +61,7 @@ The web consumes the paper/card, charcoal/muted, jade/hover, missed/tint, border
 
 The reusable inputs are button variant and native attributes, card content and heading ID, writing grid children, character text/script/size, pronunciation text/system, audio status and activation callback, progress value/max/label/value text, and page shell title/header/content slots. Focus uses a shared style. See the [primitives](../../../apps/web/src/design/primitives.tsx) and [typed tokens](../../../packages/design-tokens/src/index.ts).
 
-## Owner-reported checks and remaining evidence
+## Owner-reported and CI evidence
 
 - The owner confirmed the requested spoken screen-reader walkthrough and device fallback checks passed on 2026-12-24. The report records the owner confirmation. The locally captured browser and font observations above are from Windows.
-- CI evidence for the branch. The repository and browser checks were run locally.
+- GitHub CI passed on [PR #10](https://github.com/ce13ry/unwash/pull/10) and again after merge to main. The post-merge run passed all 47 tests and built the application. [PR CI](https://github.com/ce13ry/unwash/actions/runs/51566704504), [main CI](https://github.com/ce13ry/unwash/actions/runs/51566980800)

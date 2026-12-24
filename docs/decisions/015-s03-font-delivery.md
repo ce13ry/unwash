@@ -1,6 +1,6 @@
 # ADR-015: Self-host teaching fixture fonts
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-24
 - **Decision owner:** Project owner
 - **Required by:** S03 implementation
@@ -28,9 +28,9 @@ The implementation must account for both the first render and the post-swap layo
 
 ## Validation and acceptance evidence
 
-- Record pinned sources, subset coverage, license notices, and per-case transfer size. Aim for at most 150 KiB of WOFF2 per cold fixture load.
-- Verify glyph variants, Pinyin tone vowels, and Zhuyin tone placement with webfonts and with fallback on the platforms in the [S03 contract](../contracts/s03-contract.md#acceptance-checks-for-implementation-and-verification).
-- Record the owner's decision and date in authorized decision or closeout work. Exact runtime font resolution on each platform remains to be verified.
+- Pinned source versions, subset inputs, and license notices are recorded with the fixture. The WOFF2 response bodies total 144.2 KiB per cold case against the 150 KiB budget. See the [font provenance](../../apps/web/src/fixtures/s03/fonts/README.md).
+- The S03 report records the regional glyph comparison, Pinyin and Zhuyin checks, Windows font resolution, and the owner's passing device review. See the [verification report](../evidence/s03/verification.md).
+- The project owner approved the S03 contract and font approach on 2026-12-24. The [closeout review](../reviews/s03-closeout.md) records acceptance.
 
 ## Reversal or migration path
 
@@ -38,6 +38,6 @@ Change the web font declarations and assets and rerun layout, glyph and loading 
 
 ## Follow-ups
 
-- [ ] Link the implementation and verification report.
-- [ ] Record the approved decision in the register during authorized decision or closeout work.
+- [x] Link the implementation and verification report.
+- [x] Record the approved decision in the register.
 - [ ] Reassess production coverage and transfer with S04 curriculum evidence.
