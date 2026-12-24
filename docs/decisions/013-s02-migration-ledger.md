@@ -1,6 +1,6 @@
 # ADR-013: Manual migration releases with verified history
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Decision owner:** Project owner
 - **Required by:** S02 implementation
@@ -29,8 +29,8 @@ The baseline mode is one-time and explicitly operator-selected for a database wi
 ## Validation and acceptance evidence
 
 - **Tests and sources.** AT-01, AT-08 through AT-10, and AT-12. [Supabase connection modes](https://supabase.com/docs/guides/database/connecting-to-postgres), [Vercel rollbacks](https://vercel.com/docs/instant-rollback).
-- **Acceptance reviewer and date.** Project owner, pending.
-- **Remaining uncertainty.** The operator must reconcile the live catalog and establish compatibility with the serving and rollback deployments before the drop.
+- **Acceptance reviewer and date.** Project owner, 2026-12-23. [S02 closeout](../reviews/s02-closeout.md).
+- **Rollout evidence.** The legacy catalog matched the known baseline and the serving and rollback builds used the table-independent diagnostic before the probe was dropped. [S02 test report](../evidence/s02/test-report.md#live-rollout-and-recovery).
 
 ## Reversal or migration path
 
@@ -38,6 +38,6 @@ Roll back a failed transaction in place. Correct committed shared schema with a 
 
 ## Follow-ups
 
-- [ ] Update the decision register after acceptance in an authorized pass.
+- [x] Record the accepted decision in the [decision register](README.md#s02-records).
 - [ ] Update affected authority documents before implementing a material deviation.
-- [ ] Link the sprint evidence or closeout record.
+- [x] Link the [S02 test report](../evidence/s02/test-report.md).

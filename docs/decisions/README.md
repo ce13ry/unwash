@@ -46,6 +46,19 @@ These records set the S01 walking-skeleton boundary and the database decision ma
 | [ADR-007](007-vercel-hosting.md) | Vercel Hobby replaces Cloudflare hosting | Accepted | None; see the [test report](../evidence/s01b/test-report.md) |
 | [ADR-008](008-vercel-supabase-connection.md) | Reused `pg` pool through Supabase's transaction pooler | Accepted | Simultaneous use on the live site |
 
+## S02 records
+
+The project owner accepted these decisions in S02. The [closeout review](../reviews/s02-closeout.md) and [test report](../evidence/s02/test-report.md) record the verification.
+
+| Record | Decision | Status | Remaining evidence |
+| --- | --- | --- | --- |
+| [ADR-009](009-s02-relational-foundation.md) | Track-scoped learning data and checked schema | Accepted | Curriculum and placement content in S04 and S07 |
+| [ADR-010](010-s02-clerk-user-lifecycle.md) | Lazy Clerk provisioning and deletion tombstones | Accepted | S05 account and webhook behavior |
+| [ADR-011](011-s02-operation-idempotency.md) | Transactional operation receipts with a 48-hour retry window | Accepted | Live write volume and cleanup cadence before enabling receipt-producing mutations |
+| [ADR-012](012-s02-database-roles.md) | Private application schema and restricted API login | Accepted | Request-level access rules in the sprints that expose product data |
+| [ADR-013](013-s02-migration-ledger.md) | Verified, manual migrations with a private ledger | Accepted | Compatibility checks for each future deployment |
+| [ADR-014](014-s02-free-tier-backups.md) | Encrypted logical backups on the owner's Windows PC | Accepted | Fresh application-schema archive and recurring schedule before friend access |
+
 ## Open decisions already scheduled
 
 These questions are not S00 implementation work. Resolve each in the named sprint before it can materially affect implementation.

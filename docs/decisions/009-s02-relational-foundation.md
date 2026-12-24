@@ -1,6 +1,6 @@
 # ADR-009: Track-scoped learning data and schema conventions
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Decision owner:** Project owner
 - **Required by:** S02 implementation
@@ -29,8 +29,8 @@ Fixtures can exercise both tracks without production content. A release records 
 ## Validation and acceptance evidence
 
 - **Tests and sources.** AT-01 through AT-03. Verify UUID support against [PostgreSQL 17 UUID functions](https://www.postgresql.org/docs/17/functions-uuid.html).
-- **Acceptance reviewer and date.** Project owner, pending.
-- **Remaining uncertainty.** Confirm the UUIDv7 library during implementation. HSK band content, placement rules, and the Traditional production method stay with their scheduled sprints.
+- **Acceptance reviewer and date.** Project owner, 2026-12-23. [S02 closeout](../reviews/s02-closeout.md).
+- **Follow-up.** S02 uses `uuid` for UUIDv7. HSK band content, placement rules, and the Traditional production method stay with their scheduled sprints.
 
 ## Reversal or migration path
 
@@ -38,6 +38,6 @@ Keep UUIDs stable. A later level-taxonomy revision requires an additive mapping 
 
 ## Follow-ups
 
-- [ ] Update the decision register after acceptance in an authorized pass.
+- [x] Record the accepted decision in the [decision register](README.md#s02-records).
 - [ ] Update affected authority documents before implementing a material deviation.
-- [ ] Link the sprint evidence or closeout record.
+- [x] Link the [S02 test report](../evidence/s02/test-report.md).

@@ -137,7 +137,7 @@ Clerk is the identity provider, not the product database. Store a local `users` 
 Creation must be idempotent:
 
 - A verified Clerk webhook creates/updates the local row.
-- Every authenticated API request also performs a lightweight `ensureUser` upsert so a delayed webhook cannot block onboarding.
+- Each authenticated product API request resolves the local user once with `ensureUser` so a delayed webhook cannot block onboarding. S05 implements account provisioning and webhook handling under [ADR-010](docs/decisions/010-s02-clerk-user-lifecycle.md).
 - Account deletion webhook starts the defined deletion/anonymization flow.
 
 Verify webhook signatures and make webhook handlers safe to retry.
@@ -153,6 +153,8 @@ Verify webhook signatures and make webhook handlers safe to retry.
 
 Use UUIDv7-style sortable IDs where supported by the chosen library, UTC `timestamptz` timestamps, and explicit database constraints. The list below is conceptual; final column names belong in the Drizzle schema.
 
+The [S02 contract](docs/contracts/s02-contract.md#schema-contract) and [closeout schema review](docs/reviews/s02-closeout.md#physical-schema-review) document the shipped foundation. PostgreSQL stores Simplified and Traditional as separate tracks. A level is identified by its track and ordinal.
+
 ### Identity and setup
 
 **`users`**
@@ -165,7 +167,7 @@ Use UUIDv7-style sortable IDs where supported by the chosen library, UTC `timest
 - `user_id`
 - `track_id` (Simplified Mandarin or Traditional Mandarin for v1)
 - `pronunciation_system` (`pinyin` or `zhuyin`)
-- `start_level_id`, `target_level_id`, `daily_bundle_size`
+- `start_level_ordinal`, `target_level_ordinal`, `daily_bundle_size`
 - `placement_algorithm_version`, `placement_locked_at`, `learning_started_at`
 
 The track and placement are enforced as immutable after `learning_started_at` for v1. Daily bundle size remains editable.
@@ -355,7 +357,7 @@ settings.reorderMilestones
 
 Use cursor pagination for the character library. Define explicit API error codes such as `LESSON_ALREADY_COMPLETE`, `INVALID_SECTION_TRANSITION`, and `CHARACTER_STATE_CONFLICT`; do not make clients parse human-readable messages.
 
-Every mutation that can be repeated due to a retry accepts an `operationId`. Store or otherwise enforce operation idempotency for section checkpoints, replacements, lesson completion, practice attempts, and re-queue actions.
+Every mutation that can be repeated due to a retry accepts a UUIDv7 `operationId`. The S02 helper records the result within the same transaction as the change and accepts matching retries for 48 hours. It rejects conflicting inputs and expired IDs. Use it or an equivalent operation-specific guarantee for section checkpoints, replacements, lesson completion, practice attempts, and re-queue actions. [ADR-011](docs/decisions/011-s02-operation-idempotency.md).
 
 ## 9. Client architecture
 
@@ -440,7 +442,7 @@ Add a CMS only when non-technical editors need frequent independent publishing. 
 - Avoid storing sensitive identity information that Clerk already owns. Store only what the learning product needs.
 - Analytics events use the internal user ID or an analytics pseudonym, never email addresses or lesson text entered by a user.
 - Define account export/deletion behavior before launch. Deletion must cover Postgres, analytics identity, and any user-generated objects.
-- Enable managed database backups/point-in-time recovery and test a restore before production launch.
+- Keep encrypted backups of the shared Supabase database on the owner's Windows PC. Verify a fresh application-schema archive and confirm the recurring schedule before friends sign in. Rehearse a restore before production launch. [ADR-014](docs/decisions/014-s02-free-tier-backups.md).
 
 ### Concurrency and retries
 
@@ -557,11 +559,11 @@ These are engineering budgets, not a promise that every provider will sustain ex
 - Cache immutable audio publicly with long-lived content-hash URLs so repeat playback does not reach application code.
 - Submit lesson work once per completed section, not once per card. Practice attempts remain per card because the rolling difficulty rule requires an immediate decision.
 - Review storage growth monthly. Detailed practice rows expire after 35 days and high-volume operational events after 90 days once weekly snapshots exist.
-- Begin a paid-tier migration before sustained usage reaches 70% of a hard quota; do not wait for production suspension.
+- Review sustained usage at 70% of a hard quota and reduce load or pause expansion to keep the project within its free-plan limits. Any paid upgrade requires the project owner's approval.
 
 ## 16. Environments and delivery
 
-Maintain `local`, `preview`, and `production` environments with separate Clerk instances/keys, analytics projects, and storage prefixes or buckets. Local work and CI use a disposable Postgres container. One Supabase project serves the test site and becomes production (user decision, ADR-005). Merging to `main` deploys automatically; other branches do not deploy and receive no database credentials (ADR-007).
+Maintain `local`, `preview`, and `production` environments with separate Clerk instances/keys, analytics projects, and storage prefixes or buckets. Local work and CI use disposable Postgres. One Supabase project serves the test site and becomes production (user decision, ADR-005). Merging to `main` deploys automatically. Only that branch deploys with the live database credential (ADR-007).
 
 CI for every pull request:
 
@@ -573,7 +575,7 @@ CI for every pull request:
 6. Production build.
 7. Playwright smoke tests against the preview deployment.
 
-Database migrations are committed SQL artifacts. Apply them through a controlled deployment step with a direct migration connection, before code that depends on them. Prefer backward-compatible expand/migrate/contract changes; never run destructive schema changes automatically on preview or production.
+Database migrations are committed SQL artifacts. An operator applies them manually over a verified direct or session-pooler connection before merging code that depends on them. The Vercel API uses a separate restricted login through the transaction pooler. Use compatible expand, migrate, and retire steps for schema changes. [Database runbook](docs/runbooks/s02-database.md).
 
 ## 17. Build phases
 

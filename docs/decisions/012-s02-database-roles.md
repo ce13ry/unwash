@@ -1,6 +1,6 @@
 # ADR-012: Private application schema and limited API login
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Decision owner:** Project owner
 - **Required by:** S02 implementation
@@ -29,8 +29,8 @@ Revoke default table, sequence, and routine privileges from Supabase public role
 ## Validation and acceptance evidence
 
 - **Tests and sources.** AT-09 and AT-10. [Supabase Data API security](https://supabase.com/docs/guides/api/securing-your-api), [Supabase connections](https://supabase.com/docs/guides/database/connecting-to-postgres), [PostgreSQL default privileges](https://www.postgresql.org/docs/17/sql-alterdefaultprivileges.html).
-- **Acceptance reviewer and date.** Project owner, pending.
-- **Remaining uncertainty.** Confirm provider-managed grants and role capabilities at the authorized preflight. Stop on drift affecting managed objects or on an unverified custom-role connection.
+- **Acceptance reviewer and date.** Project owner, 2026-12-23. [S02 closeout](../reviews/s02-closeout.md).
+- **Rollout evidence.** The live grant audit passed and Vercel's read-only diagnostic reached Supabase through the verified restricted role. [S02 test report](../evidence/s02/test-report.md#live-rollout-and-recovery).
 
 ## Reversal or migration path
 
@@ -38,6 +38,6 @@ Redeploy a compatible build with the restricted login during rollback. Change gr
 
 ## Follow-ups
 
-- [ ] Update the decision register after acceptance in an authorized pass.
+- [x] Record the accepted decision in the [decision register](README.md#s02-records).
 - [ ] Update affected authority documents before implementing a material deviation.
-- [ ] Link the sprint evidence or closeout record.
+- [x] Link the [S02 test report](../evidence/s02/test-report.md).

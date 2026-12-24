@@ -1,6 +1,6 @@
 # ADR-010: Lazy Clerk identity provisioning with a deletion tombstone
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Decision owner:** Project owner
 - **Required by:** S02 implementation
@@ -29,7 +29,7 @@ An existing app user is resolved without an extra HTTP request or a provider loo
 ## Validation and acceptance evidence
 
 - **Tests and sources.** AT-02 checks the uniqueness constraint. S05 verifies signed deliveries, duplicate and concurrent creation, deletion before creation, and failure retry. [Clerk webhook delivery](https://clerk.com/docs/guides/development/webhooks/overview).
-- **Acceptance reviewer and date.** Project owner, pending.
+- **Acceptance reviewer and date.** Project owner, 2026-12-23. [S02 closeout](../reviews/s02-closeout.md).
 - **Remaining uncertainty.** Final erasure policy and the production Clerk cutover require separate decisions before their gates.
 
 ## Reversal or migration path
@@ -38,6 +38,6 @@ Keep the internal UUID and product foreign keys stable if the provider changes. 
 
 ## Follow-ups
 
-- [ ] Update the decision register after acceptance in an authorized pass.
+- [x] Record the accepted decision in the [decision register](README.md#s02-records).
 - [ ] Update affected authority documents before implementing a material deviation.
-- [ ] Link the sprint evidence or closeout record.
+- [x] Link the [S02 test report](../evidence/s02/test-report.md).
