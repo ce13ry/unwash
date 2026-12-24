@@ -41,7 +41,7 @@ This changes hosting only. Clerk, Supabase, tRPC, Hono, and the proposed use of 
 
 - Sources checked 2026-12-23: <https://vercel.com/legal/terms>; <https://vercel.com/docs/plans/hobby>; <https://vercel.com/docs/functions/limitations>; <https://vercel.com/docs/functions/usage-and-pricing>; <https://vercel.com/docs/regions>; <https://vercel.com/docs/logs/runtime>
 - Acceptance reviewer and date: User, 2026-12-23.
-- Uncertainty that remains: Unwash has not run on Vercel. S01B supplies that evidence.
+- Runtime result: verified in S01B. Behavior under many simultaneous users is untested.
 
 ## Reversal or migration path
 
@@ -50,4 +50,4 @@ Hono runs on both platforms, and platform code stays in the entry file and datab
 ## Follow-ups
 
 - [x] Accept or revise the capacity target.
-- [ ] Link S01B evidence.
+- [x] Link S01B evidence: [test report](../evidence/s01b/test-report.md).

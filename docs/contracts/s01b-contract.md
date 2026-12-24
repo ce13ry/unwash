@@ -2,7 +2,7 @@
 
 - **Sprint/pass:** S01B contract pass
 - **Contract date:** 2026-12-23
-- **Status:** Approved by the user on 2026-12-23, with automatic deployments from `main`
+- **Status:** Approved by the user on 2026-12-23, with automatic deployments from `main`. Closed on 2026-12-23; see the [closeout review](../reviews/s01a-s01b-closeout.md)
 - **Authorities:** `milestone.md`, `specs.md`, [ADR-007](../decisions/007-vercel-hosting.md), and [ADR-008](../decisions/008-vercel-supabase-connection.md)
 
 ## Boundary
@@ -131,4 +131,4 @@ These are outside S01B but affect the $0 goal:
 
 ## Next permitted pass
 
-The **S01B implementation pass** is authorized. External changes, deployment, and S02 are not.
+S01B is closed. The next permitted pass is the **S02 contract pass**, when the user authorizes it.
