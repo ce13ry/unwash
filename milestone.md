@@ -118,7 +118,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Done |
 | S01A | Supabase migration | The walking skeleton runs on Supabase Postgres instead of Neon | S01 | Done |
 | S01B | Vercel hosting migration | The walking skeleton runs on Vercel Hobby instead of Cloudflare | S01A code | Done |
-| S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A, S01B | Not started |
+| S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A, S01B | Done |
 | S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Not started |
 | S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Not started |
 | S05 | Account entry | User can sign in with email code or Google and reach a protected shell | S01, S03 | Not started |
@@ -1107,7 +1107,7 @@ Update this table only during sprint closeout.
 | S01 | Done | [Closeout review](docs/reviews/s01-closeout.md); [Gate A review](docs/evidence/s01/gate-a-review.md); [test report](docs/evidence/s01/test-report.md) | Next permitted action: S01A contract pass only |
 | S01A | Done | [Closeout review](docs/reviews/s01a-s01b-closeout.md); [ADR-005](docs/decisions/005-supabase-migration.md); [Cloudflare results](docs/evidence/s01a/cloudflare-cpu.md) | Closed together with S01B |
 | S01B | Done | [Closeout review](docs/reviews/s01a-s01b-closeout.md); [ADR-007](docs/decisions/007-vercel-hosting.md); [test report](docs/evidence/s01b/test-report.md) | Next permitted action: S02 contract pass only, when authorized |
-| S02 | Not started | — | — |
+| S02 | Done | [Closeout review](docs/reviews/s02-closeout.md); [test report](docs/evidence/s02/test-report.md); [database runbook](docs/runbooks/s02-database.md) | Next permitted action: S03 contract pass only, when authorized |
 | S03 | Not started | — | — |
 | S04 | Not started | — | — |
 | S05 | Not started | — | — |

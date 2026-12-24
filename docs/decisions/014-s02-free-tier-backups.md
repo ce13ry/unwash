@@ -30,7 +30,7 @@ Take a snapshot before shared migrations and before friend access, then aim for 
 
 - **Tests and sources.** AT-11. [Supabase Free backup policy](https://supabase.com/kb/faqs/platform/free-plan-backups), [PostgreSQL 17 pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html), [Supabase CLI reference](https://supabase.com/docs/reference/cli/supabase-db-dump).
 - **Acceptance reviewer and date.** Project owner, 2026-12-23.
-- **Remaining uncertainty.** The operator runbook will specify the local folder and schedule. Actual restore time and archive size come from rehearsal.
+- **Rollout evidence.** The pre-migration archive and synthetic restore were verified during S02. The [database runbook](../runbooks/s02-database.md#encrypted-windows-pc-backups) records the backup method. A fresh application-schema archive and a recurring schedule are due before friend access. [S02 test report](../evidence/s02/test-report.md).
 
 ## Reversal or migration path
 
@@ -38,6 +38,6 @@ Keep earlier recovery points through any tooling change. Rehearse recovery from 
 
 ## Follow-ups
 
-- [ ] Update the decision register after acceptance in an authorized pass.
+- [x] Record the accepted decision in the [decision register](README.md#s02-records).
 - [ ] Update affected authority documents before implementing a material deviation.
-- [ ] Link the sprint evidence or closeout record.
+- [x] Link the [S02 test report](../evidence/s02/test-report.md).

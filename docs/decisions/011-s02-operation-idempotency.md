@@ -1,6 +1,6 @@
 # ADR-011: Transactional operation receipts with a bounded retry window
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Decision owner:** Project owner
 - **Required by:** S02 implementation
@@ -29,7 +29,7 @@ Use a Read Committed transaction and conflict-safe insert. A losing insert reads
 ## Validation and acceptance evidence
 
 - **Tests and sources.** AT-05 through AT-07 and AT-12. Verify unique-key and snapshot behavior against [PostgreSQL 17 transaction isolation](https://www.postgresql.org/docs/17/transaction-iso.html).
-- **Acceptance reviewer and date.** Project owner, pending.
+- **Acceptance reviewer and date.** Project owner, 2026-12-23. [S02 closeout](../reviews/s02-closeout.md).
 - **Remaining uncertainty.** Real mutation mix, receipt sizes, and cleanup cadence need evidence before production writes.
 
 ## Reversal or migration path
@@ -38,6 +38,6 @@ Add a versioned storage or response adapter in a forward migration. Keep honorin
 
 ## Follow-ups
 
-- [ ] Update the decision register after acceptance in an authorized pass.
+- [x] Record the accepted decision in the [decision register](README.md#s02-records).
 - [ ] Update affected authority documents before implementing a material deviation.
-- [ ] Link the sprint evidence or closeout record.
+- [x] Link the [S02 test report](../evidence/s02/test-report.md).
