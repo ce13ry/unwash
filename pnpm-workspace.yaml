@@ -4,12 +4,10 @@ packages:
 
 allowBuilds:
   esbuild: true
-  workerd: true
 
 minimumReleaseAgeExclude:
   - '@vitejs/plugin-react@6.4.0'
   - hono@5.0.5
-  - wrangler@4.177.0
 
 permissions:
   '@trpc/server':

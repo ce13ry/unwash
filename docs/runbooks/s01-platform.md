@@ -2,6 +2,8 @@
 
 This runbook covers local implementation tasks for Sprint S01 only. It does not authorize preview deployment, production deployment, Gate A, closeout, or S02.
 
+> Hosting and local API setup changed in S01B. Use the [S01B Vercel runbook](s01b-vercel.md) for those steps.
+
 ## Prerequisites
 
 - Node.js 24, matching `.nvmrc` and `package.json#engines`.

@@ -1,6 +1,6 @@
 # ADR-001: One Worker owns same-origin static assets and API routing
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [ADR-007](007-vercel-hosting.md). The Cloudflare Worker is replaced; one origin, `/api` routing, and JSON API errors still apply
 - **Date:** 2026-12-21
 - **Decision owner:** S01 contract pass
 - **Required by:** S01 implementation

@@ -29,7 +29,7 @@ This register mirrors `specs.md` Section 18. It does not silently change those s
 | v1 sign-in methods | Clerk email one-time code and Google | Accepted | `specs.md` Section 5 and Section 18 |
 | HSK curriculum | Current HSK 3.0 scope, original Unwash heritage-speaker ordering, legacy crosswalk | Accepted | `features.md` Section 1 and `specs.md` Section 18 |
 | Audio sourcing | Free-quota TTS with explicit reading, mandatory fluent/native review, and self/volunteer replacements | Accepted | `features.md` pronunciation rule and `specs.md` Section 11 |
-| Production hosting | Cloudflare Workers/static assets; no commercial dependence on Vercel Hobby | Accepted | `specs.md` Sections 2, 15, and 18 |
+| Production hosting | Vercel Hobby, non-commercial use only | Accepted | [ADR-007](007-vercel-hosting.md); runtime verification in S01B |
 
 ## S01 records
 
@@ -37,12 +37,14 @@ These records set the S01 walking-skeleton boundary and the database decision ma
 
 | Record | Decision | Status | Remaining evidence |
 | --- | --- | --- | --- |
-| [ADR-001](001-worker-routing.md) | One Worker owns same-origin static assets and Hono/tRPC API routing | Accepted | None for S01; see the [closeout review](../reviews/s01-closeout.md) |
+| [ADR-001](001-worker-routing.md) | One Worker owns same-origin static assets and Hono/tRPC API routing | Superseded in part by ADR-007 | None for S01; see the [closeout review](../reviews/s01-closeout.md) |
 | [ADR-002](002-clerk-verification-boundary.md) | Clerk session tokens are verified at the API boundary and yield only a subject | Accepted | None for S01; S05 owns the account flow |
 | [ADR-003](003-database-candidate.md) | Neon HTTP is the first S01 database candidate | Superseded by ADR-005 | None; Neon evidence retained for history |
 | [ADR-004](004-api-errors-and-request-ids.md) | Server-owned UUIDv4 request IDs and bounded error metadata | Accepted | None for S01 |
 | [ADR-005](005-supabase-migration.md) | Supabase Postgres replaces Neon | Accepted | Driver, transaction, latency, and CPU evidence in S01A |
-| [ADR-006](006-supabase-connection.md) | Hyperdrive with `pg`, caching disabled | Accepted | S01A runtime evidence |
+| [ADR-006](006-supabase-connection.md) | Hyperdrive with `pg`, caching disabled | Superseded by ADR-008 | None; [Cloudflare results](../evidence/s01a/cloudflare-cpu.md) retained |
+| [ADR-007](007-vercel-hosting.md) | Vercel Hobby replaces Cloudflare hosting | Accepted | S01B runtime evidence |
+| [ADR-008](008-vercel-supabase-connection.md) | Reused `pg` pool through Supabase's transaction pooler | Accepted | S01B runtime evidence |
 
 ## Open decisions already scheduled
 

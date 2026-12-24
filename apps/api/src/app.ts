@@ -4,7 +4,7 @@ import type { MiddlewareHandler } from 'hono';
 import type { AuthVerifier } from './auth';
 import { verifyClerkRequest } from './auth';
 import { createDatabasePing } from './database/client';
-import { validateServerEnvironment, type WorkerBindings } from './environment';
+import { validateServerEnvironment, type ServerBindings } from './environment';
 import { appRouter } from './trpc';
 
 type Variables = { requestId: string };
@@ -22,13 +22,13 @@ function errorBody(code: ErrorCode, message: string, requestId: string) {
 }
 
 export function createApp(dependencies: AppDependencies = {}) {
-  const app = new Hono<{ Bindings: WorkerBindings; Variables: Variables }>();
+  const app = new Hono<{ Bindings: ServerBindings; Variables: Variables }>();
   const createRequestId =
     dependencies.createRequestId ?? (() => crypto.randomUUID());
   const verifyAuth = dependencies.verifyAuth ?? verifyClerkRequest;
 
   const requestIdMiddleware: MiddlewareHandler<{
-    Bindings: WorkerBindings;
+    Bindings: ServerBindings;
     Variables: Variables;
   }> = async (context, next) => {
     const existingRequestId = context.get('requestId');

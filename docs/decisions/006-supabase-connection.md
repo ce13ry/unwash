@@ -1,6 +1,6 @@
 # ADR-006: Connect Workers to Supabase through Hyperdrive
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-008](008-vercel-supabase-connection.md)
 - **Date:** 2026-12-23
 - **Decision owner:** User, on the S01A contract pass recommendation
 - **Required by:** S01A implementation
@@ -50,4 +50,4 @@ If Hyperdrive cannot reach the direct endpoint, try the session-pooler string in
 
 - [x] Mark Accepted when the user approves the S01A contract.
 - [x] Add Hyperdrive and its query limit to `specs.md` during implementation.
-- [ ] Link S01A evidence.
+- [x] Link S01A evidence: [Cloudflare CPU results](../evidence/s01a/cloudflare-cpu.md).

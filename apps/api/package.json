@@ -4,27 +4,26 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "wrangler deploy --dry-run --outdir dist",
     "db:apply": "tsx scripts/apply-migrations.ts",
     "db:generate": "drizzle-kit generate",
-    "dev": "wrangler dev",
+    "dev": "tsx watch --env-file=.env.local src/dev.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit --pretty false"
   },
   "dependencies": {
     "@clerk/backend": "3.41.0",
     "@trpc/server": "11.37.2",
+    "@vercel/functions": "4.0.7",
     "drizzle-orm": "0.45.4",
     "hono": "5.0.5",
     "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261217.1",
+    "@hono/node-server": "2.1.13",
     "@types/pg": "8.23.1",
     "drizzle-kit": "0.31.11",
     "tsx": "4.23.16",
-    "vitest": "5.1.2",
-    "wrangler": "4.177.0"
+    "vitest": "5.1.2"
   }
 }
