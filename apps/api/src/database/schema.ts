@@ -1,9 +1,275 @@
-import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  customType,
+  foreignKey,
+  index,
+  jsonb,
+  pgSchema,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { v7 } from 'uuid';
 
-export const s01TransactionProbe = pgTable('s01_transaction_probe', {
-  probeId: uuid('probe_id').primaryKey(),
-  marker: text('marker').notNull().unique(),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-}).enableRLS();
+const unwash = pgSchema('unwash');
+const instant = (name: string) => timestamp(name, { withTimezone: true });
+const productId = () =>
+  uuid('id')
+    .primaryKey()
+    .$defaultFn(() => v7());
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+
+export const users = unwash
+  .table(
+    'users',
+    {
+      id: productId(),
+      clerkUserId: text('clerk_user_id').notNull(),
+      timezone: text('timezone'),
+      locale: text('locale'),
+      onboardingStatus: text('onboarding_status', {
+        enum: ['not_started', 'in_progress', 'completed'],
+      })
+        .notNull()
+        .default('not_started'),
+      createdAt: instant('created_at').notNull().defaultNow(),
+      updatedAt: instant('updated_at').notNull().defaultNow(),
+      deletedAt: instant('deleted_at'),
+    },
+    (t) => [
+      unique('users_clerk_user_id_key').on(t.clerkUserId),
+      check(
+        'users_clerk_user_id_check',
+        sql`length(${t.clerkUserId}) between 1 and 255 and ${t.clerkUserId} !~ '[[:space:]]'`,
+      ),
+      check(
+        'users_timezone_check',
+        sql`length(${t.timezone}) between 1 and 100`,
+      ),
+      check('users_locale_check', sql`length(${t.locale}) between 1 and 35`),
+      check(
+        'users_onboarding_status_check',
+        sql`${t.onboardingStatus} in ('not_started', 'in_progress', 'completed')`,
+      ),
+      check('users_updated_at_check', sql`${t.updatedAt} >= ${t.createdAt}`),
+      check('users_deleted_at_check', sql`${t.deletedAt} >= ${t.createdAt}`),
+    ],
+  )
+  .enableRLS();
+
+export const tracks = unwash
+  .table(
+    'tracks',
+    {
+      id: productId(),
+      code: text('code').notNull(),
+      languageTag: text('language_tag').notNull(),
+      createdAt: instant('created_at').notNull().defaultNow(),
+    },
+    (t) => [
+      unique('tracks_code_key').on(t.code),
+      unique('tracks_language_tag_key').on(t.languageTag),
+      check(
+        'tracks_code_check',
+        sql`length(${t.code}) between 1 and 64 and ${t.code} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`,
+      ),
+      check(
+        'tracks_language_tag_check',
+        sql`length(${t.languageTag}) between 1 and 35`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const levels = unwash
+  .table(
+    'levels',
+    {
+      trackId: uuid('track_id').notNull(),
+      ordinal: smallint('ordinal').notNull(),
+      code: text('code').notNull(),
+      label: text('label').notNull(),
+      createdAt: instant('created_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ name: 'levels_pkey', columns: [t.trackId, t.ordinal] }),
+      foreignKey({
+        name: 'levels_track_id_fkey',
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+      }).onDelete('restrict'),
+      unique('levels_track_code_key').on(t.trackId, t.code),
+      check('levels_ordinal_check', sql`${t.ordinal} > 0`),
+      check(
+        'levels_code_check',
+        sql`length(${t.code}) between 1 and 64 and ${t.code} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`,
+      ),
+      check('levels_label_check', sql`length(${t.label}) between 1 and 100`),
+    ],
+  )
+  .enableRLS();
+
+export const learningProfiles = unwash
+  .table(
+    'learning_profiles',
+    {
+      userId: uuid('user_id').primaryKey(),
+      trackId: uuid('track_id').notNull(),
+      pronunciationSystem: text('pronunciation_system', {
+        enum: ['pinyin', 'zhuyin'],
+      }).notNull(),
+      startLevelOrdinal: smallint('start_level_ordinal'),
+      targetLevelOrdinal: smallint('target_level_ordinal'),
+      dailyBundleSize: smallint('daily_bundle_size'),
+      placementAlgorithmVersion: text('placement_algorithm_version'),
+      placementLockedAt: instant('placement_locked_at'),
+      learningStartedAt: instant('learning_started_at'),
+      createdAt: instant('created_at').notNull().defaultNow(),
+      updatedAt: instant('updated_at').notNull().defaultNow(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'learning_profiles_user_id_fkey',
+        columns: [t.userId],
+        foreignColumns: [users.id],
+      }).onDelete('cascade'),
+      foreignKey({
+        name: 'learning_profiles_track_id_fkey',
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+      }).onDelete('restrict'),
+      foreignKey({
+        name: 'learning_profiles_start_level_fkey',
+        columns: [t.trackId, t.startLevelOrdinal],
+        foreignColumns: [levels.trackId, levels.ordinal],
+      }).onDelete('restrict'),
+      foreignKey({
+        name: 'learning_profiles_target_level_fkey',
+        columns: [t.trackId, t.targetLevelOrdinal],
+        foreignColumns: [levels.trackId, levels.ordinal],
+      }).onDelete('restrict'),
+      index('learning_profiles_track_start_idx').on(
+        t.trackId,
+        t.startLevelOrdinal,
+      ),
+      index('learning_profiles_track_target_idx').on(
+        t.trackId,
+        t.targetLevelOrdinal,
+      ),
+      check(
+        'learning_profiles_pronunciation_check',
+        sql`${t.pronunciationSystem} in ('pinyin', 'zhuyin')`,
+      ),
+      check(
+        'learning_profiles_pace_check',
+        sql`${t.dailyBundleSize} between 5 and 10`,
+      ),
+      check(
+        'learning_profiles_placement_version_check',
+        sql`length(${t.placementAlgorithmVersion}) between 1 and 64`,
+      ),
+      check(
+        'learning_profiles_placement_check',
+        sql`(${t.startLevelOrdinal} is null) = (${t.placementAlgorithmVersion} is null)`,
+      ),
+      check(
+        'learning_profiles_range_check',
+        sql`${t.targetLevelOrdinal} is null or (${t.startLevelOrdinal} is not null and ${t.targetLevelOrdinal} >= ${t.startLevelOrdinal})`,
+      ),
+      check(
+        'learning_profiles_lock_check',
+        sql`${t.placementLockedAt} is null or ${t.startLevelOrdinal} is not null`,
+      ),
+      check(
+        'learning_profiles_started_check',
+        sql`${t.learningStartedAt} is null or (${t.placementLockedAt} is not null and ${t.placementLockedAt} <= ${t.learningStartedAt} and ${t.targetLevelOrdinal} is not null and ${t.dailyBundleSize} is not null)`,
+      ),
+      check(
+        'learning_profiles_updated_at_check',
+        sql`${t.updatedAt} >= ${t.createdAt}`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const curriculumReleases = unwash
+  .table(
+    'curriculum_releases',
+    {
+      id: productId(),
+      trackId: uuid('track_id').notNull(),
+      version: text('version').notNull(),
+      publishedAt: instant('published_at').notNull().defaultNow(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'curriculum_releases_track_id_fkey',
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+      }).onDelete('restrict'),
+      unique('curriculum_releases_track_version_key').on(t.trackId, t.version),
+      index('curriculum_releases_track_publication_idx').on(
+        t.trackId,
+        t.publishedAt.desc(),
+        t.id.desc(),
+      ),
+      check(
+        'curriculum_releases_version_check',
+        sql`${t.version} ~ '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$'`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const operationIdempotency = unwash
+  .table(
+    'operation_idempotency',
+    {
+      userId: uuid('user_id').notNull(),
+      operationId: uuid('operation_id').notNull(),
+      operationName: text('operation_name').notNull(),
+      inputHash: bytea('input_hash').notNull(),
+      result: jsonb('result').$type<Record<string, unknown>>(),
+      createdAt: instant('created_at').notNull().defaultNow(),
+      expiresAt: instant('expires_at').notNull(),
+    },
+    (t) => [
+      primaryKey({
+        name: 'operation_idempotency_pkey',
+        columns: [t.userId, t.operationId],
+      }),
+      foreignKey({
+        name: 'operation_idempotency_user_id_fkey',
+        columns: [t.userId],
+        foreignColumns: [users.id],
+      }).onDelete('cascade'),
+      index('operation_idempotency_expiry_idx').on(
+        t.expiresAt,
+        t.userId,
+        t.operationId,
+      ),
+      check(
+        'operation_idempotency_name_check',
+        sql`${t.operationName} ~ '^[a-z][a-z0-9_]*([.][a-z][a-z0-9_]*)*[.]v[1-9][0-9]*$' and length(${t.operationName}) <= 80`,
+      ),
+      check(
+        'operation_idempotency_hash_check',
+        sql`octet_length(${t.inputHash}) = 32`,
+      ),
+      check(
+        'operation_idempotency_result_check',
+        sql`jsonb_typeof(${t.result}) = 'object' and octet_length(${t.result}::text) <= 512`,
+      ),
+      check(
+        'operation_idempotency_expiry_check',
+        sql`uuid_extract_version(${t.operationId}) is not distinct from 7
+      and ${t.expiresAt} = to_timestamp(('x' || substr(${t.operationId}::text, 1, 8) || substr(${t.operationId}::text, 10, 4))::bit(48)::bigint / 1000.0) + interval '48 hours'
+      and ${t.expiresAt} > ${t.createdAt}`,
+      ),
+    ],
+  )
+  .enableRLS();

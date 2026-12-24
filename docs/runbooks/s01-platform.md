@@ -32,6 +32,8 @@ Vite proxies `/api` to the local Worker on port 8787. The Worker configuration r
 
 ## Database probe
 
+The transaction probe was retired in S02. See the [S02 database runbook](s02-database.md) for current checks.
+
 The integration test is skipped unless `DATABASE_URL` is present. In the later S01 verification pass, apply the disposable migration to an isolated development/preview database and run:
 
 ```powershell
