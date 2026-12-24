@@ -27,16 +27,24 @@ export async function disposableDatabase() {
   url.pathname = '/' + name;
   const connection = disposableConnection(url.toString());
   const pool = new Pool(connection);
+  const githubRunId =
+    process.env.GITHUB_ACTIONS === 'true'
+      ? process.env.GITHUB_RUN_ID
+      : undefined;
   await admin.connect();
   try {
     const {
       rows: [server],
-    } = await admin.query<{ disposable: boolean }>(`
-      select inet_server_addr() in (inet '127.0.0.1', inet '::1')
-        and current_setting('server_version_num')::int between 170000 and 179999 as disposable
-    `);
+    } = await admin.query<{ disposable: boolean }>(
+      `select current_setting('server_version_num')::int between 170000 and 179999
+        and (inet_server_addr() in (inet '127.0.0.1', inet '::1')
+          or current_setting('unwash.test_run_id', true) = $1) as disposable`,
+      [githubRunId ?? null],
+    );
     if (!server?.disposable)
-      throw new Error('Expected a loopback PostgreSQL 17 server.');
+      throw new Error(
+        'Expected a loopback or workflow-marked PostgreSQL 17 service.',
+      );
     await admin.query(`create database "${name}" template template0`);
   } catch (error) {
     await admin.end();

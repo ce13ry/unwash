@@ -39,4 +39,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Identify the disposable PostgreSQL service
+        env:
+          DATABASE_CONTAINER: ${{ job.services.database.id }}
+        run: |
+          docker exec "$DATABASE_CONTAINER" psql --username postgres --dbname unwash --set ON_ERROR_STOP=1 \
+            --command "ALTER DATABASE unwash SET unwash.test_run_id TO '$GITHUB_RUN_ID';"
       - run: pnpm check
