@@ -1,0 +1,186 @@
+[
+  {
+    "fixture": "hans-pinyin",
+    "width": 320,
+    "zoom": {
+      "full": 1,
+      "text": 2
+    },
+    "baseLayout": {
+      "documentWidth": 320,
+      "grid": {
+        "height": 160,
+        "width": 160,
+        "x": 80,
+        "y": 219
+      },
+      "han": {
+        "height": 100,
+        "width": 80,
+        "x": 120,
+        "y": 249
+      },
+      "lastReading": "Hànyǔ Shuǐpíng Kǎoshì",
+      "targetMin": 44,
+      "width": 320,
+      "zoomIndicator": "24px"
+    },
+    "textZoomed": {
+      "documentWidth": 320,
+      "grid": {
+        "height": 221.1999969482422,
+        "width": 221.1999969482422,
+        "x": 57,
+        "y": 579
+      },
+      "han": {
+        "height": 200,
+        "width": 160,
+        "x": 87.60000610351562,
+        "y": 589.5999755859375
+      },
+      "lastReading": "Hànyǔ Shuǐpíng Kǎoshì",
+      "targetMin": 48,
+      "width": 320,
+      "zoomIndicator": "48px"
+    }
+  },
+  {
+    "fixture": "hant-zhuyin",
+    "width": 320,
+    "zoom": {
+      "full": 1,
+      "text": 2
+    },
+    "baseLayout": {
+      "documentWidth": 320,
+      "grid": {
+        "height": 160,
+        "width": 160,
+        "x": 80,
+        "y": 219
+      },
+      "han": {
+        "height": 100,
+        "width": 80,
+        "x": 120,
+        "y": 249
+      },
+      "lastReading": "ㄏㄢˋ ㄩˇ ㄕㄨㄟˇ ㄆㄧㄥˊ ㄎㄠˇ ㄕˋ",
+      "targetMin": 44,
+      "width": 320,
+      "zoomIndicator": "24px"
+    },
+    "textZoomed": {
+      "documentWidth": 320,
+      "grid": {
+        "height": 221.1999969482422,
+        "width": 221.1999969482422,
+        "x": 57,
+        "y": 581
+      },
+      "han": {
+        "height": 200,
+        "width": 160,
+        "x": 87.60000610351562,
+        "y": 591.5999755859375
+      },
+      "lastReading": "ㄏㄢˋ ㄩˇ ㄕㄨㄟˇ ㄆㄧㄥˊ ㄎㄠˇ ㄕˋ",
+      "targetMin": 48,
+      "width": 320,
+      "zoomIndicator": "48px"
+    }
+  },
+  {
+    "fixture": "hans-pinyin",
+    "width": 1440,
+    "zoom": {
+      "full": 1,
+      "text": 2
+    },
+    "baseLayout": {
+      "documentWidth": 1440,
+      "grid": {
+        "height": 160,
+        "width": 160,
+        "x": 640,
+        "y": 291
+      },
+      "han": {
+        "height": 100,
+        "width": 80,
+        "x": 680,
+        "y": 321
+      },
+      "lastReading": "Hànyǔ Shuǐpíng Kǎoshì",
+      "targetMin": 44,
+      "width": 1440,
+      "zoomIndicator": "24px"
+    },
+    "textZoomed": {
+      "documentWidth": 1440,
+      "grid": {
+        "height": 320,
+        "width": 320,
+        "x": 560,
+        "y": 539
+      },
+      "han": {
+        "height": 200,
+        "width": 160,
+        "x": 640,
+        "y": 599
+      },
+      "lastReading": "Hànyǔ Shuǐpíng Kǎoshì",
+      "targetMin": 48,
+      "width": 1440,
+      "zoomIndicator": "48px"
+    }
+  },
+  {
+    "fixture": "hant-zhuyin",
+    "width": 1440,
+    "zoom": {
+      "full": 1,
+      "text": 2
+    },
+    "baseLayout": {
+      "documentWidth": 1440,
+      "grid": {
+        "height": 160,
+        "width": 160,
+        "x": 640,
+        "y": 291
+      },
+      "han": {
+        "height": 100,
+        "width": 80,
+        "x": 680,
+        "y": 321
+      },
+      "lastReading": "ㄏㄢˋ ㄩˇ ㄕㄨㄟˇ ㄆㄧㄥˊ ㄎㄠˇ ㄕˋ",
+      "targetMin": 44,
+      "width": 1440,
+      "zoomIndicator": "24px"
+    },
+    "textZoomed": {
+      "documentWidth": 1440,
+      "grid": {
+        "height": 320,
+        "width": 320,
+        "x": 560,
+        "y": 539
+      },
+      "han": {
+        "height": 200,
+        "width": 160,
+        "x": 640,
+        "y": 599
+      },
+      "lastReading": "ㄏㄢˋ ㄩˇ ㄕㄨㄟˇ ㄆㄧㄥˊ ㄎㄠˇ ㄕˋ",
+      "targetMin": 48,
+      "width": 1440,
+      "zoomIndicator": "48px"
+    }
+  }
+]

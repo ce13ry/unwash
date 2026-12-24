@@ -1,0 +1,274 @@
+.unwash-design {
+  --font-ui:
+    'Unwash Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-han-simplified:
+    'Unwash Noto Serif SC', 'SimSun', 'Songti SC', 'Microsoft YaHei',
+    'PingFang SC', serif;
+  --font-han-traditional:
+    'Unwash Noto Serif TC', 'PMingLiU', 'Songti TC', 'Microsoft JhengHei',
+    'PingFang TC', serif;
+  --font-zhuyin:
+    'Unwash Noto Serif TC', 'Microsoft JhengHei', 'PingFang TC', 'PMingLiU',
+    'Songti TC', sans-serif;
+  background: var(--surface-paper);
+  color: var(--text-charcoal);
+  font-family: var(--font-ui);
+  font-size: var(--type-ui);
+  font-synthesis: none;
+  line-height: var(--leading-body);
+}
+
+.unwash-design,
+.unwash-design *,
+.unwash-design *::before,
+.unwash-design *::after {
+  box-sizing: border-box;
+}
+
+.unwash-design :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .unwash-design :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+.design-shell {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-24);
+  min-block-size: 100vh;
+  padding: var(--space-24) var(--space-16) var(--space-48);
+}
+
+.design-shell > * {
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  min-inline-size: 0;
+}
+
+.design-shell-header {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.design-shell h1 {
+  margin: 0;
+  font-size: var(--type-heading);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.design-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-8);
+  max-inline-size: 100%;
+  min-block-size: var(--touch-target);
+  min-inline-size: var(--touch-target);
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--design-button-border);
+  border-radius: var(--radius-control);
+  background: var(--design-button-background);
+  color: var(--design-button-text);
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-easing);
+}
+
+.design-button--primary {
+  --design-button-background: var(--action-jade);
+  --design-button-border: var(--action-jade);
+  --design-button-text: var(--surface-card);
+  --design-button-hover: var(--action-jade-hover);
+}
+
+.design-button--secondary {
+  --design-button-background: var(--surface-card);
+  --design-button-border: var(--border-control);
+  --design-button-text: var(--text-charcoal);
+  --design-button-hover: var(--surface-paper);
+}
+
+.design-button--positive {
+  --design-button-background: var(--action-jade);
+  --design-button-border: var(--action-jade);
+  --design-button-text: var(--surface-card);
+  --design-button-hover: var(--action-jade-hover);
+}
+
+.design-button--missed {
+  --design-button-background: var(--feedback-missed);
+  --design-button-border: var(--feedback-missed);
+  --design-button-text: var(--surface-card);
+  --design-button-hover: color-mix(
+    in srgb,
+    var(--feedback-missed),
+    var(--text-charcoal) 20%
+  );
+}
+
+.design-button:not(:disabled, [aria-disabled='true']):is(:hover, :active) {
+  background: var(--design-button-hover);
+}
+
+.design-button:not(:disabled, [aria-disabled='true']):active {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.design-button:is(:disabled, [aria-disabled='true']) {
+  --design-button-background: var(--surface-paper);
+  --design-button-border: var(--border-control);
+  --design-button-text: var(--text-muted);
+  cursor: default;
+}
+
+.design-card {
+  padding: clamp(var(--space-16), 5vw, var(--space-32));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.design-grid {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, max(10rem, 10em));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: min(var(--space-12), 3vw);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
+}
+
+.design-grid-lines {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 0.5px),
+      var(--border-subtle) calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      transparent calc(50% - 0.5px),
+      var(--border-subtle) calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.5px),
+      var(--border-subtle) calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent calc(50% - 0.5px),
+      var(--border-subtle) calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+  pointer-events: none;
+}
+
+.design-han:lang(zh-Hans) {
+  font-family: var(--font-han-simplified);
+}
+.design-han:lang(zh-Hant) {
+  font-family: var(--font-han-traditional);
+}
+.design-han--display {
+  font-size: var(--type-han);
+  line-height: 1.25;
+}
+.design-pronunciation {
+  overflow-wrap: anywhere;
+}
+.design-pronunciation:lang(zh-Bopo) {
+  font-family: var(--font-zhuyin);
+}
+.design-zhuyin-syllable {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.design-audio {
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+.design-audio-status:not(:empty) {
+  margin-block-start: var(--space-4);
+  color: var(--text-muted);
+}
+
+.design-speaker {
+  position: relative;
+  flex: 0 0 1em;
+  block-size: 1em;
+}
+
+.design-speaker::before {
+  position: absolute;
+  inset: 0 35% 0 0;
+  background: currentColor;
+  clip-path: polygon(0 36%, 35% 36%, 95% 6%, 95% 94%, 35% 64%, 0 64%);
+  content: '';
+}
+
+.design-speaker::after {
+  position: absolute;
+  inset: 18% 0 18% 42%;
+  border-inline-end: 2px solid currentColor;
+  border-radius: 50%;
+  content: '';
+}
+
+.design-progress {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--text-muted);
+}
+
+.design-progress progress {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 0.625rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  accent-color: var(--action-jade);
+}
+
+.design-progress progress::-webkit-progress-bar {
+  background: var(--surface-card);
+}
+.design-progress progress::-webkit-progress-value {
+  background: var(--action-jade);
+}
+.design-progress progress::-moz-progress-bar {
+  background: var(--action-jade);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unwash-design {
+    --motion-duration: 0ms;
+  }
+}
