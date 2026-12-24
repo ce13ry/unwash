@@ -117,7 +117,8 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | S00 | Planning baseline | Decisions, references, and sprint protocol are versioned | — | Done |
 | S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Done |
 | S01A | Supabase migration | The walking skeleton runs on Supabase Postgres instead of Neon | S01 | Not started |
-| S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A | Not started |
+| S01B | Vercel hosting migration | The walking skeleton runs on Vercel Hobby instead of Cloudflare | S01A code | Not started |
+| S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A, S01B | Not started |
 | S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Not started |
 | S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Not started |
 | S05 | Account entry | User can sign in with email code or Google and reach a protected shell | S01, S03 | Not started |
@@ -333,6 +334,31 @@ Occurs after S22. Requires all v1 flows, launch policies, operational checks, an
 - Results linked from ADR-005.
 
 **Stop gate:** S02 cannot begin until S01A is Done. If Supabase fails a criterion, stop and return to the user with the evidence.
+
+**Change (2026-12-23):** The 10 ms Worker CPU criterion was not met and was escalated. The user chose to move hosting to Vercel. S01A's remaining checks run in S01B, and both sprints close together.
+
+---
+
+### S01B — Vercel hosting migration
+
+**Outcome:** The walking skeleton runs on Vercel Hobby with the same behavior, connected to Supabase, and Cloudflare no longer hosts the application.
+
+**Includes**
+
+- One Vercel project for the web app and API on one origin, deployed automatically from `main`.
+- A reused database pool through Supabase's transaction pooler, with certificate verification.
+- The S01A checks that still apply.
+
+**Excludes**
+
+- S02 schema, product UI, launch, a custom domain, and Clerk production setup.
+- Deleting Cloudflare or Neon resources without separate user approval.
+
+**Acceptance criteria**
+
+- All tests in the [S01B contract](docs/contracts/s01b-contract.md) pass.
+
+**Stop gate:** S02 cannot begin until S01A and S01B are Done.
 
 ---
 
@@ -1080,6 +1106,7 @@ Update this table only during sprint closeout.
 | S00 | Done | [Closeout review](docs/reviews/s00-closeout.md); [UI reference](docs/references/ui-reference.md); [decision register](docs/decisions/README.md) | Next permitted action: S01 contract pass only |
 | S01 | Done | [Closeout review](docs/reviews/s01-closeout.md); [Gate A review](docs/evidence/s01/gate-a-review.md); [test report](docs/evidence/s01/test-report.md) | Next permitted action: S01A contract pass only |
 | S01A | Not started | [ADR-005](docs/decisions/005-supabase-migration.md) | Must be Done before S02 |
+| S01B | Not started | [ADR-007](docs/decisions/007-vercel-hosting.md) | Must be Done before S02 |
 | S02 | Not started | — | — |
 | S03 | Not started | — | — |
 | S04 | Not started | — | — |

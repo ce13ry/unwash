@@ -14,9 +14,7 @@ export const verifyClerkRequest: AuthVerifier = async (
 ) => {
   const clerk = createClerkClient({
     publishableKey: environment.clerkPublishableKey,
-    ...(environment.clerkSecretKey
-      ? { secretKey: environment.clerkSecretKey }
-      : {}),
+    secretKey: environment.clerkSecretKey,
     ...(environment.clerkJwtKey ? { jwtKey: environment.clerkJwtKey } : {}),
   });
   const requestState = await clerk.authenticateRequest(request, {

@@ -33,7 +33,7 @@ The choice of provider is accepted, but Supabase has not been tested with Unwash
 - The Neon HTTP driver and its `batch` transactions must be replaced.
 - S01's Neon timings do not describe Supabase. Latency and Worker CPU must be measured again.
 - Free projects need a pause and restore procedure, and a backup approach before real user data exists.
-- Two active free projects may not cover separate local, preview, and production databases. S01A must settle this.
+- The user decided on 2026-12-23 to use one Supabase project, which will become production. Local work and CI use a disposable container. The [S01A contract](../contracts/s01a-contract.md) lists the consequences, including the open decision on preview after launch.
 - Supabase can expose tables through its own data API. Access must be closed, because all product access goes through the Worker.
 
 ## Validation and acceptance evidence

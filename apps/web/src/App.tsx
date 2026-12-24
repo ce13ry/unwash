@@ -47,7 +47,7 @@ export function App() {
               <StatusMark
                 state={health.kind === 'healthy' ? 'ready' : 'checking'}
               />
-              Worker API
+              API
             </dt>
             <dd aria-live="polite">
               {health.kind === 'checking' && 'Checking…'}

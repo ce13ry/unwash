@@ -29,7 +29,7 @@ This document proposes the technical foundation for the product in `features.md`
 ### Technical principles
 
 1. **The server owns learning state.** A client may optimistically animate an answer, but it does not decide that a lesson, character, or milestone is complete.
-2. **Business rules are framework-neutral.** Placement, queue ordering, pass counts, review eligibility, and milestone progress live in plain TypeScript packages, not React components or Worker route handlers.
+2. **Business rules are framework-neutral.** Placement, queue ordering, pass counts, review eligibility, and milestone progress live in plain TypeScript packages, not React components or API route handlers.
 3. **Mobile uses the same API.** All state-changing behavior is available through the authenticated HTTP API; core product behavior never exists only inside the web client.
 4. **Content is versioned.** Curriculum changes must not silently alter a lesson already assigned to a user.
 5. **Store facts, derive displays.** Persist attempts, state transitions, and lesson assignments; derive progress bars and summaries where practical.
@@ -43,10 +43,10 @@ This document proposes the technical foundation for the product in `features.md`
 | Repository | pnpm workspace + Turborepo | Establishes package boundaries now and accommodates an Expo app later. |
 | Web | React + Vite + React Router | A fast mobile web client without paying for unnecessary server rendering; deploys as static assets and keeps the UI independent from the API. |
 | Mobile later | Expo + React Native + Expo Router | Reuses TypeScript, API client, validation, domain rules, and design tokens while allowing native UI. |
-| API | tRPC over HTTP on a Hono/Cloudflare Worker + TanStack Query | End-to-end typed API usable by both React web and React Native without code generation, on a generous commercial-use free tier. |
+| API | tRPC over HTTP on Hono in a Vercel Node function + TanStack Query | End-to-end typed API usable by both React web and React Native without code generation. |
 | Validation | Zod at API and content-import boundaries | Runtime validation where TypeScript alone cannot help. |
 | Authentication | Clerk | React and Expo SDKs avoid building identity, session, recovery, and OAuth flows. |
-| Database | PostgreSQL on Supabase | Relational integrity and transactions fit lesson state; managed Postgres with no published compute-hour limit on its free plan. S01 ran on Neon; sprint S01A migrates and verifies it (ADR-005). Workers connect through Hyperdrive with caching disabled (ADR-006). |
+| Database | PostgreSQL on Supabase | Relational integrity and transactions fit lesson state; managed Postgres with no published compute-hour limit on its free plan. S01 ran on Neon; sprint S01A migrates and verifies it (ADR-005). The API uses a small reused pool through Supabase's transaction pooler (ADR-008). |
 | ORM/migrations | Drizzle ORM + Drizzle Kit | SQL-shaped, typed schema and migrations without hiding relational behavior. |
 | Object storage | Cloudflare R2 behind a custom media domain | S3-compatible storage for pronunciation and milestone audio with low coupling to the app host. |
 | Styling | Tailwind CSS for web + CSS custom-property design tokens | Fast web implementation while keeping colors, spacing, radii, and typography portable. |
@@ -55,7 +55,7 @@ This document proposes the technical foundation for the product in `features.md`
 | Testing | Vitest + Testing Library + Playwright | Fast domain tests, component tests, and critical browser-flow coverage. |
 | Error monitoring | Sentry | Client/server exceptions, release tracking, and performance traces. |
 | Product analytics | PostHog, with autocapture disabled | Explicit, privacy-conscious events for funnel and lesson analysis. |
-| Hosting/CI | Cloudflare Workers/static assets + GitHub Actions | Allows commercial use, keeps static delivery inexpensive, and provides a useful free request allowance for the API. |
+| Hosting/CI | Vercel Hobby + GitHub Actions | Free hosting without a 10 ms per-request CPU limit; functions run in the database's region. Non-commercial use only (ADR-007). |
 
 Use the current stable releases when the project is scaffolded and pin them in the lockfile. Pin the active Node.js LTS in `.nvmrc` and `package.json#engines`; do not write major-version assumptions into application code.
 
@@ -75,7 +75,7 @@ Create the monorepo from the beginning. `apps/web` and `apps/api` ship initially
 unwash/
   apps/
     web/                    # React/Vite web client
-    api/                    # Hono/Cloudflare Worker and tRPC HTTP handler
+    api/                    # Hono API, tRPC HTTP handler, and Vercel entry
     mobile/                 # Added later: Expo app
   packages/
     api/                    # tRPC routers, auth context, API input/output schemas
@@ -98,7 +98,7 @@ unwash/
 
 ```text
 Static React web app ─────┐
-                          ├─ HTTPS/tRPC ─ Cloudflare Worker ─ domain services ─ PostgreSQL
+                          ├─ HTTPS/tRPC ─ Vercel function ── domain services ─ PostgreSQL
 Expo mobile app (later) ──┘                         │
                                                    ├─ Clerk token verification
                                                    └─ R2 audio URLs
@@ -365,7 +365,7 @@ Every mutation that can be repeated due to a retry accepts an `operationId`. Sto
 - TanStack Query owns server state; local component/reducer state owns unrevealed cards and in-section UI state.
 - Do not introduce a global client store initially. Add Zustand only if real cross-screen ephemeral state emerges.
 - Keep lesson flows as explicit reducers/state machines, not a collection of loosely related booleans.
-- Serve the web assets and `/api` routes from the same Cloudflare Worker/custom domain where practical. Same-origin deployment avoids unnecessary CORS and cookie/security complexity while preserving a real HTTP API for mobile.
+- Serve the web assets and `/api` routes from the same Vercel project and domain where practical. Same-origin deployment avoids unnecessary CORS and cookie/security complexity while preserving a real HTTP API for mobile.
 - Keep a small static landing page for metadata and search visibility; authenticated learning screens do not require SSR.
 
 ### Future Expo application
@@ -526,23 +526,22 @@ The goal is a genuine $0 infrastructure bill during development and an early pub
 
 | Service | Free allowance relevant to Unwash | Primary risk |
 | --- | --- | --- |
-| Cloudflare Workers | 100,000 Worker requests/day on Free; 10 ms CPU per invocation | API request volume or CPU-heavy server code. Keep curriculum generation/imports out of requests. |
+| Vercel Hobby | 1 million function requests, 4 CPU-hours, and 360 GB-hours of memory a month | API request volume. Exceeding a limit can pause the whole site. Non-commercial use only. Keep curriculum generation/imports out of requests. |
 | Clerk | 50,000 monthly retained users per application | Paid features or growth beyond the retained-user allowance, not basic email/Google auth. |
 | Supabase | 500 MB database storage, 5 GB egress, and 2 active projects | Storage/event growth and egress will likely bind first. Low-activity free projects pause after about a week and need a manual resume; free projects have no automatic backups. |
-| Cloudflare Hyperdrive | 100,000 database queries/day and about 20 database connections | At 50,000 requests/day, stay below 1.4 queries per request on average to remain under 70% of the quota. |
 | Cloudflare R2 | 10 GB storage, 1 million Class A writes, 10 million Class B reads/month, and free egress | Very safe for immutable short audio, but monitor read count. Use Standard storage because the free tier does not apply to Infrequent Access. |
 | Google Cloud TTS | A monthly free synthesis allowance varies by voice; current Neural2 allowance is far above the few thousand characters needed for a curriculum release | Billing must be enabled and pricing can change. The generation script must impose its own hard character ceiling. |
 | PostHog | 1 million analytics events/month on Free | Over-instrumentation. Keep the explicit event dictionary small and set billing limits/no-overage behavior. |
 | Sentry | Free Developer plan for one developer with limited telemetry | Sample traces and cap noisy errors; application correctness cannot depend on telemetry ingestion. |
 
-Vercel Hobby is not the production target because its terms restrict that plan to personal/non-commercial use. A custom domain, if desired, is an unavoidable external cost and is not included in the $0 infrastructure target. Native app-store developer accounts will also be separate future costs.
+Vercel Hobby's terms allow only personal or non-commercial use. The user does not plan to earn money from Unwash; ads, subscriptions, or other income require a new hosting decision first. Clerk production requires a domain the user owns, which is an unavoidable external cost and is not included in the $0 infrastructure target. Native app-store developer accounts will also be separate future costs.
 
 ### Early-scale planning envelope
 
 Design and load-test the v1 system for the following conservative envelope while remaining below free-tier hard limits:
 
 - Up to **1,000 daily active users** and fewer than **30,000 retained users/month**.
-- At most **50 API requests per active learner/day** after section-level batching: about 50,000 Worker requests/day.
+- At most **23 API requests per active learner/day** after section-level batching: about 700,000 requests/month at 1,000 DAU, 70% of the Vercel Hobby allowance.
 - At most **30 audio plays per active learner/day**: about 900,000 R2 reads/month at 1,000 DAU.
 - At most **10 product analytics events per active learner/day**: about 300,000 PostHog events/month at 1,000 DAU.
 - Compact API responses, bounded attempt retention, and less than 500 MB of total indexed Postgres data.
@@ -551,7 +550,7 @@ These are engineering budgets, not a promise that every provider will sustain ex
 
 ### Cost controls
 
-- Expose a small internal usage dashboard or documented monthly checklist for Worker requests, Supabase storage/egress, Clerk retained users, R2 reads/storage, and analytics events.
+- Expose a small internal usage dashboard or documented monthly checklist for Vercel requests and CPU time, Supabase storage/egress, Clerk retained users, R2 reads/storage, and analytics events.
 - Alert at 60% and 80% of any available quota where the provider supports alerts.
 - Prefer hard usage caps/drop behavior over automatic overage for analytics and monitoring.
 - Make TTS generation an offline, manual release command with no production credentials in the runtime application.
@@ -562,7 +561,7 @@ These are engineering budgets, not a promise that every provider will sustain ex
 
 ## 16. Environments and delivery
 
-Maintain `local`, `preview`, and `production` environments with separate Clerk instances/keys, databases, analytics projects, and storage prefixes or buckets.
+Maintain `local`, `preview`, and `production` environments with separate Clerk instances/keys, analytics projects, and storage prefixes or buckets. Local work and CI use a disposable Postgres container. One Supabase project serves the test site and becomes production (user decision, ADR-005). Merging to `main` deploys automatically; other branches do not deploy and receive no database credentials (ADR-007).
 
 CI for every pull request:
 
@@ -580,7 +579,7 @@ Database migrations are committed SQL artifacts. Apply them through a controlled
 
 ### Phase 0 — Foundation
 
-- Scaffold monorepo, React/Vite web app, Cloudflare Worker API, shared packages, CI, environments, and design tokens.
+- Scaffold monorepo, React/Vite web app, Hono API, shared packages, CI, environments, and design tokens.
 - Integrate Clerk and create the local user upsert/webhook flow.
 - Establish Drizzle migrations and curriculum validation/import fixtures.
 
@@ -629,7 +628,7 @@ Database migrations are committed SQL artifacts. Apply them through a controlled
 | v1 sign-in methods | Clerk email one-time code + Google | Accepted |
 | HSK curriculum | Current HSK 3.0 scope + original Unwash heritage-speaker ordering + legacy crosswalk | Accepted |
 | Audio | Free-quota TTS with explicit Pinyin, mandatory human review, and self/volunteer replacements | Accepted |
-| Production hosting | Cloudflare Workers/static assets; avoid commercial dependence on Vercel Hobby | Accepted |
+| Production hosting | Vercel Hobby, non-commercial use only | Accepted; runtime verification in S01B (ADR-007) |
 
 ### HSK curriculum baseline options
 
@@ -692,7 +691,8 @@ Do not add these in the initial implementation:
 
 ## 21. Reference documentation
 
-- [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
+- [Vercel Hobby plan](https://vercel.com/docs/plans/hobby)
+- [Vercel terms](https://vercel.com/legal/terms)
 - [Clerk React quickstart](https://clerk.com/docs/react/getting-started/quickstart)
 - [Clerk Expo quickstart](https://clerk.com/docs/expo/getting-started/quickstart)
 - [tRPC client and TanStack Query integration](https://trpc.io/docs/client)

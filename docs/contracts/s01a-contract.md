@@ -2,7 +2,7 @@
 
 - **Sprint/pass:** S01A contract pass
 - **Contract date:** 2026-12-23
-- **Status:** Approved by the user on 2026-12-23
+- **Status:** Approved by the user on 2026-12-23. Its remaining checks moved to the [S01B contract](s01b-contract.md) the same day
 - **Authorities:** `milestone.md` S01A, `specs.md`, [ADR-005](../decisions/005-supabase-migration.md), and [ADR-006](../decisions/006-supabase-connection.md)
 
 ## Boundary
@@ -26,10 +26,15 @@ No user tables, S02 conventions, product UI, or production deployment belong her
 | Environment | Database | Notes |
 | --- | --- | --- |
 | Local and CI | Disposable Postgres 17 container | No Supabase project used; lets CI run the transaction test |
-| Preview | The existing Ohio Supabase project | Test data only, whatever label the dashboard shows |
-| Production | A second Supabase project, created later | Not created in S01A |
+| Preview | The existing Ohio Supabase project | Test data only until launch |
+| Production | The same Ohio Supabase project | User decision, 2026-12-23: there will be no second project |
 
-This fits the two-project free limit. Production needs its own approval, and its region must be chosen from where users live. The dashboard offered only "Americas" when the current project was created, so production creation must use a method that names the exact region. Supabase does not allow a region change afterwards.
+The user changed this section after approving the contract. It replaces the earlier plan for a second production project and has these consequences:
+
+- **Region:** production will be in Ohio (`us-east-2`). Supabase does not allow a region change, so moving means creating a new project. That is simple only while no real data exists.
+- **Shared database:** a preview deployment that uses this project could change real data after launch. Before the first real user, the user must choose how preview is separated or retired. This is an open launch decision.
+- **Test data:** integration tests must not run against this project once real user data exists. S02 must remove `s01_transaction_probe`.
+- **Migrations:** schema changes are tested in the local container and CI before they reach this project.
 
 ## Connection contract
 

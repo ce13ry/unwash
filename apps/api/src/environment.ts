@@ -1,12 +1,12 @@
 export type AppEnvironment = 'local' | 'preview' | 'production';
 
-export type WorkerBindings = {
+export type ServerBindings = {
   APP_ENV: string;
   CLERK_AUTHORIZED_PARTIES: string;
   CLERK_JWT_KEY?: string;
   CLERK_PUBLISHABLE_KEY: string;
-  CLERK_SECRET_KEY?: string;
-  HYPERDRIVE: { connectionString: string };
+  CLERK_SECRET_KEY: string;
+  DATABASE_URL: string;
 };
 
 export type ServerEnvironment = {
@@ -14,7 +14,7 @@ export type ServerEnvironment = {
   authorizedParties: string[];
   clerkJwtKey?: string;
   clerkPublishableKey: string;
-  clerkSecretKey?: string;
+  clerkSecretKey: string;
   databaseUrl: string;
 };
 
@@ -25,8 +25,8 @@ const allowedEnvironments = new Set<AppEnvironment>([
 ]);
 
 function requireValue(
-  source: WorkerBindings,
-  name: Exclude<keyof WorkerBindings, 'HYPERDRIVE'>,
+  source: ServerBindings,
+  name: keyof ServerBindings,
 ): string {
   const value = source[name];
   if (typeof value !== 'string' || value.trim() === '') {
@@ -36,7 +36,7 @@ function requireValue(
 }
 
 export function validateServerEnvironment(
-  source: WorkerBindings,
+  source: ServerBindings,
 ): ServerEnvironment {
   const appEnvironment = requireValue(source, 'APP_ENV');
   if (!allowedEnvironments.has(appEnvironment as AppEnvironment)) {
@@ -48,13 +48,8 @@ export function validateServerEnvironment(
     throw new Error('Invalid server binding: CLERK_PUBLISHABLE_KEY');
   }
 
-  const clerkSecretKey = source.CLERK_SECRET_KEY?.trim() || undefined;
+  const clerkSecretKey = requireValue(source, 'CLERK_SECRET_KEY').trim();
   const clerkJwtKey = source.CLERK_JWT_KEY?.trim() || undefined;
-  if (!clerkSecretKey && !clerkJwtKey) {
-    throw new Error(
-      'Missing required server binding: CLERK_SECRET_KEY or CLERK_JWT_KEY',
-    );
-  }
 
   const authorizedParties = requireValue(source, 'CLERK_AUTHORIZED_PARTIES')
     .split(',')
@@ -73,24 +68,21 @@ export function validateServerEnvironment(
     throw new Error('Invalid server binding: CLERK_AUTHORIZED_PARTIES');
   }
 
-  const databaseUrl = source.HYPERDRIVE?.connectionString;
-  if (!databaseUrl) {
-    throw new Error('Missing required server binding: HYPERDRIVE');
-  }
+  const databaseUrl = requireValue(source, 'DATABASE_URL').trim();
   try {
     const url = new URL(databaseUrl);
     if (url.protocol !== 'postgresql:' && url.protocol !== 'postgres:') {
       throw new Error('wrong protocol');
     }
   } catch {
-    throw new Error('Invalid server binding: HYPERDRIVE');
+    throw new Error('Invalid server binding: DATABASE_URL');
   }
 
   return {
     appEnvironment: appEnvironment as AppEnvironment,
     authorizedParties,
     clerkPublishableKey,
-    ...(clerkSecretKey ? { clerkSecretKey } : {}),
+    clerkSecretKey,
     ...(clerkJwtKey ? { clerkJwtKey } : {}),
     databaseUrl,
   };

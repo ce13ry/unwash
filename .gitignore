@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+.vercel/
 .wrangler/
 .dev.vars
 .env

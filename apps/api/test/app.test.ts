@@ -2,15 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
-import type { WorkerBindings } from '../src/environment';
+import type { ServerBindings } from '../src/environment';
 
 const requestId = '00000000-0000-4000-8000-000000000000';
-const bindings: WorkerBindings = {
+const bindings: ServerBindings = {
   APP_ENV: 'local',
   CLERK_AUTHORIZED_PARTIES: 'http://localhost:5173',
   CLERK_PUBLISHABLE_KEY: 'pk_test_fixture',
   CLERK_SECRET_KEY: 'sk_test_fixture',
-  HYPERDRIVE: { connectionString: 'postgresql://fixture.invalid/unwash' },
+  DATABASE_URL: 'postgresql://fixture.invalid/unwash',
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -166,10 +166,7 @@ describe('S01 API contract', () => {
       {},
       {
         ...bindings,
-        HYPERDRIVE: {
-          connectionString:
-            'postgresql://fixture_user:fixture_pw@127.0.0.1:1/unwash',
-        },
+        DATABASE_URL: 'postgresql://fixture_user:fixture_pw@127.0.0.1:1/unwash',
       },
     );
     const text = await response.text();
