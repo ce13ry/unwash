@@ -46,7 +46,7 @@ This document proposes the technical foundation for the product in `features.md`
 | API | tRPC over HTTP on Hono in a Vercel Node function + TanStack Query | End-to-end typed API usable by both React web and React Native without code generation. |
 | Validation | Zod at API and content-import boundaries | Runtime validation where TypeScript alone cannot help. |
 | Authentication | Clerk | React and Expo SDKs avoid building identity, session, recovery, and OAuth flows. |
-| Database | PostgreSQL on Supabase | Relational integrity and transactions fit lesson state; managed Postgres with no published compute-hour limit on its free plan. S01 ran on Neon; sprint S01A migrates and verifies it (ADR-005). The API uses a small reused pool through Supabase's transaction pooler (ADR-008). |
+| Database | PostgreSQL on Supabase | Relational integrity and transactions fit lesson state; managed Postgres with no published compute-hour limit on its free plan. S01 ran on Neon; S01A and S01B moved to Supabase and verified it (ADR-005). The API uses a small reused pool through Supabase's transaction pooler (ADR-008). |
 | ORM/migrations | Drizzle ORM + Drizzle Kit | SQL-shaped, typed schema and migrations without hiding relational behavior. |
 | Object storage | Cloudflare R2 behind a custom media domain | S3-compatible storage for pronunciation and milestone audio with low coupling to the app host. |
 | Styling | Tailwind CSS for web + CSS custom-property design tokens | Fast web implementation while keeping colors, spacing, radii, and typography portable. |
@@ -621,14 +621,14 @@ Database migrations are committed SQL artifacts. Apply them through a controlled
 | Future native framework | Expo / React Native | Proposed |
 | Authentication | Clerk | Proposed |
 | API | tRPC + TanStack Query | Proposed |
-| Database | Supabase PostgreSQL + Drizzle | Accepted; runtime verification in S01A (ADR-005) |
+| Database | Supabase PostgreSQL + Drizzle | Accepted; verified in S01B (ADR-005) |
 | Audio storage | Cloudflare R2 | Proposed |
 | Curriculum authoring | Version-controlled files and validated imports | Proposed |
 | Architecture | Modular monolith in a pnpm/Turborepo monorepo | Proposed |
 | v1 sign-in methods | Clerk email one-time code + Google | Accepted |
 | HSK curriculum | Current HSK 3.0 scope + original Unwash heritage-speaker ordering + legacy crosswalk | Accepted |
 | Audio | Free-quota TTS with explicit Pinyin, mandatory human review, and self/volunteer replacements | Accepted |
-| Production hosting | Vercel Hobby, non-commercial use only | Accepted; runtime verification in S01B (ADR-007) |
+| Production hosting | Vercel Hobby, non-commercial use only | Accepted; verified in S01B (ADR-007) |
 
 ### HSK curriculum baseline options
 

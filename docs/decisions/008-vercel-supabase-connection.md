@@ -38,8 +38,8 @@ Use a `pg` pool through Drizzle's `node-postgres` driver, connected to Supabase'
 ## Validation and acceptance evidence
 
 - Sources checked 2026-12-23: <https://supabase.com/docs/guides/database/connecting-to-postgres>; <https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package>
-- Acceptance reviewer and date: User, 2026-12-23. Runtime evidence is still required in S01B.
-- Uncertainty that remains: `attachDatabasePool` on Hobby is not explicitly documented; pooler limits and connection behavior are untested.
+- Acceptance reviewer and date: User, 2026-12-23. Verified in S01B.
+- Uncertainty that remains: simultaneous checks were tested against a test database only, not through Supabase's pooler or across several Vercel instances.
 
 ## Reversal or migration path
 
@@ -47,4 +47,4 @@ The change stays inside `apps/api/src/database/client.ts`. If the pool misbehave
 
 ## Follow-ups
 
-- [ ] Link S01B evidence.
+- [x] Link S01B evidence: [test report](../evidence/s01b/test-report.md).

@@ -116,8 +116,8 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | --- | --- | --- | --- | --- |
 | S00 | Planning baseline | Decisions, references, and sprint protocol are versioned | — | Done |
 | S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Done |
-| S01A | Supabase migration | The walking skeleton runs on Supabase Postgres instead of Neon | S01 | Not started |
-| S01B | Vercel hosting migration | The walking skeleton runs on Vercel Hobby instead of Cloudflare | S01A code | Not started |
+| S01A | Supabase migration | The walking skeleton runs on Supabase Postgres instead of Neon | S01 | Done |
+| S01B | Vercel hosting migration | The walking skeleton runs on Vercel Hobby instead of Cloudflare | S01A code | Done |
 | S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A, S01B | Not started |
 | S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Not started |
 | S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Not started |
@@ -148,7 +148,7 @@ These are planning inputs, not permission to silently invent product behavior.
 
 | Decision | Required by | Default for planning | Resolution evidence |
 | --- | --- | --- | --- |
-| Neon vs. Supabase | S01A | Resolved: Supabase, by user decision | [ADR-005](docs/decisions/005-supabase-migration.md); Supabase runtime evidence is still required in S01A |
+| Neon vs. Supabase | S01A | Resolved: Supabase, by user decision | [ADR-005](docs/decisions/005-supabase-migration.md); runtime evidence in the [S01B test report](docs/evidence/s01b/test-report.md) |
 | Hono + tRPC composition | S01 | Hono routes health/webhooks and mounts tRPC | Minimal deployed API and bundle/complexity review |
 | Timezone editing policy | S10, S21 | Detect automatically; changes apply to next unassigned day | Product decision recorded before S10 implementation |
 | Curriculum owner/reviewer | S04 | Must be named before content approval | Named owner and approval checklist |
@@ -1105,8 +1105,8 @@ Update this table only during sprint closeout.
 | --- | --- | --- | --- |
 | S00 | Done | [Closeout review](docs/reviews/s00-closeout.md); [UI reference](docs/references/ui-reference.md); [decision register](docs/decisions/README.md) | Next permitted action: S01 contract pass only |
 | S01 | Done | [Closeout review](docs/reviews/s01-closeout.md); [Gate A review](docs/evidence/s01/gate-a-review.md); [test report](docs/evidence/s01/test-report.md) | Next permitted action: S01A contract pass only |
-| S01A | Not started | [ADR-005](docs/decisions/005-supabase-migration.md) | Must be Done before S02 |
-| S01B | Not started | [ADR-007](docs/decisions/007-vercel-hosting.md) | Must be Done before S02 |
+| S01A | Done | [Closeout review](docs/reviews/s01a-s01b-closeout.md); [ADR-005](docs/decisions/005-supabase-migration.md); [Cloudflare results](docs/evidence/s01a/cloudflare-cpu.md) | Closed together with S01B |
+| S01B | Done | [Closeout review](docs/reviews/s01a-s01b-closeout.md); [ADR-007](docs/decisions/007-vercel-hosting.md); [test report](docs/evidence/s01b/test-report.md) | Next permitted action: S02 contract pass only, when authorized |
 | S02 | Not started | — | — |
 | S03 | Not started | — | — |
 | S04 | Not started | — | — |

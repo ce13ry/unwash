@@ -49,4 +49,4 @@ Both providers are PostgreSQL. The connection is isolated in `apps/api/src/datab
 ## Follow-ups
 
 - [x] Update the decision register and `specs.md`.
-- [ ] Complete S01A and link its evidence here.
+- [x] Complete S01A and link its evidence: [closeout review](../reviews/s01a-s01b-closeout.md).
