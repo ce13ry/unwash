@@ -59,6 +59,14 @@ The project owner accepted these decisions in S02. The [closeout review](../revi
 | [ADR-013](013-s02-migration-ledger.md) | Verified, manual migrations with a private ledger | Accepted | Compatibility checks for each future deployment |
 | [ADR-014](014-s02-free-tier-backups.md) | Encrypted logical backups on the owner's Windows PC | Accepted | Fresh application-schema archive and recurring schedule before friend access |
 
+## S03 records
+
+The project owner approved the design foundation and fixture font delivery. See the [closeout review](../reviews/s03-closeout.md) and [verification report](../evidence/s03/verification.md).
+
+| Record | Decision | Status | Remaining evidence |
+| --- | --- | --- | --- |
+| [ADR-015](015-s03-font-delivery.md) | Self-host pinned Inter and Noto Serif SC/TC subsets for the local teaching fixture, with Taiwan-oriented Traditional glyphs | Accepted | S04 evaluates broader font coverage and transfer with real curriculum |
+
 ## Open decisions already scheduled
 
 These questions are not S00 implementation work. Resolve each in the named sprint before it can materially affect implementation.

@@ -119,7 +119,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | S01A | Supabase migration | The walking skeleton runs on Supabase Postgres instead of Neon | S01 | Done |
 | S01B | Vercel hosting migration | The walking skeleton runs on Vercel Hobby instead of Cloudflare | S01A code | Done |
 | S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A, S01B | Done |
-| S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Not started |
+| S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Done |
 | S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Not started |
 | S05 | Account entry | User can sign in with email code or Google and reach a protected shell | S01, S03 | Not started |
 | S06 | Track and pronunciation preferences | User can choose a track and Pinyin/Zhuyin during onboarding | S02, S05 | Not started |
@@ -1108,7 +1108,7 @@ Update this table only during sprint closeout.
 | S01A | Done | [Closeout review](docs/reviews/s01a-s01b-closeout.md); [ADR-005](docs/decisions/005-supabase-migration.md); [Cloudflare results](docs/evidence/s01a/cloudflare-cpu.md) | Closed together with S01B |
 | S01B | Done | [Closeout review](docs/reviews/s01a-s01b-closeout.md); [ADR-007](docs/decisions/007-vercel-hosting.md); [test report](docs/evidence/s01b/test-report.md) | Next permitted action: S02 contract pass only, when authorized |
 | S02 | Done | [Closeout review](docs/reviews/s02-closeout.md); [test report](docs/evidence/s02/test-report.md); [database runbook](docs/runbooks/s02-database.md) | Next permitted action: S03 contract pass only, when authorized |
-| S03 | Not started | — | — |
+| S03 | Done | [Closeout review](docs/reviews/s03-closeout.md); [verification](docs/evidence/s03/verification.md); [ADR-015](docs/decisions/015-s03-font-delivery.md) | Next permitted action is the S04 contract pass with separate authorization |
 | S04 | Not started | — | — |
 | S05 | Not started | — | — |
 | S06 | Not started | — | — |
