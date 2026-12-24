@@ -1,10 +1,8 @@
 import { attachDatabasePool } from '@vercel/functions';
 import { sql } from 'drizzle-orm';
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolConfig } from 'pg';
 import { supabaseRootCertificate } from './supabase-ca';
-
-export type S01Database = NodePgDatabase;
 
 export const maxConnections = 5;
 

@@ -1,0 +1,92 @@
+import { randomUUID } from 'node:crypto';
+import { Client, Pool } from 'pg';
+import { migrationConnection } from '../scripts/migration-runner';
+
+export const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+if (!testDatabaseUrl && process.env.CI) {
+  throw new Error(
+    'CI requires TEST_DATABASE_URL for the PostgreSQL integration suite.',
+  );
+}
+
+export function disposableConnection(value: string) {
+  const url = new URL(value);
+  if (!['127.0.0.1', '[::1]'].includes(url.hostname)) {
+    throw new Error(
+      'Database integration tests require a disposable loopback service.',
+    );
+  }
+  return migrationConnection(value);
+}
+
+export async function disposableDatabase() {
+  const config = disposableConnection(testDatabaseUrl!);
+  const admin = new Client(config);
+  const name = 'unwash_s02_' + randomUUID().replaceAll('-', '');
+  const url = new URL(testDatabaseUrl!);
+  url.pathname = '/' + name;
+  const connection = disposableConnection(url.toString());
+  const pool = new Pool(connection);
+  await admin.connect();
+  try {
+    const {
+      rows: [server],
+    } = await admin.query<{ disposable: boolean }>(`
+      select inet_server_addr() in (inet '127.0.0.1', inet '::1')
+        and current_setting('server_version_num')::int between 170000 and 179999 as disposable
+    `);
+    if (!server?.disposable)
+      throw new Error('Expected a loopback PostgreSQL 17 server.');
+    await admin.query(`create database "${name}" template template0`);
+  } catch (error) {
+    await admin.end();
+    throw error;
+  }
+  return {
+    connection,
+    url: url.toString(),
+    pool,
+    async close(afterDrop?: (admin: Client) => Promise<void>) {
+      try {
+        await pool.end();
+        await admin.query(`drop database "${name}" with (force)`);
+        await afterDrop?.(admin);
+      } finally {
+        await admin.end();
+      }
+    },
+  };
+}
+
+export const fixture = {
+  simplified: '018cc251-f400-7000-8000-000000000001',
+  traditional: '018cc251-f400-7000-8000-000000000002',
+  learner: '018cc251-f400-7000-8000-000000000003',
+  otherLearner: '018cc251-f400-7000-8000-000000000004',
+  deletedLearner: '018cc251-f400-7000-8000-000000000005',
+  simplifiedRelease: '018cc251-f400-7000-8000-000000000006',
+  traditionalRelease: '018cc251-f400-7000-8000-000000000007',
+} as const;
+
+export async function seedFoundation(pool: Pool) {
+  const f = fixture;
+  await pool.query(`
+    insert into unwash.tracks(id, code, language_tag) values
+      ('${f.simplified}', 'mandarin-simplified', 'zh-Hans'),
+      ('${f.traditional}', 'mandarin-traditional', 'zh-Hant');
+    insert into unwash.levels(track_id, ordinal, code, label) values
+      ('${f.simplified}', 1, 'fixture-one', 'Fixture 1'),
+      ('${f.simplified}', 2, 'fixture-two', 'Fixture 2'),
+      ('${f.traditional}', 1, 'fixture-one', 'Fixture 1');
+    insert into unwash.users(id, clerk_user_id, deleted_at) values
+      ('${f.learner}', 'user_fixture_one', null),
+      ('${f.otherLearner}', 'user_fixture_two', null),
+      ('${f.deletedLearner}', 'user_fixture_deleted', now());
+    insert into unwash.learning_profiles(user_id, track_id, pronunciation_system, daily_bundle_size) values
+      ('${f.learner}', '${f.simplified}', 'pinyin', 5),
+      ('${f.otherLearner}', '${f.traditional}', 'zhuyin', 5);
+    insert into unwash.curriculum_releases(id, track_id, version) values
+      ('${f.simplifiedRelease}', '${f.simplified}', 'fixture.1'),
+      ('${f.traditionalRelease}', '${f.traditional}', 'fixture.1');
+  `);
+}

@@ -4,6 +4,8 @@ This runbook replaces the Worker, Hyperdrive, and rollback sections of the [S01A
 
 ## Run locally
 
+For migration and database login instructions after S02, use the [S02 database runbook](s02-database.md).
+
 1. Start the local database and apply migrations, as described in the S01A runbook.
 2. Copy `apps/api/.env.example` to `apps/api/.env.local` and enter the Clerk test keys.
 3. Start the API and the web app in separate terminals:

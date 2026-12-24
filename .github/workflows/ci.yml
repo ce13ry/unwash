@@ -26,7 +26,7 @@ jobs:
           --health-retries 30
     env:
       # Disposable service container; these credentials are not secrets.
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/unwash
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/unwash
       VITE_APP_ENV: local
       VITE_CLERK_PUBLISHABLE_KEY: pk_test_ci_placeholder
     steps:
@@ -39,5 +39,4 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @unwash/api db:apply
       - run: pnpm check

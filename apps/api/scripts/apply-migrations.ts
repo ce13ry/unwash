@@ -1,28 +1,38 @@
-// Applies every committed SQL file, in order, to a blank database.
-// S02 replaces this with the real migration workflow.
-import { readdir, readFile } from 'node:fs/promises';
-import { Client } from 'pg';
+import { parseArgs } from 'node:util';
+import {
+  loadMigrations,
+  migrationConnection,
+  MigrationError,
+  runMigrations,
+} from './migration-runner';
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  throw new Error('Missing required environment variable: DATABASE_URL');
-}
-
-const directory = new URL('../drizzle/', import.meta.url);
-const files = (await readdir(directory))
-  .filter((file) => file.endsWith('.sql'))
-  .sort();
-
-const client = new Client({ connectionString: databaseUrl });
-await client.connect();
 try {
-  await client.query('begin');
-  for (const file of files) {
-    await client.query(await readFile(new URL(file, directory), 'utf8'));
-    console.log(`Applied ${file}`);
+  const { values } = parseArgs({
+    options: {
+      baseline: { type: 'boolean' },
+      'project-ref': { type: 'string' },
+      'confirm-rollout': { type: 'boolean' },
+    },
+  });
+  const { MIGRATION_DATABASE_URL: databaseUrl } = process.env;
+  if (!databaseUrl) throw new MigrationError('Missing MIGRATION_DATABASE_URL.');
+  const projectRef = values['project-ref'];
+  const config = migrationConnection(databaseUrl, projectRef);
+  if (projectRef && !values['confirm-rollout']) {
+    throw new MigrationError(
+      'Complete the shared-project preflight before passing --confirm-rollout.',
+    );
   }
-  await client.query('commit');
-} finally {
-  // Closing without a commit rolls back a partly applied set.
-  await client.end();
+  const applied = await runMigrations(config, await loadMigrations(), {
+    baseline: values.baseline ?? false,
+    log: (message) => console.log(message),
+  });
+  console.log(`Applied ${applied} pending migration(s).`);
+} catch (error) {
+  console.error(
+    error instanceof MigrationError
+      ? error.message
+      : 'Migration failed. Check the operator connection and database privileges.',
+  );
+  process.exitCode = 1;
 }

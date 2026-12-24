@@ -4,6 +4,8 @@ This runbook covers local database work and the preview database for S01A. It re
 
 ## Local database
 
+For the current workflow after S02, use the [S02 database runbook](s02-database.md). The commands below describe the S01A setup.
+
 The local database runs in Docker. Its credentials are fixed, public, and work only on your computer.
 
 ```powershell
