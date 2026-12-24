@@ -57,7 +57,7 @@ export async function disposableDatabase() {
     async close(afterDrop?: (admin: Client) => Promise<void>) {
       try {
         await pool.end();
-        await admin.query(`drop database "${name}" with (force)`);
+        await admin.query(`drop database "${name}"`);
         await afterDrop?.(admin);
       } finally {
         await admin.end();
