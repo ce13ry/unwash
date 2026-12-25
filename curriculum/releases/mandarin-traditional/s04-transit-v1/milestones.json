@@ -1,0 +1,42 @@
+[
+  {
+    "id": "read-transit-signs",
+    "minLevel": "hsk-1",
+    "maxLevel": "hsk-2",
+    "goal": "Read transit signs and short travel directions.",
+    "action": "Use a written direction to board, exit or find a transit stop.",
+    "characterIds": [
+      "han-8eca",
+      "han-5230",
+      "han-4e0a",
+      "han-9580",
+      "han-958b",
+      "han-4e0b",
+      "han-51fa",
+      "han-53e3",
+      "han-9032",
+      "han-5f8c",
+      "han-5de6",
+      "han-53f3",
+      "han-908a",
+      "han-8d70",
+      "han-8def",
+      "han-5730",
+      "han-9435",
+      "han-7ad9",
+      "han-6b21",
+      "han-7b49",
+      "han-8cb7",
+      "han-7968",
+      "han-9322",
+      "han-591a",
+      "han-5c11",
+      "han-9019",
+      "han-90a3",
+      "han-54ea",
+      "han-53bb",
+      "han-56de"
+    ],
+    "sourceId": "unwash-s04-original-draft"
+  }
+]

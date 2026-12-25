@@ -411,13 +411,13 @@ Build responsive mobile web and include a web manifest and appropriate icons. Do
 | Option | Advantages | Disadvantages | Fit for Unwash |
 | --- | --- | --- | --- |
 | Commission human recordings | Best control over pedagogical pronunciation, tone, pacing, accent, and brand warmth; a speaker can intentionally handle polyphonic characters and neutral tone. | Highest cost and longest lead time; needs scripts, contracts granting commercial reuse, studio consistency, editing, retakes, and ongoing work whenever content changes. | Best long-term quality, but heavy for an MVP. |
-| License an existing audio library | Faster than commissioning and can provide natural speech at scale. | Commercial redistribution rights may be expensive or unavailable; recording quality, speaker, volume, naming, and coverage can be inconsistent; the license can create vendor lock-in. | Consider only if a clearly licensed, consistent library covers the final curriculum. |
-| Pre-generate neural TTS | Very low marginal cost, fast regeneration, consistent voice and loudness, and easy coverage of thousands of readings. Audio can be reviewed and stored ahead of release rather than generated during a lesson. | Single-character Mandarin is ambiguous; a model can choose the wrong reading, neutral tone, or prosody. It sounds less personal and still requires native-speaker review. Provider terms and voice availability can change. | Recommended MVP starting point. |
-| Hybrid: reviewed TTS plus self/volunteer recordings | Keeps vendor cost at zero while allowing weak/polyphonic readings to be replaced when necessary. | Requires human review time and an asset manifest; replacement recordings may sound inconsistent without a simple recording guide. | Accepted v1 strategy. |
+| Reuse openly licensed human recordings | Existing pronunciation by human speakers and reusable under explicit terms. | Check clip-level rights, attribution, tones, accent and coverage. | Selected for S04 and the v1 starting catalog. |
+| Pre-generate neural TTS | Low marginal cost, consistent voice and broad coverage. | Polyphonic characters, neutral tone and prosody require careful review. Provider terms and availability can change. | Future option requiring a separate decision. |
+| Volunteer recordings | Can fill gaps in openly licensed collections. | Requires a willing speaker, written recording permission and the same listening review. | Separate authorization if needed. |
 
-**Accepted v1 approach:** pre-generate one consistent Mandarin neural voice within a provider's free synthesis allowance. Supply the intended numbered Pinyin through SSML/custom pronunciation controls instead of asking the engine to infer an isolated character's reading. A fluent/native Mandarin reviewer must listen to and approve every distinct asset. Regenerate failures with corrected Pinyin or added context; if they still fail, replace them with a self-made or volunteer human recording under a written permission/release. Do not commission paid recordings in v1.
+**Accepted v1 approach:** select existing openly licensed human Mandarin recordings. Record the exact numbered Pinyin, the clip's source and license, and the attribution and restrictions that apply to redistribution. A fluent/native Mandarin reviewer listens to every distinct clip and approves its intended use. Seek another licensed clip when the reading or audio quality fails. Hold the affected reading when no clip is suitable.
 
-Correctness comes from the explicit Pinyin plus human approval, not from trusting TTS output. “No cost” means no recurring vendor charge; it still requires curriculum/review time. The generation tool must be manually invoked, enforce a hard character budget below the provider's free allowance, and never be callable by production users. Store approved files in R2 so runtime playback does not call or depend on the TTS provider.
+Keep source selection and review outside runtime. Store approved files in R2 so playback depends only on the approved media delivery path. Any future synthesis requires separate approval, explicit pronunciation control and a manually enforced budget below the provider's verified free allowance.
 
 Each audio manifest entry should record `source`, `provider_or_speaker`, `voice_version`, `reviewer`, `reviewed_at`, `license_reference`, and the exact text/reading used to generate or record it.
 
@@ -629,7 +629,7 @@ Database migrations are committed SQL artifacts. An operator applies them manual
 | Architecture | Modular monolith in a pnpm/Turborepo monorepo | Proposed |
 | v1 sign-in methods | Clerk email one-time code + Google | Accepted |
 | HSK curriculum | Current HSK 3.0 scope + original Unwash heritage-speaker ordering + legacy crosswalk | Accepted |
-| Audio | Free-quota TTS with explicit Pinyin, mandatory human review, and self/volunteer replacements | Accepted |
+| Audio | Openly licensed human pronunciation recordings with explicit Pinyin, attribution and mandatory listening review | Accepted |
 | Production hosting | Vercel Hobby, non-commercial use only | Accepted; verified in S01B (ADR-007) |
 
 ### HSK curriculum baseline options

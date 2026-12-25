@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "019b54a0-2000-7000-8000-000000000401",
+  "trackCode": "mandarin-simplified",
+  "version": "s04-transit-v1",
+  "parent": null,
+  "intent": "fixture",
+  "crosswalkVersion": "legacy-six-levels-v1",
+  "levelCodes": ["hsk-1", "hsk-2", "hsk-3"],
+  "sourceIds": [
+    "unwash-s04-original-draft",
+    "hsk-3-2025-11",
+    "hsk-legacy-outline",
+    "hsk-3-reading-1",
+    "hsk-3-reading-2",
+    "hsk-3-reading-3",
+    "audio-cmn-syllables",
+    "audio-cmn-context",
+    "wei-gao-shtooka-hsk1"
+  ],
+  "files": [
+    "characters",
+    "readings",
+    "compounds",
+    "sentences",
+    "milestones",
+    "audio",
+    "placement",
+    "legacy-hsk",
+    "sources",
+    "week"
+  ]
+}

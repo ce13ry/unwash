@@ -167,7 +167,9 @@ describe.runIf(Boolean(testDatabaseUrl))(
         await expect(
           db.pool.query("select to_regclass('unwash.users') as users"),
         ).resolves.toMatchObject({ rows: [{ users: null }] });
-        await expect(runMigrations(db.connection, migrations)).resolves.toBe(2);
+        await expect(runMigrations(db.connection, migrations)).resolves.toBe(
+          migrations.length - 4,
+        );
         await expect(runMigrations(db.connection, migrations)).resolves.toBe(0);
         await db.pool.query(
           "update unwash.migration_ledger set checksum = repeat('a', 64) where id = 0",

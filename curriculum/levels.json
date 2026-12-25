@@ -1,0 +1,44 @@
+[
+  {
+    "trackCode": "mandarin-simplified",
+    "code": "hsk-1",
+    "ordinal": 1,
+    "label": "HSK 1",
+    "hskBand": "1"
+  },
+  {
+    "trackCode": "mandarin-simplified",
+    "code": "hsk-2",
+    "ordinal": 2,
+    "label": "HSK 2",
+    "hskBand": "2"
+  },
+  {
+    "trackCode": "mandarin-simplified",
+    "code": "hsk-3",
+    "ordinal": 3,
+    "label": "HSK 3",
+    "hskBand": "3"
+  },
+  {
+    "trackCode": "mandarin-traditional",
+    "code": "hsk-1",
+    "ordinal": 1,
+    "label": "HSK 1",
+    "hskBand": "1"
+  },
+  {
+    "trackCode": "mandarin-traditional",
+    "code": "hsk-2",
+    "ordinal": 2,
+    "label": "HSK 2",
+    "hskBand": "2"
+  },
+  {
+    "trackCode": "mandarin-traditional",
+    "code": "hsk-3",
+    "ordinal": 3,
+    "label": "HSK 3",
+    "hskBand": "3"
+  }
+]

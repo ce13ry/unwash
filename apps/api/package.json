@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "curriculum:check": "tsx scripts/curriculum/cli.ts",
+    "curriculum:rehearse": "tsx scripts/curriculum/rehearse.ts",
     "db:apply": "tsx scripts/apply-migrations.ts",
     "dev": "tsx watch --env-file=.env.local src/dev.ts",
     "test": "vitest run",

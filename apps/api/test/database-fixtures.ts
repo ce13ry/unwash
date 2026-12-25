@@ -93,8 +93,13 @@ export async function seedFoundation(pool: Pool) {
     insert into unwash.learning_profiles(user_id, track_id, pronunciation_system, daily_bundle_size) values
       ('${f.learner}', '${f.simplified}', 'pinyin', 5),
       ('${f.otherLearner}', '${f.traditional}', 'zhuyin', 5);
-    insert into unwash.curriculum_releases(id, track_id, version) values
-      ('${f.simplifiedRelease}', '${f.simplified}', 'fixture.1'),
-      ('${f.traditionalRelease}', '${f.traditional}', 'fixture.1');
+    insert into unwash.curriculum_releases(id, track_id, version, snapshot, content_hash, publication_evidence)
+    select id::uuid, track_id::uuid, 'fixture.1',
+      jsonb_build_object('release', jsonb_build_object('schemaVersion', 1, 'releaseId', id, 'version', 'fixture.1')),
+      repeat('a', 64), jsonb_build_object('candidateHash', repeat('a', 64), 'reportHash', repeat('b', 64), 'reviewer', 'test')
+    from (values
+      ('${f.simplifiedRelease}', '${f.simplified}'),
+      ('${f.traditionalRelease}', '${f.traditional}')
+    ) as releases(id, track_id);
   `);
 }

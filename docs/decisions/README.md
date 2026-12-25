@@ -23,12 +23,12 @@ This register mirrors `specs.md` Section 18. It does not silently change those s
 | Authentication provider | Clerk | Proposed | S01 token boundary and S05 account-flow evidence |
 | API/client data layer | tRPC + TanStack Query | Proposed | S01 routing, bundle, and client-boundary evidence |
 | Database/ORM | Supabase PostgreSQL + Drizzle | Accepted | [ADR-005](005-supabase-migration.md); verified in S01B |
-| Audio storage | Cloudflare R2 | Proposed | S04 delivery/cost evidence |
-| Curriculum authoring | Version-controlled files with validated imports | Proposed | S04 content-owner workflow evidence |
+| Audio storage | Cloudflare R2 | Accepted | [ADR-017](017-s04-pronunciation-delivery.md) |
+| Curriculum authoring | Version-controlled files with validated imports | Accepted | [ADR-016](016-s04-curriculum-publication.md) |
 | Repository architecture | Modular monolith in a pnpm workspace; Turborepo only if justified | Proposed | S01 workspace-friction evidence |
 | v1 sign-in methods | Clerk email one-time code and Google | Accepted | `specs.md` Section 5 and Section 18 |
 | HSK curriculum | Current HSK 3.0 scope, original Unwash heritage-speaker ordering, legacy crosswalk | Accepted | `features.md` Section 1 and `specs.md` Section 18 |
-| Audio sourcing | Free-quota TTS with explicit reading, mandatory fluent/native review, and self/volunteer replacements | Accepted | `features.md` pronunciation rule and `specs.md` Section 11 |
+| Audio sourcing | Openly licensed human recordings with explicit readings, attribution and fluent/native review | Accepted | `features.md` pronunciation rule and `specs.md` Section 11 |
 | Production hosting | Vercel Hobby, non-commercial use only | Accepted | [ADR-007](007-vercel-hosting.md); verified in S01B |
 
 ## S01 records
@@ -66,6 +66,13 @@ The project owner approved the design foundation and fixture font delivery. See 
 | Record | Decision | Status | Remaining evidence |
 | --- | --- | --- | --- |
 | [ADR-015](015-s03-font-delivery.md) | Self-host pinned Inter and Noto Serif SC/TC subsets for the local teaching fixture, with Taiwan-oriented Traditional glyphs | Accepted | S04 evaluates broader font coverage and transfer with real curriculum |
+
+## S04 records
+
+| ADR | Decision | Status | Later evidence |
+| --- | --- | --- | --- |
+| [ADR-016](016-s04-curriculum-publication.md) | Immutable curriculum snapshots with an explicit active release per track | Accepted | Retrieval and storage checks before broad curriculum production |
+| [ADR-017](017-s04-pronunciation-delivery.md) | Approved pronunciation clips served from an R2 custom domain | Accepted | Cache behavior under real traffic and a dedicated domain before wider launch |
 
 ## Open decisions already scheduled
 

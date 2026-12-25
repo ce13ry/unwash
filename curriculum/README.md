@@ -1,0 +1,32 @@
+# Curriculum authoring
+
+S04's review fixture covers both tracks. Each has 30 HSK-verified teaching characters, a six-day walkthrough and Sunday review, five placement samples, two legacy crosswalk entries, and openly licensed candidate recordings. The app's placement rubric belongs to S07.
+
+Use verified HSK scope and milestone relevance to select teaching characters. Choose familiar compounds for the intended readings. End-of-lesson sentences can draw on any everyday situation that naturally uses today's characters and characters the learner can already read.
+
+## Open the local review page
+
+```powershell
+$env:VITE_APP_ENV = 'local'
+$env:VITE_CLERK_PUBLISHABLE_KEY = 'pk_test_fixture_placeholder'
+corepack pnpm --filter @unwash/web dev --host 127.0.0.1 --port 5184
+```
+
+Open [the curriculum review page](http://127.0.0.1:5184/s04-fixture.html). Use the track, pronunciation and section selectors. Play each clip before recording its verdict. [Review and rehearsal runbook](../docs/runbooks/s04-curriculum.md), [recording credits](media/README.md).
+
+## Edit and review a release
+
+1. Open `releases/<track>/<version>/` and edit the JSON for the item as well as any affected references. Keep the same ID when correcting an item. For a new version, assign a new release UUIDv7 and record its same-track parent UUID and snapshot hash. Keep the track and level registries stable for existing versions.
+2. Keep numbered Pinyin in lowercase with a digit per syllable. Use spaces between syllables, `ü` for sounds such as `lü3`, and `5` for neutral tone. Display Pinyin uses tone marks and syllable spaces. Display Zhuyin uses syllable spaces with any neutral dot before its syllable. Define a reviewed per-position tone override if a compound differs from the citation reading. Sentence offsets count Unicode code points starting at zero, including punctuation.
+3. Record original authorship and permissions in `sources.json`. Keep source locators and HSK coverage distinct from Unwash's teaching rank. Preserve the unresolved status until the source edition and each item-level claim are reviewed. Use public aliases and opaque references to private permission documents.
+4. Run the local dry-run when editing. A first release compares to an empty baseline. For a successor, pass `--parent <version>` to select the declared parent directory. Add `--json` for before/after fields, counts, pending items and hashes in a reproducible report. The default prints a human-readable report. A domain error returns a failed exit code.
+
+```powershell
+corepack pnpm --filter @unwash/api curriculum:check mandarin-simplified s04-transit-v1
+corepack pnpm --filter @unwash/api curriculum:check mandarin-traditional s04-transit-v1 --json
+corepack pnpm --filter @unwash/api curriculum:check schema sentences.json
+```
+
+The structural schema is generated from Zod on demand. The curriculum validator handles reference, span, notation and permission checks across files. Pass `--media-dir ../../curriculum/media` to verify the local files by size and SHA-256. `--require-approvals` requires completed rights, coverage and listening reviews. The command reads local files and emits a report. The project owner approved original content and rights for both tracks. They also approved all 65 final audio clips for both tracks and public playback.
+
+The provider-independent budget module remains available for separately approved synthesis. The licensed recording workflow uses existing human recordings and runs without a synthesis provider account.

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "estimate",
+    "step": "self-estimate",
+    "prompt": "If you took the earlier HSK, which result do you remember?",
+    "options": [
+      {
+        "id": "legacy-one",
+        "label": "Level 1",
+        "legacyId": "legacy-level-1"
+      },
+      {
+        "id": "legacy-six",
+        "label": "Level 6",
+        "legacyId": "legacy-level-6"
+      },
+      {
+        "id": "unknown",
+        "label": "I don’t know"
+      }
+    ],
+    "order": 1,
+    "setVersion": "transit-sample-v1",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "station-sign",
+    "step": "practical",
+    "prompt": "Can you use a Chinese sign to find where to change trains?",
+    "options": [
+      {
+        "id": "independent",
+        "label": "Usually, on my own"
+      },
+      {
+        "id": "some",
+        "label": "Sometimes with help"
+      },
+      {
+        "id": "unknown",
+        "label": "I’m not sure"
+      }
+    ],
+    "order": 2,
+    "setVersion": "transit-sample-v1",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "family-directions",
+    "step": "practical",
+    "prompt": "Could you read a short message from family telling you which way to walk from a station?",
+    "options": [
+      {
+        "id": "independent",
+        "label": "Usually, on my own"
+      },
+      {
+        "id": "some",
+        "label": "Sometimes with help"
+      },
+      {
+        "id": "unknown",
+        "label": "I’m not sure"
+      }
+    ],
+    "order": 3,
+    "setVersion": "transit-sample-v1",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "edge-arrival-question",
+    "step": "edge",
+    "prompt": "Select any characters you do not recognize.",
+    "sentenceId": "edge-arrival",
+    "level": "hsk-1",
+    "order": 4,
+    "setVersion": "transit-sample-v1",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "edge-directions-question",
+    "step": "edge",
+    "prompt": "Select any characters you do not recognize.",
+    "sentenceId": "edge-directions",
+    "level": "hsk-2",
+    "order": 5,
+    "setVersion": "transit-sample-v1",
+    "sourceId": "unwash-s04-original-draft"
+  }
+]
