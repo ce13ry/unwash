@@ -5,14 +5,19 @@ import {
   type PronunciationSystem,
   type Track,
 } from './api';
-import { Button } from './design/primitives';
-import { passReducer, startPass, type PracticeResult } from './practice-pass';
+import { Button, CharacterDisplay } from './design/primitives';
+import {
+  isRepeatedDifficulty,
+  passReducer,
+  startPass,
+  type PracticeResult,
+} from './practice-pass';
 import { RevealCard, type ReviewCard } from './RevealCard';
 
 type Deck = {
   action: 'deck';
   lessonId: string;
-  cards: ReviewCard[];
+  cards: (ReviewCard & { learned: boolean; recent: PracticeResult[] })[];
   track: Track;
   pronunciation: PronunciationSystem;
 };
@@ -23,8 +28,15 @@ type NoDeck = {
 type Pass = {
   operationId: string;
   lessonId: string;
-  attempts: { characterId: string; result: PracticeResult }[];
+  attempts: Attempt[];
 };
+type Decision = 'send_back' | 'keep_practicing';
+type Attempt = {
+  characterId: string;
+  result: PracticeResult;
+  decision?: Decision;
+};
+type Prompt = { attempt: Attempt; glyph: string; choice?: Decision };
 
 const unavailable = {
   timezone_required: 'Set your time zone on Home first.',
@@ -58,7 +70,14 @@ export function TodayPractice({
   const heading = useRef<HTMLHeadingElement>(null);
   const tryAgain = useRef<HTMLButtonElement>(null);
   const unsaved = useRef<Pass[]>([]);
-  const saving = useRef(false);
+  const saving = useRef<Promise<boolean> | null>(null);
+  const batch = useRef<Attempt[]>([]);
+  const windows = useRef(new Map<string, PracticeResult[]>());
+  const learned = useRef(new Set<string>());
+  const [prompt, setPrompt] = useState<Prompt | null>(null);
+  const [deciding, setDeciding] = useState(false);
+  const promptHeading = useRef<HTMLHeadingElement>(null);
+  const prompted = prompt?.attempt;
   const ready = deck?.action === 'deck' ? deck : null;
   const finished = ready !== null && answers.length === ready.cards.length;
 
@@ -74,7 +93,18 @@ export function TodayPractice({
       signal,
     ).then(
       (next) => {
-        if (!signal.aborted) setDeck(next);
+        if (signal.aborted) return;
+        if (next.action === 'deck') {
+          windows.current = new Map(
+            next.cards.map(({ characterId, recent }) => [characterId, recent]),
+          );
+          learned.current = new Set(
+            next.cards
+              .filter((card) => card.learned)
+              .map(({ characterId }) => characterId),
+          );
+        }
+        setDeck(next);
       },
       () => {
         if (!signal.aborted) setLoadFailed(true);
@@ -84,49 +114,82 @@ export function TodayPractice({
   }, [getToken, attempt]);
 
   useEffect(() => {
-    if (finished) tryAgain.current?.focus();
-  }, [finished]);
+    if (prompted) promptHeading.current?.focus();
+    else if (finished) tryAgain.current?.focus();
+  }, [finished, prompted]);
 
   // Passes stay queued with their operation IDs until the server has them, so
   // a retry cannot record a pass twice. The queue keeps sending after exit.
-  async function savePasses() {
-    if (saving.current) return;
-    saving.current = true;
-    setSaveFailed(false);
-    try {
-      for (let pass = unsaved.current[0]; pass; pass = unsaved.current[0]) {
-        await requestAccountProcedure(getToken, 'recordPass', pass);
-        unsaved.current.shift();
+  function savePasses() {
+    if (saving.current) return saving.current;
+    if (!unsaved.current.length) return Promise.resolve(true);
+    async function send() {
+      setSaveFailed(false);
+      try {
+        for (let pass = unsaved.current[0]; pass; pass = unsaved.current[0]) {
+          await requestAccountProcedure(getToken, 'recordPass', pass);
+          unsaved.current.shift();
+        }
+        return true;
+      } catch {
+        setSaveFailed(true);
+        return false;
+      } finally {
+        saving.current = null;
       }
-    } catch {
-      setSaveFailed(true);
-    } finally {
-      saving.current = false;
     }
+    saving.current = send();
+    return saving.current;
   }
 
-  function endPass(results: PracticeResult[]) {
-    if (ready && results.length)
+  function endBatch() {
+    if (ready && batch.current.length)
       unsaved.current.push({
         operationId: v7(),
         lessonId: ready.lessonId,
-        attempts: results.map((result, index) => ({
-          characterId: ready.cards[index]!.characterId,
-          result,
-        })),
+        attempts: batch.current,
       });
-    void savePasses();
+    batch.current = [];
+    return savePasses();
   }
 
   function answer(result: PracticeResult) {
+    const card = ready?.cards[answers.length];
+    if (!card) return;
+    const { characterId, glyph } = card;
+    const attempt: Attempt = { characterId, result };
+    const recent = [...(windows.current.get(characterId) ?? []), result];
+    windows.current.set(characterId, recent.slice(-5));
+    batch.current.push(attempt);
     dispatch(result);
-    if (answers.length + 1 === ready?.cards.length)
-      endPass([...answers, result]);
+    if (
+      result === 'missed' &&
+      learned.current.has(characterId) &&
+      isRepeatedDifficulty(recent)
+    ) {
+      setSaveFailed(false);
+      setPrompt({ attempt, glyph });
+    } else if (answers.length + 1 === ready.cards.length) void endBatch();
+  }
+
+  async function decide(current: Prompt, choice: Decision) {
+    setDeciding(true);
+    // After a failed save the batch is already queued with this choice.
+    if (!current.choice) {
+      current.attempt.decision = choice;
+      setPrompt({ ...current, choice });
+    }
+    const saved = await endBatch();
+    setDeciding(false);
+    if (!saved) return;
+    const { characterId } = current.attempt;
+    windows.current.set(characterId, []);
+    if (choice === 'send_back') learned.current.delete(characterId);
+    setPrompt(null);
   }
 
   function exit() {
-    // A finished pass is already queued.
-    endPass(finished ? [] : answers);
+    void endBatch();
     onExit();
   }
 
@@ -173,6 +236,44 @@ export function TodayPractice({
             <Button onClick={onOpenAll}>Go to All Flashcards</Button>
           )}
         </>
+      ) : prompt ? (
+        <div className="review-card" role="group" aria-labelledby="difficulty">
+          <h3 id="difficulty" ref={promptHeading} tabIndex={-1}>
+            <CharacterDisplay
+              text={prompt.glyph}
+              script={
+                ready.track === 'mandarin-traditional'
+                  ? 'traditional'
+                  : 'simplified'
+              }
+            />{' '}
+            keeps slipping away
+          </h3>
+          <p>
+            You’ve missed it three times recently. You can learn it again in an
+            upcoming lesson or keep practicing.
+          </p>
+          {saveFailed && (
+            <p role="alert">Your choice could not be saved. Try again.</p>
+          )}
+          {prompt.choice !== 'keep_practicing' && (
+            <Button
+              disabled={deciding}
+              onClick={() => void decide(prompt, 'send_back')}
+            >
+              Send back to To-Learn
+            </Button>
+          )}
+          {prompt.choice !== 'send_back' && (
+            <Button
+              variant="secondary"
+              disabled={deciding}
+              onClick={() => void decide(prompt, 'keep_practicing')}
+            >
+              Keep Practicing
+            </Button>
+          )}
+        </div>
       ) : finished ? (
         <div className="review-card">
           <p className="review-progress" role="status">

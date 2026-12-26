@@ -24,6 +24,6 @@ The specification asked for one request per practice card and also set a budget 
 
 ## Consequences
 
-- P4-C must show the difficulty prompt immediately after the third miss. The client will count misses from recent results supplied with the deck, and the server will confirm the decision.
-- All Flashcards does not store answers (project owner, 2026-12-26). Practice there has no natural end, never changes learned state, and starts each session with a fresh shuffle. The difficulty prompt can therefore count only misses within one sitting of that deck.
+- The difficulty prompt appears immediately after the third miss. The client counts misses from recent results supplied with the deck. The decision is saved right away with the answers so far, and the server confirms it.
+- All Flashcards has no Missed or Got it answers and no difficulty prompt (project owner, 2026-12-26). It offers only a manual send back and starts each session with a fresh shuffle.
 - Losing an unfinished pass is acceptable because practice never changes what a learner has learned.

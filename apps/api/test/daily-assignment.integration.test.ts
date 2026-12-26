@@ -1893,4 +1893,137 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       runtime.query("update unwash.practice_attempts set result = 'got_it'"),
     ).rejects.toMatchObject({ code: '42501' });
   });
+
+  it('confirms difficulty decisions once, resets the count, and expires old practice', async () => {
+    const subject = 'user_difficulty_fixture';
+    const learner = await seedCompletedLearner(subject);
+    await activate(reviewed.snapshot.release.releaseId);
+    const today = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (today.action !== 'lesson')
+      throw new Error('Expected an assigned lesson.');
+    const { id: lessonId } = today.lesson;
+    await db.pool.query(
+      "update unwash.lesson_instances set completed_at = now() - interval '1 hour' where id = $1",
+      [lessonId],
+    );
+    await db.pool.query(
+      "update unwash.user_characters set state = 'learned' where user_id = $1",
+      [learner],
+    );
+    const [first, second] = today.items.map(({ characterId }) => characterId);
+    const save = (
+      characterId: string,
+      result: string,
+      decision?: string,
+      operationId = v7(),
+    ) =>
+      call(
+        'practice.recordPass',
+        {
+          operationId,
+          lessonId,
+          attempts: [{ characterId, result, ...(decision && { decision }) }],
+        },
+        subject,
+      );
+    const card = async (characterId: string) => {
+      const deck = await getTodayDeck(database, learner, saturday);
+      if (deck.action !== 'deck') throw new Error('Expected a practice deck.');
+      return deck.cards.find((entry) => entry.characterId === characterId)!;
+    };
+    const count = async (table: string) =>
+      (
+        await db.pool.query(
+          `select count(*)::int as count from unwash.${table} where user_id = $1`,
+          [learner],
+        )
+      ).rows[0].count;
+
+    expect((await save(first!, 'got_it', 'send_back')).status).toBe(400);
+    expect(
+      (
+        await call(
+          'practice.recordPass',
+          {
+            operationId: v7(),
+            lessonId,
+            attempts: [first, second].map((characterId) => ({
+              characterId,
+              result: 'missed',
+              decision: 'send_back',
+            })),
+          },
+          subject,
+        )
+      ).status,
+    ).toBe(400);
+
+    // A decision without three misses in the window is not recorded.
+    expect((await save(first!, 'missed', 'keep_practicing')).status).toBe(200);
+    expect(await count('practice_decisions')).toBe(0);
+    await save(first!, 'missed');
+    expect(await card(first!)).toMatchObject({
+      learned: true,
+      recent: ['missed', 'missed'],
+    });
+    await save(first!, 'missed', 'keep_practicing');
+    expect(await count('practice_decisions')).toBe(1);
+    expect(await card(first!)).toMatchObject({ learned: true, recent: [] });
+
+    for (const result of ['missed', 'got_it', 'missed', 'got_it'])
+      await save(first!, result);
+    expect((await card(first!)).recent).toHaveLength(4);
+    const operationId = v7();
+    const replies = await Promise.all([
+      save(first!, 'missed', 'send_back', operationId),
+      save(first!, 'missed', 'send_back', operationId),
+      save(first!, 'missed', 'send_back'),
+    ]);
+    expect(replies.map(({ status }) => status)).toEqual([200, 200, 200]);
+    expect(await count('practice_decisions')).toBe(2);
+    expect(
+      (
+        await db.pool.query(
+          'select character_id, source from unwash.character_requeues where user_id = $1',
+          [learner],
+        )
+      ).rows,
+    ).toEqual([{ character_id: first, source: 'practice' }]);
+    expect((await card(first!)).learned).toBe(false);
+    expect(await card(second!)).toMatchObject({ learned: true, recent: [] });
+
+    // Only this learner's rows past 35 days go, and the runtime role cannot
+    // delete anything newer.
+    await db.pool.query(
+      `insert into unwash.practice_attempts (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
+       select owner, gen_random_uuid(), 1, $3, $4, 'today', 'missed', now() - age * interval '1 day'
+       from unnest($1::uuid[]) as owner, unnest($2::int[]) as age`,
+      [[learner, userId], [34, 36], fixture.simplified, second],
+    );
+    const before = await count('practice_attempts');
+    await save(second!, 'got_it');
+    expect(await count('practice_attempts')).toBe(before);
+    expect(
+      (
+        await db.pool.query(
+          "select user_id = $1 as mine, count(*)::int as count from unwash.practice_attempts where user_id = any($2) and occurred_at < now() - interval '30 days' group by 1 order by 1",
+          [learner, [learner, userId]],
+        )
+      ).rows,
+    ).toEqual([
+      { mine: false, count: 2 },
+      { mine: true, count: 1 },
+    ]);
+    expect((await card(second!)).recent).toEqual(['got_it']);
+    const { rowCount } = await runtime.query(
+      'delete from unwash.practice_attempts where user_id = $1',
+      [learner],
+    );
+    expect(rowCount).toBe(0);
+  });
 });

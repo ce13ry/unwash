@@ -144,7 +144,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Done |
 | P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Done |
 | P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Done |
-| P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Not started |
+| P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Awaiting owner review |
 | P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C | Not started |
 | P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Not started |
 | P5 | Release readiness | Complete accessibility, security, observability, recovery, capacity, content, and full-story verification | P4-E | Not started |
@@ -989,7 +989,7 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 #### P4-B implementation contract
 
 - **Scope.** All Flashcards practice, the learned-character library, and manual send back from both. The difficulty prompt belongs to P4-C.
-- **Practice.** `practice.getAllDeck` returns every learned character once. The client shuffles it, shows each card once, then reshuffles without repeating the last card. Each session starts a new shuffle. Missed and Got it advance the card and are not stored, by project owner decision on 2026-12-26 ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
+- **Practice.** `practice.getAllDeck` returns every learned character once. The client shuffles it, shows each card once, then reshuffles without repeating the last card. Each session starts a new shuffle. P4-C replaced Missed and Got it with Next character, by project owner decision on 2026-12-26 ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
 - **Library.** `library.listCharacters` returns pages of 50 with a key-based cursor. Milestone, HSK level, and pronunciation filters combine. Pronunciation matches the start of the Pinyin or Zhuyin reading and ignores tones. Sort by recently learned, HSK level, or pronunciation. Selecting a character plays its audio. Compounds show Chinese and pronunciation only, up to three.
 - **Content.** Characters come from the active release. A character dropped from it is still shown from the release it was learned in.
 - **Send back.** `library.sendBackToLearn` takes a UUIDv7 operation ID, requires a confirmation in the client, moves a learned character to the front of the queue, and records one `character_requeues` row. A character that is no longer learned returns a conflict.
@@ -1011,7 +1011,7 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 **Includes**
 
-- Shared server-authoritative rolling-window logic for Today's and All Flashcards.
+- Server-authoritative rolling-window logic for Today's Flashcards only. All Flashcards has a manual send back and no scored answers.
 - Immediate popup on the third miss, including three consecutive misses before five total observations.
 - Send back or Keep Practicing decision.
 - Window reset after either decision.
@@ -1035,6 +1035,20 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Tests/evidence:** Table/property tests for sequences, concurrency integration test, both popup decisions end-to-end.
 
 **Stop gate:** Verify practice request/storage budgets with representative traffic.
+
+#### P4-C implementation contract
+
+- **Scope.** The prompt exists only in Today's Flashcards. All Flashcards offers Next character and a manual send back (project owner, 2026-12-26).
+- **Window.** The deck supplies each character's results since the lesson finished or since its last decision. The client asks on the third miss in the last five. Characters already back in To-Learn are not asked about.
+- **Decision.** `practice.recordPass` accepts at most one decision, attached to a miss, and saves it immediately with the answers so far. The learner stays on the prompt until it is saved. The server records it only if the window still holds three misses, so a second device cannot decide twice. Send back moves only a learned character.
+- **Leaving.** Leaving without choosing saves the miss. The prompt returns on a later miss while the window still holds three.
+- **Retention.** Each saved pass deletes that learner's attempts and decisions older than 35 days. A database policy prevents the runtime from deleting newer rows.
+
+**P4-C verification (2026-12-26).** Tests covered every sequence of up to seven results, both choices, a reset count, prompt retry after a failed save, stale and concurrent decisions, a single re-queue, and expiry at 34 and 36 days for the learner only. In Chrome, misses from separate visits led to the prompt, which was answered by keyboard at 320 px with axe checks. All 146 repository tests and 26 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build. [Prompt](docs/evidence/p4-c/difficulty-prompt.png).
+
+**Budget review.** A decision adds one request. A practice row takes about 274 bytes with indexes. Two ten-card passes a day for 35 days is about 190 KB per learner, or 190 MB of the 500 MB allowance at 1,000 daily learners.
+
+**Open items.** Native screen-reader verification is not done. Shared rollout needs migrations 0017 to 0019. Practice rows of a learner who stops practicing remain until they practice again or delete their account.
 
 ---
 

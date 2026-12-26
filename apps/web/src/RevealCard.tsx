@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import type { PronunciationSystem, Track } from './api';
 import {
   Button,
@@ -24,6 +24,7 @@ export function RevealCard({
   heading: Heading = 'h4',
   onReveal,
   onAnswer,
+  actions,
 }: {
   card: ReviewCard;
   track: Track;
@@ -35,7 +36,9 @@ export function RevealCard({
   /** One level below the heading of the screen that shows the card. */
   heading?: 'h3' | 'h4';
   onReveal: () => void;
-  onAnswer: (result: 'missed' | 'got_it') => void;
+  onAnswer?: (result: 'missed' | 'got_it') => void;
+  /** Replaces Missed and Got it. */
+  actions?: ReactNode;
 }) {
   const revealButton = useRef<HTMLButtonElement>(null);
   const answer = useRef<HTMLDivElement>(null);
@@ -74,20 +77,24 @@ export function RevealCard({
       </div>
       {grid}
       <Heading id={answerHeading}>{card.gloss}</Heading>
-      <Button
-        variant="missed"
-        disabled={busy}
-        onClick={() => onAnswer('missed')}
-      >
-        Missed
-      </Button>
-      <Button
-        variant="positive"
-        disabled={busy}
-        onClick={() => onAnswer('got_it')}
-      >
-        Got it
-      </Button>
+      {actions ?? (
+        <>
+          <Button
+            variant="missed"
+            disabled={busy}
+            onClick={() => onAnswer?.('missed')}
+          >
+            Missed
+          </Button>
+          <Button
+            variant="positive"
+            disabled={busy}
+            onClick={() => onAnswer?.('got_it')}
+          >
+            Got it
+          </Button>
+        </>
+      )}
     </div>
   ) : (
     <Button

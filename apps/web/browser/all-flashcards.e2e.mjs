@@ -97,9 +97,7 @@ test('library filters, audio, endless practice and send back work from Home', as
     seen.push(await glyph.textContent());
     await reveal.press('Enter');
     if (card === 0) await noViolations();
-    await page
-      .getByRole('button', { name: card % 2 ? 'Missed' : 'Got it' })
-      .press('Enter');
+    await page.getByRole('button', { name: 'Next character' }).press('Enter');
     await expect(reveal).toBeFocused();
   }
   expect(new Set(seen).size).toBe(62);

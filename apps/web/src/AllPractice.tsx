@@ -118,17 +118,24 @@ export function AllPractice({
               setMessage(null);
               setRevealed(true);
             }}
-            onAnswer={() => advance(nextCard(cycle, Math.random))}
+            actions={
+              <>
+                <Button
+                  disabled={busy}
+                  onClick={() => advance(nextCard(cycle, Math.random))}
+                >
+                  Next character
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void sendBack(card)}
+                >
+                  Send back to To-Learn
+                </Button>
+              </>
+            }
           />
-          {revealed && (
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => void sendBack(card)}
-            >
-              Send back to To-Learn
-            </Button>
-          )}
         </div>
       ) : empty ? (
         <p role="status">There are no learned characters to practice.</p>

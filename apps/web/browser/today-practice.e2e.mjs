@@ -128,4 +128,35 @@ test('today’s flashcards open after the lesson, repeat, and save one batch per
     'practice.recordPass',
     'practice.recordPass',
   ]);
+
+  // The first card has one saved miss. Two more, across a new visit, ask.
+  await practice.press('Enter');
+  for (let pass = 0; pass < 2; pass += 1) {
+    if (pass) await again.press('Enter');
+    await reveal.press('Enter');
+    await page.getByRole('button', { name: 'Missed' }).press('Enter');
+    if (pass) break;
+    for (let card = 0; card < 4; card += 1) {
+      await reveal.press('Enter');
+      await page.getByRole('button', { name: 'Got it' }).press('Enter');
+    }
+  }
+  const prompt = page.getByRole('heading', { name: /keeps slipping away/ });
+  await expect(prompt).toBeFocused();
+  await noViolations();
+  await page
+    .locator('.lesson-session')
+    .screenshot({ path: info.outputPath('difficulty-prompt.png') });
+  await page
+    .getByRole('button', { name: 'Send back to To-Learn' })
+    .press('Enter');
+  await expect(page.getByText('Card 2 of 5')).toBeVisible();
+  await expect(reveal).toBeFocused();
+  expect(passes.at(-1).attempts).toEqual([
+    {
+      characterId: passes[0].attempts[0].characterId,
+      result: 'missed',
+      decision: 'send_back',
+    },
+  ]);
 });

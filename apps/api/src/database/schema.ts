@@ -223,6 +223,39 @@ export const practiceAttempts = unwash
   )
   .enableRLS();
 
+export const practiceDecisions = unwash
+  .table(
+    'practice_decisions',
+    {
+      userId: uuid('user_id').notNull(),
+      passId: uuid('pass_id').notNull(),
+      trackId: uuid('track_id').notNull(),
+      characterId: text('character_id').notNull(),
+      choice: text('choice', {
+        enum: ['send_back', 'keep_practicing'],
+      }).notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.passId] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'practice_decisions_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+        name: 'practice_decisions_track_id_fkey',
+      }),
+      check(
+        'practice_decisions_choice_check',
+        sql`${t.choice} in ('send_back', 'keep_practicing')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
 export const characterRequeues = unwash
   .table(
     'character_requeues',
@@ -231,7 +264,7 @@ export const characterRequeues = unwash
       operationId: uuid('operation_id').notNull(),
       trackId: uuid('track_id').notNull(),
       characterId: text('character_id').notNull(),
-      source: text('source', { enum: ['library'] }).notNull(),
+      source: text('source', { enum: ['library', 'practice'] }).notNull(),
       occurredAt: instant('occurred_at').notNull().defaultNow(),
     },
     (t) => [
@@ -246,7 +279,10 @@ export const characterRequeues = unwash
         foreignColumns: [tracks.id],
         name: 'character_requeues_track_id_fkey',
       }),
-      check('character_requeues_source_check', sql`${t.source} in ('library')`),
+      check(
+        'character_requeues_source_check',
+        sql`${t.source} in ('library', 'practice')`,
+      ),
     ],
   )
   .enableRLS();

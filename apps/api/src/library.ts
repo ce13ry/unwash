@@ -243,6 +243,36 @@ export function getAllDeck(database: NodePgDatabase, userId: string) {
   );
 }
 
+/** Moves a learned character to the front of the queue. False if it is not learned. */
+export async function requeueLearned(
+  database: NodePgDatabase,
+  {
+    userId,
+    trackId,
+    characterId,
+    operationId,
+    source,
+  }: {
+    userId: string;
+    trackId: string;
+    characterId: string;
+    operationId: string;
+    source: 'library' | 'practice';
+  },
+) {
+  const changed = await database.execute(sql`
+    update unwash.user_characters set state = 'queued', queue_priority = 1
+    where user_id = ${userId} and track_id = ${trackId}
+      and character_id = ${characterId} and state = 'learned'
+  `);
+  if (changed.rowCount !== 1) return false;
+  await database.execute(sql`
+    insert into unwash.character_requeues (user_id, operation_id, track_id, character_id, source)
+    values (${userId}, ${operationId}, ${trackId}, ${characterId}, ${source})
+  `);
+  return true;
+}
+
 const receipt = z.strictObject({ characterId: teachingCharacterId });
 
 export function sendBackToLearn(
@@ -258,20 +288,18 @@ export function sendBackToLearn(
     parseResult: (value) => receipt.parse(value),
     async apply(tx) {
       const { trackId } = await lockLearningAccount(tx, userId);
-      const changed = await tx.execute(sql`
-        update unwash.user_characters set state = 'queued', queue_priority = 1
-        where user_id = ${userId} and track_id = ${trackId}
-          and character_id = ${characterId} and state = 'learned'
-      `);
-      if (changed.rowCount !== 1)
+      const changed = await requeueLearned(tx, {
+        userId,
+        trackId,
+        characterId,
+        operationId,
+        source: 'library',
+      });
+      if (!changed)
         throw new TRPCError({
           code: 'CONFLICT',
           message: 'CHARACTER_STATE_CONFLICT',
         });
-      await tx.execute(sql`
-        insert into unwash.character_requeues (user_id, operation_id, track_id, character_id, source)
-        values (${userId}, ${operationId}, ${trackId}, ${characterId}, 'library')
-      `);
       return { characterId };
     },
   });

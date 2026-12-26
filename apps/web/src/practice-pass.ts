@@ -16,3 +16,8 @@ export function passReducer(state: PassState, action: PassAction): PassState {
     turn: state.turn + 1,
   };
 }
+
+/** True when at least three of the last five results are misses. */
+export function isRepeatedDifficulty(results: PracticeResult[]) {
+  return results.slice(-5).filter((result) => result === 'missed').length >= 3;
+}

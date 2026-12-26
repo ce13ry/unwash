@@ -214,7 +214,6 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 - `user_id`, `track_character_id`
 - `state`: `queued`, `assigned`, or `learned`
 - `queue_priority`, `learned_at`, `last_reviewed_at`
-- difficulty-window metadata for the rolling five-attempt rule
 - Unique `(user_id, track_character_id)`
 
 “Re-queued” is an event/reason, not a permanent separate state; its current state is `queued`.
@@ -249,7 +248,8 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 **`practice_attempts`**
 
 - Bounded recent attempts for Today's Flashcards (All Flashcards answers are not stored): character, result, mode, timestamp, and pass identifier. The client submits one batch when a pass ends or the learner leaves it. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
-- The service evaluates the most recent attempts since the last difficulty decision and opens the popup immediately on the third miss within a five-appearance window.
+- The deck supplies each character's results since its last difficulty decision. The client opens the popup immediately on the third miss within a five-appearance window, and the server checks the window again before recording the decision in `practice_decisions`.
+- Each saved pass deletes that learner's attempts and decisions older than 35 days, so no scheduled job is needed.
 - Keep only the detail needed for the rolling window and the current weekly report. Aggregate counts into the report and remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
 
 **`learning_events`**
@@ -349,7 +349,6 @@ lesson.complete
 practice.getTodayDeck
 practice.getAllDeck
 practice.recordPass
-practice.resolveDifficultyPrompt
 library.listCharacters
 library.sendBackToLearn
 weekly.getReview
