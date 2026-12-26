@@ -507,3 +507,45 @@ body {
 .plan-announcement:empty {
   position: absolute;
 }
+
+.library-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-12);
+}
+
+.library-filters label {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.library-filters :is(input, select) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--touch-target);
+  padding: var(--space-8);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
+.library-list,
+.library-list ul {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-list > li {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  padding-block: var(--space-12);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.library-character .design-han {
+  font-size: 1.6rem;
+}

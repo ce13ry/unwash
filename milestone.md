@@ -142,8 +142,8 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Done |
 | P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Done |
 | P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Done |
-| P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Awaiting owner review |
-| P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Not started |
+| P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Done |
+| P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Done |
 | P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Not started |
 | P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C | Not started |
 | P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Not started |
@@ -949,7 +949,9 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 **Request count.** Opening the deck and completing two passes uses three practice requests at any bundle size, against a daily budget of 23. Each further pass adds one.
 
-**Open items.** Casual pacing needs the project owner's review. Native screen-reader verification is not done. Practice rows have no 35-day cleanup until P4-C, so shared rollout should wait for it.
+**Owner review (2026-12-26).** The project owner accepted P4-A on functionality and deferred visual tweaks until an MVP is available. P4-B has not begun.
+
+**Open items.** Native screen-reader verification is not done. Practice rows have no 35-day cleanup until P4-C, so shared rollout should wait for it.
 
 ---
 
@@ -983,6 +985,23 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Tests/evidence:** Shuffle property tests, pagination/filter integration tests, library/practice browser flows.
 
 **Stop gate:** Review query/index behavior with a realistically sized learned library.
+
+#### P4-B implementation contract
+
+- **Scope.** All Flashcards practice, the learned-character library, and manual send back from both. The difficulty prompt belongs to P4-C.
+- **Practice.** `practice.getAllDeck` returns every learned character once. The client shuffles it, shows each card once, then reshuffles without repeating the last card. Each session starts a new shuffle. Missed and Got it advance the card and are not stored, by project owner decision on 2026-12-26 ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
+- **Library.** `library.listCharacters` returns pages of 50 with a key-based cursor. Milestone, HSK level, and pronunciation filters combine. Pronunciation matches the start of the Pinyin or Zhuyin reading and ignores tones. Sort by recently learned, HSK level, or pronunciation. Selecting a character plays its audio. Compounds show Chinese and pronunciation only, up to three.
+- **Content.** Characters come from the active release. A character dropped from it is still shown from the release it was learned in.
+- **Send back.** `library.sendBackToLearn` takes a UUIDv7 operation ID, requires a confirmation in the client, moves a learned character to the front of the queue, and records one `character_requeues` row. A character that is no longer learned returns a conflict.
+- **Scale check.** Tests generate a 1,500-character library. It is never written to the curriculum folder.
+
+**P4-B verification (2026-12-26).** On PostgreSQL 17.12, a generated 1,500-character library was paged in all three orders without repeated or skipped rows, including when characters were sent back between pages. Tests also covered combined filters, tone-free Pinyin and Zhuyin matching, authentication and ownership, concurrent and conflicting send backs, an empty library, and a character dropped from a newer release. Shuffle tests covered decks of 1 to 300 cards over three cycles, removal, and one-card decks. In Chrome, a 62-character library was filtered, played, practiced through a full cycle by keyboard at 320 px with axe checks, and used for a lost send-back reply. All 141 repository tests and 26 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build. [Library](docs/evidence/p4-b/library.png).
+
+**Scale review.** The first version of the learned-history query rescanned all history for each character when table statistics were missing (548 ms at 1,500 characters). Two separate lookups replaced it, and a test keeps the average page below 100 ms on tables without statistics. The full 1,500-card deck is about 180 KB before compression and needs one request per session.
+
+**Owner review (2026-12-26).** The project owner accepted P4-B. P4-C has not begun.
+
+**Open items.** Native screen-reader verification is not done. Shared rollout needs migrations 0017 and 0018.
 
 ---
 

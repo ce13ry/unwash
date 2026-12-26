@@ -10,6 +10,7 @@ import {
 } from './api';
 import { Button, ProgressIndicator } from './design/primitives';
 import { LessonSession, type LessonSessionData } from './LessonSession';
+import { AllFlashcards } from './AllFlashcards';
 import { TodayPractice } from './TodayPractice';
 
 type Profile = {
@@ -107,7 +108,7 @@ export function LearningHome({
     Today,
     { action: 'lesson' }
   > | null>(null);
-  const [practicing, setPracticing] = useState(false);
+  const [flashcards, setFlashcards] = useState<'today' | 'all' | null>(null);
   const [issue, setIssue] = useState('');
   const [busy, setBusy] = useState(false);
   const [zone, setZone] = useState('');
@@ -193,7 +194,7 @@ export function LearningHome({
 
   useEffect(() => {
     if (dashboardLoaded) heading.current?.focus();
-  }, [dashboardLoaded, lesson, practicing]);
+  }, [dashboardLoaded, lesson, flashcards]);
 
   useEffect(() => {
     if (!dashboard || dashboard.action === 'timezone_required') return;
@@ -301,13 +302,25 @@ export function LearningHome({
       />
     );
 
-  if (practicing)
+  if (flashcards === 'all')
+    return (
+      <AllFlashcards
+        getToken={getToken}
+        onExit={() => {
+          setFlashcards(null);
+          refresh();
+        }}
+      />
+    );
+
+  if (flashcards === 'today')
     return (
       <TodayPractice
         getToken={getToken}
-        onExit={() => setPracticing(false)}
+        onExit={() => setFlashcards(null)}
+        onOpenAll={() => setFlashcards('all')}
         onOpenLesson={() => {
-          setPracticing(false);
+          setFlashcards(null);
           void start();
         }}
       />
@@ -496,12 +509,19 @@ export function LearningHome({
               disabled={busy}
               onClick={() => {
                 setIssue('');
-                setPracticing(true);
+                setFlashcards('today');
               }}
             >
               Today’s Flashcards
             </Button>
-            <Button variant="secondary" disabled>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                setIssue('');
+                setFlashcards('all');
+              }}
+            >
               All Flashcards
             </Button>
           </div>

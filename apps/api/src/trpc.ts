@@ -35,6 +35,13 @@ import {
   confirmOnboardingInput,
   getLearningReadiness,
 } from './onboarding-completion';
+import {
+  getAllDeck,
+  listLibrary,
+  listLibraryInput,
+  sendBackInput,
+  sendBackToLearn,
+} from './library';
 import { getTodayDeck, recordPass, recordPassInput } from './practice';
 import {
   confirmPlacementInput,
@@ -233,7 +240,20 @@ export const appRouter = t.router({
         handleOperation(getToday(ctx.database, ctx.userId, input)),
       ),
   }),
+  library: t.router({
+    listCharacters: learningProcedure
+      .input(listLibraryInput)
+      .query(({ ctx, input }) => listLibrary(ctx.database, ctx.userId, input)),
+    sendBackToLearn: learningProcedure
+      .input(sendBackInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(sendBackToLearn(ctx.database, ctx.userId, input)),
+      ),
+  }),
   practice: t.router({
+    getAllDeck: learningProcedure.query(({ ctx }) =>
+      getAllDeck(ctx.database, ctx.userId),
+    ),
     getTodayDeck: learningProcedure.query(({ ctx }) =>
       getTodayDeck(ctx.database, ctx.userId),
     ),

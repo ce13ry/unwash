@@ -38,6 +38,7 @@ function open(deck: object, save: (pass: Pass) => boolean = () => true) {
       getToken={getToken}
       onExit={onExit}
       onOpenLesson={onOpenLesson}
+      onOpenAll={vi.fn()}
     />,
   );
   return { onExit, onOpenLesson };

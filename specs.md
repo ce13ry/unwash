@@ -219,6 +219,10 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 “Re-queued” is an event/reason, not a permanent separate state; its current state is `queued`.
 
+**`character_requeues`**
+
+- One row per send back made outside a lesson: user, character, source, and timestamp. Weekly counts add these to the re-queue events recorded in lessons.
+
 **`lesson_instances`**
 
 - One row per user and local lesson date, unique `(user_id, local_date)`.
@@ -244,7 +248,7 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 **`practice_attempts`**
 
-- Bounded recent attempts for Today's and All Flashcards: character, result, mode, timestamp, and pass identifier. The client submits one batch when a pass ends or the learner leaves it. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
+- Bounded recent attempts for Today's Flashcards (All Flashcards answers are not stored): character, result, mode, timestamp, and pass identifier. The client submits one batch when a pass ends or the learner leaves it. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
 - The service evaluates the most recent attempts since the last difficulty decision and opens the popup immediately on the third miss within a five-appearance window.
 - Keep only the detail needed for the rolling window and the current weekly report. Aggregate counts into the report and remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
 
@@ -343,7 +347,7 @@ lesson.completeContextReading
 lesson.navigateBack
 lesson.complete
 practice.getTodayDeck
-practice.startAllCycle
+practice.getAllDeck
 practice.recordPass
 practice.resolveDifficultyPrompt
 library.listCharacters

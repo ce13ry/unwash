@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  requestAccountProcedure,
+  type PronunciationSystem,
+  type Track,
+} from './api';
+import { Button } from './design/primitives';
+import { nextCard, removeCard, startCycle } from './practice-cycle';
+import { RevealCard, type ReviewCard } from './RevealCard';
+
+type Deck = {
+  cards: ReviewCard[];
+  track: Track;
+  pronunciation: PronunciationSystem;
+};
+
+export function AllPractice({
+  getToken,
+  onExit,
+  onSendBack,
+}: {
+  getToken: () => Promise<string | null>;
+  onExit: () => void;
+  /** Resolves to true once the character has left the learned library. */
+  onSendBack: (card: {
+    characterId: string;
+    glyph: string;
+  }) => Promise<boolean>;
+}) {
+  const [deck, setDeck] = useState<Deck | null>(null);
+  const [cycle, setCycle] = useState(() => startCycle([], Math.random));
+  const [revealed, setRevealed] = useState(false);
+  const [turn, setTurn] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ role: string; text: string } | null>(
+    null,
+  );
+  const heading = useRef<HTMLHeadingElement>(null);
+  const card = deck?.cards.find(
+    ({ characterId }) => characterId === cycle.remaining[0],
+  );
+  const empty = deck !== null && !card;
+
+  useEffect(() => heading.current?.focus(), [empty]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    requestAccountProcedure<Deck>(
+      getToken,
+      'getAllDeck',
+      undefined,
+      signal,
+    ).then(
+      (next) => {
+        if (signal.aborted) return;
+        setDeck(next);
+        setCycle(
+          startCycle(
+            next.cards.map(({ characterId }) => characterId),
+            Math.random,
+          ),
+        );
+      },
+      () => {
+        if (!signal.aborted) setLoadFailed(true);
+      },
+    );
+    return () => controller.abort();
+  }, [getToken, attempt]);
+
+  function advance(next: typeof cycle) {
+    setCycle(next);
+    setRevealed(false);
+    setTurn(turn + 1);
+  }
+
+  async function sendBack(current: ReviewCard) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      if (!(await onSendBack(current))) return;
+      advance(removeCard(cycle, Math.random));
+      setMessage({
+        role: 'status',
+        text: current.glyph + ' is back in To-Learn.',
+      });
+    } catch {
+      setMessage({
+        role: 'alert',
+        text: 'The character could not be sent back. Try again.',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="lesson-session lesson-session--study">
+      <div className="lesson-title">
+        <h2 ref={heading} tabIndex={-1}>
+          All Flashcards practice
+        </h2>
+      </div>
+      {card && deck ? (
+        <div className="review-card">
+          <RevealCard
+            card={card}
+            track={deck.track}
+            pronunciation={deck.pronunciation}
+            revealed={revealed}
+            turn={turn}
+            busy={busy}
+            heading="h3"
+            onReveal={() => {
+              setMessage(null);
+              setRevealed(true);
+            }}
+            onAnswer={() => advance(nextCard(cycle, Math.random))}
+          />
+          {revealed && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void sendBack(card)}
+            >
+              Send back to To-Learn
+            </Button>
+          )}
+        </div>
+      ) : empty ? (
+        <p role="status">There are no learned characters to practice.</p>
+      ) : loadFailed ? (
+        <>
+          <p role="alert">Flashcards could not load.</p>
+          <Button
+            onClick={() => {
+              setLoadFailed(false);
+              setAttempt(attempt + 1);
+              heading.current?.focus();
+            }}
+          >
+            Try loading again
+          </Button>
+        </>
+      ) : (
+        <p role="status">Loading flashcards…</p>
+      )}
+      {message && <p role={message.role}>{message.text}</p>}
+      <Button variant="secondary" disabled={busy} onClick={onExit}>
+        Back to library
+      </Button>
+    </div>
+  );
+}

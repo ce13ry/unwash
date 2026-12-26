@@ -223,6 +223,34 @@ export const practiceAttempts = unwash
   )
   .enableRLS();
 
+export const characterRequeues = unwash
+  .table(
+    'character_requeues',
+    {
+      userId: uuid('user_id').notNull(),
+      operationId: uuid('operation_id').notNull(),
+      trackId: uuid('track_id').notNull(),
+      characterId: text('character_id').notNull(),
+      source: text('source', { enum: ['library'] }).notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.operationId] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'character_requeues_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+        name: 'character_requeues_track_id_fkey',
+      }),
+      check('character_requeues_source_check', sql`${t.source} in ('library')`),
+    ],
+  )
+  .enableRLS();
+
 export const learningEvents = unwash
   .table(
     'learning_events',

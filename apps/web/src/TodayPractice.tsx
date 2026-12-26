@@ -40,10 +40,12 @@ export function TodayPractice({
   getToken,
   onExit,
   onOpenLesson,
+  onOpenAll,
 }: {
   getToken: () => Promise<string | null>;
   onExit: () => void;
   onOpenLesson: () => void;
+  onOpenAll: () => void;
 }) {
   const [deck, setDeck] = useState<Deck | NoDeck | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -166,6 +168,9 @@ export function TodayPractice({
           <p role="status">{unavailable[(deck as NoDeck).action]}</p>
           {deck.action === 'lesson_first' && (
             <Button onClick={onOpenLesson}>Go to Today’s Lesson</Button>
+          )}
+          {(deck.action === 'sunday' || deck.action === 'empty') && (
+            <Button onClick={onOpenAll}>Go to All Flashcards</Button>
           )}
         </>
       ) : finished ? (

@@ -10,6 +10,7 @@ export default defineConfig({
     'context-reading.e2e.mjs',
     'milestone-achievement.e2e.mjs',
     'today-practice.e2e.mjs',
+    'all-flashcards.e2e.mjs',
   ],
   webServer: {
     command:

@@ -64,7 +64,14 @@ async function seed() {
     const traditional = track === 'mandarin-traditional';
     for (const subject of traditional
       ? ['traditional', 'exhausted', 'review-ten']
-      : ['simplified', 'review-five', 'context', 'achievement', 'practice']) {
+      : [
+          'simplified',
+          'review-five',
+          'context',
+          'achievement',
+          'practice',
+          'library',
+        ]) {
       subjects.add(subject);
       const learner = v7();
       await db.pool.query(
@@ -83,7 +90,7 @@ async function seed() {
           subject === 'review-ten' ? 10 : 5,
         ],
       );
-      if (subject === 'exhausted') {
+      if (subject === 'exhausted' || subject === 'library') {
         await db.pool.query(
           `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
            select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id`,
