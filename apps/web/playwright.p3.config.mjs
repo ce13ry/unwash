@@ -4,7 +4,12 @@ import accountFixture from './playwright.p1.config.mjs';
 export default defineConfig({
   ...accountFixture,
   metadata: { fixtureApiPort: 8788 },
-  testMatch: ['teaching.e2e.mjs', 'lock-in.e2e.mjs', 'context-reading.e2e.mjs'],
+  testMatch: [
+    'teaching.e2e.mjs',
+    'lock-in.e2e.mjs',
+    'context-reading.e2e.mjs',
+    'milestone-achievement.e2e.mjs',
+  ],
   webServer: {
     command:
       'corepack pnpm --filter @unwash/api exec tsx test/start-teaching-browser.ts',

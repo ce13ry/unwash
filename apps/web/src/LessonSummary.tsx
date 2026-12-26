@@ -14,12 +14,18 @@ export function LessonSummary({
   pronunciation,
   heading,
   onExit,
+  onContinue,
+  busy,
+  issue,
 }: {
   cards: SummaryCard[];
   track: Track;
   pronunciation: PronunciationSystem;
   heading: Ref<HTMLHeadingElement>;
   onExit: () => void;
+  onContinue: (() => void) | undefined;
+  busy: boolean;
+  issue: string;
 }) {
   const script =
     track === 'mandarin-traditional' ? 'traditional' : 'simplified';
@@ -47,7 +53,14 @@ export function LessonSummary({
           ))}
         </ul>
       )}
-      <Button onClick={onExit}>Return Home</Button>
+      {issue && <p role="alert">{issue}</p>}
+      {onContinue ? (
+        <Button disabled={busy} onClick={onContinue}>
+          Continue
+        </Button>
+      ) : (
+        <Button onClick={onExit}>Return Home</Button>
+      )}
     </div>
   );
 }

@@ -12,6 +12,10 @@ import { Learn, type TeachingCard } from './Learn';
 import { LockInReview, type ReviewCard } from './LockInReview';
 import { ContextReading } from './ContextReading';
 import { LessonSummary, type SummaryCard } from './LessonSummary';
+import {
+  MilestoneAchievement,
+  type EarnedMilestone,
+} from './MilestoneAchievement';
 import type { ReadingSentence } from './reading-spans';
 
 const sections = ['warmup', 'learn', 'review', 'read'] as const;
@@ -40,6 +44,7 @@ export type LessonSessionData = {
   review: ReviewCard[];
   reading: ReadingSentence[];
   summary: SummaryCard[] | null;
+  achievementPending: boolean;
   track: Track;
   pronunciation: PronunciationSystem;
 };
@@ -70,16 +75,18 @@ export function LessonSession({
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState('');
   const [issue, setIssue] = useState('');
+  const [achievements, setAchievements] = useState<EarnedMilestone[]>([]);
   const [sectionReset, setSectionReset] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const current = sections.indexOf(lesson.section);
   const studying = lesson.section !== 'warmup';
+  const achievementKey = 'unwash.achievement-claim.' + lesson.id;
 
   useEffect(() => {
     heading.current?.focus();
-  }, [lesson.section, lesson.completed, sectionReset]);
+  }, [lesson.section, lesson.completed, sectionReset, achievements]);
 
   async function refreshSession() {
     const latest = await requestAccountProcedure<LessonSessionData>(
@@ -157,6 +164,52 @@ export function LessonSession({
     }
   }
 
+  async function continueToAchievement() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setWorking(true);
+    setIssue('');
+    try {
+      const operationId = sessionStorage.getItem(achievementKey) ?? v7();
+      sessionStorage.setItem(achievementKey, operationId);
+      const result = await requestAccountProcedure<{
+        achievements: EarnedMilestone[];
+      }>(getToken, 'claimAchievement', { lessonId: lesson.id, operationId });
+      sessionStorage.removeItem(achievementKey);
+      setSession((current) => ({ ...current, achievementPending: false }));
+      setAchievements(result.achievements);
+    } catch (error) {
+      if (
+        error instanceof AccountRequestError &&
+        ['OPERATION_ID_EXPIRED', 'OPERATION_ID_CONFLICT'].includes(
+          error.appCode ?? '',
+        )
+      ) {
+        sessionStorage.removeItem(achievementKey);
+        try {
+          await refreshSession();
+        } catch {
+          setIssue('The lesson summary could not load. Try again.');
+        }
+      } else {
+        setIssue('The milestone could not open. Try again.');
+      }
+    } finally {
+      inFlight.current = false;
+      setWorking(false);
+    }
+  }
+
+  if (achievements.length) {
+    return (
+      <MilestoneAchievement
+        achievements={achievements}
+        heading={heading}
+        onExit={onExit}
+      />
+    );
+  }
+
   if (lesson.completed) {
     return (
       <LessonSummary
@@ -165,6 +218,13 @@ export function LessonSession({
         pronunciation={pronunciation}
         heading={heading}
         onExit={onExit}
+        onContinue={
+          session.achievementPending || sessionStorage.getItem(achievementKey)
+            ? () => void continueToAchievement()
+            : undefined
+        }
+        busy={working}
+        issue={issue}
       />
     );
   }

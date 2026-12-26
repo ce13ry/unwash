@@ -4,6 +4,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { getContextReading } from './context-reading';
 import { loadLearningAccount } from './onboarding-completion';
+import { pendingAchievementLesson } from './milestone-awards';
 import { getTeachingCards } from './teaching-cards';
 import { getWarmup } from './warmup';
 
@@ -148,6 +149,9 @@ export async function getLessonSession(
         summary: lesson.completed
           ? await getCompletionSummary(tx, lesson, history)
           : null,
+        achievementPending:
+          lesson.completed &&
+          Boolean(await pendingAchievementLesson(tx, userId, lesson.id)),
         track: account.profile.track,
         pronunciation: account.profile.pronunciation,
       };

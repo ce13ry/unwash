@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { applyOperation } from './database/idempotency';
 import { isNamedTimezone, readLearningDay } from './learning-day';
 import { selectQueue } from './learning-queue';
+import { pendingAchievementLesson } from './milestone-awards';
 import { findLesson, getLessonSession, type Lesson } from './lesson-session';
 import {
   loadLearningAccount,
@@ -103,6 +104,7 @@ export function getDashboard(
       return {
         action: getAction(day, lesson, queue),
         completedLessonId: lesson?.completed ? lesson.id : undefined,
+        pendingAchievementLessonId: await pendingAchievementLesson(tx, userId),
         profile: account.profile,
         timezone: account.timezone,
         localDate: day.localDate,

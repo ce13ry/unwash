@@ -11,6 +11,7 @@ import {
   readLessonItems,
 } from './lesson-session';
 import { lockLearningAccount } from './onboarding-completion';
+import { awardMilestones } from './milestone-awards';
 import { teachingCharacterId } from './teaching-cards';
 
 export const completeContextInput = lessonIdInput.extend({
@@ -40,7 +41,8 @@ export function completeContextReading(
     input: { lessonId, revision, unknown },
     parseResult: (value) => receipt.parse(value),
     async apply(tx) {
-      const { trackId } = await lockLearningAccount(tx, userId);
+      const account = await lockLearningAccount(tx, userId);
+      const { trackId } = account;
       const lesson = await findLesson(tx, userId, { id: lessonId });
       if (!lesson) throw new TRPCError({ code: 'NOT_FOUND' });
       if (
@@ -119,6 +121,7 @@ export function completeContextReading(
       await tx.execute(sql`
         insert into unwash.learning_events (lesson_id, kind) values (${lessonId}, 'lesson_completed')
       `);
+      await awardMilestones(tx, userId, account, lesson);
       return { lessonId };
     },
   });

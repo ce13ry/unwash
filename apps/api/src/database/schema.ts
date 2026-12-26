@@ -110,6 +110,42 @@ export const lessonItems = unwash
   )
   .enableRLS();
 
+export const milestoneCompletions = unwash
+  .table(
+    'user_milestone_completions',
+    {
+      userId: uuid('user_id').notNull(),
+      milestoneId: text('milestone_id').notNull(),
+      lessonId: uuid('lesson_id').notNull(),
+      rank: smallint('rank').notNull(),
+      completedAt: instant('completed_at').notNull().defaultNow(),
+      presentedAt: instant('presented_at'),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.milestoneId] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'user_milestone_completions_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.lessonId],
+        foreignColumns: [lessonInstances.id],
+        name: 'user_milestone_completions_lesson_id_fkey',
+      }).onDelete('cascade'),
+      index('user_milestone_completions_lesson_idx').on(t.lessonId),
+      check(
+        'user_milestone_completions_rank_check',
+        sql`${t.rank} between 1 and 100`,
+      ),
+      check(
+        'user_milestone_completions_presented_at_check',
+        sql`${t.presentedAt} >= ${t.completedAt}`,
+      ),
+    ],
+  )
+  .enableRLS();
+
 export const userCharacters = unwash
   .table(
     'user_characters',

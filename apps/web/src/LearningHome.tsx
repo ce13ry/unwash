@@ -29,6 +29,7 @@ type Dashboard = { profile: Profile } & (
       serverNow: string;
       nextUnlock: string;
       completedLessonId?: string;
+      pendingAchievementLessonId?: string;
       week: {
         date: string;
         weekday: number;
@@ -453,11 +454,27 @@ export function LearningHome({
                       void viewSummary(dashboard.completedLessonId!)
                     }
                   >
-                    View lesson summary
+                    {dashboard.completedLessonId ===
+                    dashboard.pendingAchievementLessonId
+                      ? 'Continue lesson'
+                      : 'View lesson summary'}
                   </Button>
                 )}
               </>
             )}
+            {dashboard.pendingAchievementLessonId &&
+              dashboard.pendingAchievementLessonId !==
+                dashboard.completedLessonId && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() =>
+                    void viewSummary(dashboard.pendingAchievementLessonId!)
+                  }
+                >
+                  Continue previous lesson
+                </Button>
+              )}
           </section>
           <div className="home-feature-links">
             <Button variant="secondary" disabled>

@@ -255,6 +255,38 @@ body {
   font-size: 1.6rem;
 }
 
+.milestone-achievement {
+  border-block-start: var(--space-4) solid var(--action-jade);
+}
+
+.milestone-ability {
+  padding: var(--space-12);
+  border-radius: var(--radius-control);
+  background: var(--surface-positive);
+}
+
+.milestone-ability h3,
+.milestone-ability p {
+  margin: 0;
+}
+
+.milestone-ability p {
+  margin-block-start: var(--space-8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .milestone-ability {
+    animation: milestone-appear 320ms ease-out both;
+  }
+}
+
+@keyframes milestone-appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
 .learn-actions {
   display: grid;
   gap: var(--space-4);

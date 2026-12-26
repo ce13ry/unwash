@@ -71,8 +71,13 @@ export async function selectQueue(
   const { rows: ranking } = await database.execute<{
     milestone_id: string;
     rank: number;
+    earned: boolean;
   }>(sql`
-    select milestone_id, rank from unwash.user_milestone_priorities where user_id = ${userId} order by rank
+    select priority.milestone_id, priority.rank, award.milestone_id is not null as earned
+    from unwash.user_milestone_priorities as priority
+    left join unwash.user_milestone_completions as award
+      on award.user_id = priority.user_id and award.milestone_id = priority.milestone_id
+    where priority.user_id = ${userId} order by priority.rank
   `);
   const byCharacter = new Map(
     states.map((state) => [state.character_id, state]),
@@ -91,15 +96,15 @@ export async function selectQueue(
     milestones.data.map((milestone) => [milestone.id, milestone]),
   );
   const priorities = new Map<string, number>();
-  const progress = ranking.flatMap(({ milestone_id, rank }) => {
+  const progress = ranking.flatMap(({ milestone_id, rank, earned }) => {
     const milestone = byMilestone.get(milestone_id);
     if (!milestone || !eligible.has(milestone_id)) return [];
     for (const id of milestone.characterIds) {
       if (!priorities.has(id)) priorities.set(id, rank);
     }
-    const remaining = milestone.characterIds.filter(
-      (id) => !learned.has(id),
-    ).length;
+    const remaining = earned
+      ? 0
+      : milestone.characterIds.filter((id) => !learned.has(id)).length;
     return [{ id: milestone.id, goal: milestone.goal, remaining }];
   });
   const priorItems = lesson

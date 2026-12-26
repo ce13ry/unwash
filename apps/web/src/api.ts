@@ -70,6 +70,7 @@ export async function requestAccountProcedure<Result>(
     | 'getSession'
     | 'moveCheckpoint'
     | 'completeContextReading'
+    | 'claimAchievement'
     | 'markAlreadyKnown',
   command?: object,
   signal?: AbortSignal,
@@ -82,6 +83,7 @@ export async function requestAccountProcedure<Result>(
     'getSession',
     'moveCheckpoint',
     'completeContextReading',
+    'claimAchievement',
     'markAlreadyKnown',
   ].includes(procedure)
     ? 'lesson'

@@ -64,7 +64,7 @@ async function seed() {
     const traditional = track === 'mandarin-traditional';
     for (const subject of traditional
       ? ['traditional', 'exhausted', 'review-ten']
-      : ['simplified', 'review-five', 'context']) {
+      : ['simplified', 'review-five', 'context', 'achievement']) {
       subjects.add(subject);
       const learner = v7();
       await db.pool.query(
@@ -96,16 +96,28 @@ async function seed() {
           ],
         );
       }
-      if (subject === 'context') {
+      if (subject === 'context' || subject === 'achievement') {
+        const known = release.snapshot.week?.knownCharacterIds ?? [];
+        const milestone = release.snapshot.milestones[0]!;
+        const starting =
+          subject === 'achievement'
+            ? [...new Set([...known, ...milestone.characterIds.slice(5)])]
+            : known;
         await db.pool.query(
           `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
            select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id`,
-          [
-            learner,
-            trackRow!.id,
-            release.snapshot.week?.knownCharacterIds ?? [],
-          ],
+          [learner, trackRow!.id, starting],
         );
+        if (subject === 'achievement') {
+          await db.pool.query(
+            'insert into unwash.learning_plans (user_id, track_id, release_id, revision, ranking_saved) values ($1, $2, $3, $4, true)',
+            [learner, trackRow!.id, release.snapshot.release.releaseId, v7()],
+          );
+          await db.pool.query(
+            'insert into unwash.user_milestone_priorities (user_id, milestone_id, rank) values ($1, $2, 1)',
+            [learner, milestone.id],
+          );
+        }
       }
       await getToday(
         database,
