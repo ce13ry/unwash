@@ -55,10 +55,10 @@ export function Card({
 
 export function WritingGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="design-grid">
+    <span className="design-grid">
       <span className="design-grid-lines" aria-hidden="true" />
       {children}
-    </div>
+    </span>
   );
 }
 

@@ -137,8 +137,8 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Done |
 | P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Done |
 | P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Done |
-| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Awaiting S13 review |
-| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Not started |
+| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Implemented, compound coverage open |
+| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Awaiting S14 pacing review |
 | P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Not started |
 | P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Not started |
 | P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Not started |
@@ -791,6 +791,8 @@ The five phases in the overview are the only active planning units for the remai
 
 **Stop gate:** Human review representative teaching cards before continuing to recognition testing.
 
+The project owner authorized P3-B after the updated S13 captures were provided. The supporting-character compound coverage issue is still open.
+
 ---
 
 ### S14 — Lock-In Review
@@ -820,6 +822,8 @@ The five phases in the overview are the only active planning units for the remai
 - Already Known items never appear.
 
 **Tests/evidence:** Exhaustive reducer tests including one-card and repeated-miss cases, keyboard/screen-reader interaction test.
+
+**P3-B verification.** The local reducer passed exhaustive reachable-state checks for decks of one to three cards and three-round checks for five and ten cards. PostgreSQL verified that Review uses the pinned bundle, excludes Already Known characters, and advances with one authenticated checkpoint whose retries respect rewind and stale revisions. Chromium walked both bundle sizes, exercised keyboard focus and accessible names, checked narrow layout and axe, verified deliberate playback, restarted after refresh and exit, retried a lost completion reply, and covered the empty bundle. All 107 repository tests and 14 browser checks passed, along with lint, typecheck, and the Vercel smoke build. Native screen-reader and human pacing review are pending. [Five-card front](docs/evidence/p3-b/five-card-front.png) and [ten-card reveal](docs/evidence/p3-b/ten-card-revealed.png).
 
 **Stop gate:** Review interaction pacing with the representative bundle size of 5 and 10.
 
@@ -1154,8 +1158,8 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S10 | Not started | — | — |
 | S11 | Not started | — | — |
 | S12 | Not started | — | — |
-| S13 | Awaiting human review | P3-A implementation and local verification are recorded above. | Review the representative cards and resolve the supporting-character compound gap. |
-| S14 | Not started | — | — |
+| S13 | Implemented, compound coverage open | P3-A implementation and local verification are recorded above. The owner authorized P3-B. | Resolve the supporting-character compound gap. |
+| S14 | Awaiting pacing review | Local reducer, PostgreSQL, and Chromium evidence above. | Review pacing with the five- and ten-card bundles. |
 | S15 | Not started | — | — |
 | S16 | Not started | — | — |
 | S17 | Not started | — | — |

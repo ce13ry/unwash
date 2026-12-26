@@ -62,17 +62,32 @@ export async function getLessonSession(
       const warmup = lesson.completed
         ? []
         : await getWarmup(tx, lesson.id, account.trackId);
+      const cards =
+        !lesson.completed &&
+        (lesson.section === 'learn' || lesson.section === 'review')
+          ? await getTeachingCards(
+              tx,
+              lesson.releaseId,
+              items.map(({ characterId }) => characterId),
+            )
+          : [];
       return {
         action: 'lesson' as const,
         lesson,
         items,
         warmup,
-        teaching:
-          !lesson.completed && lesson.section === 'learn'
-            ? await getTeachingCards(
-                tx,
-                lesson.releaseId,
-                items.map(({ characterId }) => characterId),
+        teaching: lesson.section === 'learn' ? cards : [],
+        review:
+          lesson.section === 'review'
+            ? cards.map(
+                ({ characterId, glyph, gloss, pinyin, zhuyin, audioKey }) => ({
+                  characterId,
+                  glyph,
+                  gloss,
+                  pinyin,
+                  zhuyin,
+                  audioKey,
+                }),
               )
             : [],
         track: account.profile.track,

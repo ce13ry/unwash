@@ -1006,14 +1006,72 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
         (await mark(remaining[0]!.characterId, finish.operationId)).status,
       ).toBe(409);
       expect(await (await request(read)).json()).toMatchObject({
-        result: { data: { lesson: { section: 'review' }, items: remaining } },
+        result: {
+          data: {
+            lesson: { section: 'review', releaseId },
+            items: remaining,
+            teaching: [],
+            review: remaining.map(({ characterId }) => ({
+              characterId,
+              gloss: expect.any(String),
+              audioKey: expect.stringMatching(/^pronunciation\/sha256\//),
+            })),
+          },
+        },
       });
+      const completeReview = {
+        lessonId,
+        operationId: v7(),
+        revision: finish.operationId,
+        action: 'complete_review',
+      };
+      expect(
+        (await call('lesson.moveCheckpoint', completeReview, '')).status,
+      ).toBe(401);
+      expect(
+        (
+          await request('lesson.moveCheckpoint', {
+            ...completeReview,
+            operationId: v7(),
+            revision: last,
+          })
+        ).status,
+      ).toBe(409);
+      const [readFirst, readRetry] = await Promise.all([
+        request('lesson.moveCheckpoint', completeReview),
+        request('lesson.moveCheckpoint', completeReview),
+      ]);
+      const readCheckpoint = {
+        result: {
+          data: { section: 'read', revision: completeReview.operationId },
+        },
+      };
+      expect(await readFirst.json()).toEqual(readCheckpoint);
+      expect(await readRetry.json()).toEqual(readCheckpoint);
+      expect(
+        (
+          await request('lesson.moveCheckpoint', {
+            ...completeReview,
+            operationId: v7(),
+          })
+        ).status,
+      ).toBe(409);
+      expect(await (await request(read)).json()).toMatchObject({
+        result: {
+          data: {
+            lesson: { section: 'read', completed: false },
+            items: remaining,
+            review: [],
+          },
+        },
+      });
+      const rewindRevision = v7();
       expect(
         (
           await request('lesson.moveCheckpoint', {
             lessonId,
-            operationId: v7(),
-            revision: finish.operationId,
+            operationId: rewindRevision,
+            revision: completeReview.operationId,
             action: 'back',
             section: 'learn',
             confirmed: true,
@@ -1023,6 +1081,23 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       expect(await (await request(read)).json()).toMatchObject({
         result: { data: { lesson: { section: 'learn' }, teaching: remaining } },
       });
+      expect(
+        await (await request('lesson.moveCheckpoint', completeReview)).json(),
+      ).toEqual(readCheckpoint);
+      expect(await (await request(read)).json()).toMatchObject({
+        result: {
+          data: { lesson: { section: 'learn', revision: rewindRevision } },
+        },
+      });
+      expect(
+        (
+          await request('lesson.moveCheckpoint', {
+            ...completeReview,
+            operationId: v7(),
+            revision: rewindRevision,
+          })
+        ).status,
+      ).toBe(400);
 
       expect(
         (

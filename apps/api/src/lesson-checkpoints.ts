@@ -25,11 +25,20 @@ export const checkpointInput = z.discriminatedUnion('action', [
     action: z.literal('complete_learn'),
   }),
   command.extend({
+    action: z.literal('complete_review'),
+  }),
+  command.extend({
     action: z.literal('back'),
     section: checkpointSchema.shape.section,
     confirmed: z.literal(true),
   }),
 ]);
+
+const forward = {
+  complete_warmup: { from: 'warmup', to: 'learn' },
+  complete_learn: { from: 'learn', to: 'review' },
+  complete_review: { from: 'review', to: 'read' },
+} as const;
 
 export function moveCheckpoint(
   database: NodePgDatabase,
@@ -65,16 +74,11 @@ export function moveCheckpoint(
         });
       }
       const section =
-        input.action === 'back'
-          ? input.section
-          : input.action === 'complete_warmup'
-            ? 'learn'
-            : 'review';
+        input.action === 'back' ? input.section : forward[input.action].to;
       const allowed =
         input.action === 'back'
           ? sections.indexOf(section) < sections.indexOf(lesson.section)
-          : lesson.section ===
-            (input.action === 'complete_warmup' ? 'warmup' : 'learn');
+          : lesson.section === forward[input.action].from;
       if (!allowed)
         throw new TRPCError({
           code: 'BAD_REQUEST',

@@ -63,8 +63,8 @@ async function seed() {
     );
     const traditional = track === 'mandarin-traditional';
     for (const subject of traditional
-      ? ['traditional', 'exhausted']
-      : ['simplified']) {
+      ? ['traditional', 'exhausted', 'review-ten']
+      : ['simplified', 'review-five']) {
       subjects.add(subject);
       const learner = v7();
       await db.pool.query(
@@ -75,8 +75,13 @@ async function seed() {
         `insert into unwash.learning_profiles (user_id, track_id, pronunciation_system,
           start_level_ordinal, target_level_ordinal, daily_bundle_size, placement_algorithm_version,
           placement_locked_at, learning_started_at)
-         values ($1, $2, $3, 1, 2, 5, 'test', '2026-03-01', '2026-03-01')`,
-        [learner, trackRow!.id, traditional ? 'zhuyin' : 'pinyin'],
+         values ($1, $2, $3, 1, 2, $4, 'test', '2026-03-01', '2026-03-01')`,
+        [
+          learner,
+          trackRow!.id,
+          traditional ? 'zhuyin' : 'pinyin',
+          subject === 'review-ten' ? 10 : 5,
+        ],
       );
       if (subject === 'exhausted') {
         await db.pool.query(

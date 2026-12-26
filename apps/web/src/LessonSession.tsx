@@ -9,6 +9,7 @@ import {
 import { Button } from './design/primitives';
 import { Warmup, type WarmupCard } from './Warmup';
 import { Learn, type TeachingCard } from './Learn';
+import { LockInReview, type ReviewCard } from './LockInReview';
 
 const sections = ['warmup', 'learn', 'review', 'read'] as const;
 type Section = (typeof sections)[number];
@@ -22,6 +23,7 @@ type Checkpoint = { section: Section; revision: string | null };
 type Move =
   | { action: 'complete_warmup'; requeue: string[] }
   | { action: 'complete_learn' }
+  | { action: 'complete_review' }
   | { action: 'already_know'; characterId: string }
   | { action: 'back'; section: Section; confirmed: true };
 
@@ -31,6 +33,7 @@ export type LessonSessionData = {
   items: { characterId: string; position: number }[];
   warmup: WarmupCard[];
   teaching: TeachingCard[];
+  review: ReviewCard[];
   track: Track;
   pronunciation: PronunciationSystem;
 };
@@ -47,20 +50,21 @@ export function LessonSession({
   onDirty: (dirty: boolean) => void;
 }) {
   const [session, setSession] = useState(initial);
-  const { lesson, items, warmup, teaching, track, pronunciation } = session;
+  const { lesson, items, warmup, teaching, review, track, pronunciation } =
+    session;
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState('');
   const [issue, setIssue] = useState('');
-  const [learnReset, setLearnReset] = useState(0);
+  const [sectionReset, setSectionReset] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const current = sections.indexOf(lesson.section);
-  const learning = lesson.section === 'learn';
+  const studying = lesson.section === 'learn' || lesson.section === 'review';
 
   useEffect(() => {
     heading.current?.focus();
-  }, [lesson.section]);
+  }, [lesson.section, sectionReset]);
 
   async function refreshSession() {
     const latest = await requestAccountProcedure<LessonSessionData>(
@@ -117,7 +121,7 @@ export function LessonSession({
         pending.current = null;
         try {
           await refreshSession();
-          setLearnReset((count) => count + 1);
+          setSectionReset((count) => count + 1);
           setNotice(
             'Lesson progress was refreshed. You can continue from this section.',
           );
@@ -137,9 +141,9 @@ export function LessonSession({
     <Button
       disabled={working}
       variant="secondary"
-      className={learning ? 'lesson-home-icon' : undefined}
-      aria-label={learning ? 'Back to Home' : undefined}
-      title={learning ? 'Back to Home' : undefined}
+      className={studying ? 'lesson-home-icon' : undefined}
+      aria-label={studying ? 'Back to Home' : undefined}
+      title={studying ? 'Back to Home' : undefined}
       onClick={() => {
         if (
           window.confirm(
@@ -151,21 +155,21 @@ export function LessonSession({
           onExit();
       }}
     >
-      {learning ? <span aria-hidden="true" /> : 'Back to Home'}
+      {studying ? <span aria-hidden="true" /> : 'Back to Home'}
     </Button>
   );
 
   return (
     <div
       className={
-        learning ? 'lesson-session lesson-session--learn' : 'lesson-session'
+        studying ? 'lesson-session lesson-session--study' : 'lesson-session'
       }
     >
       <div className="lesson-title">
-        {learning && exit}
+        {studying && exit}
         <h2>Today’s Lesson</h2>
       </div>
-      {!learning && (
+      {!studying && (
         <p>
           {items.length} new characters assigned for{' '}
           <time dateTime={lesson.localDate}>{lesson.localDate}</time>.
@@ -196,9 +200,9 @@ export function LessonSession({
                 >
                   {sectionNames[section]}
                 </Button>
-              ) : learning && section === 'learn' ? (
+              ) : studying && section === lesson.section ? (
                 <h3 ref={heading} tabIndex={-1}>
-                  Learn
+                  {sectionNames[section]}
                 </h3>
               ) : (
                 sectionNames[section]
@@ -207,7 +211,7 @@ export function LessonSession({
           ))}
         </ol>
       </nav>
-      {!learning && (
+      {!studying && (
         <h3 ref={heading} tabIndex={-1}>
           {sectionNames[lesson.section]}
         </h3>
@@ -229,7 +233,7 @@ export function LessonSession({
         />
       ) : lesson.section === 'learn' ? (
         <Learn
-          key={learnReset}
+          key={sectionReset}
           cards={teaching ?? []}
           track={track}
           pronunciation={pronunciation}
@@ -240,12 +244,22 @@ export function LessonSession({
           }
           onComplete={() => void move({ action: 'complete_learn' })}
         />
+      ) : lesson.section === 'review' ? (
+        <LockInReview
+          key={`${lesson.revision}:${sectionReset}`}
+          cards={review}
+          track={track}
+          pronunciation={pronunciation}
+          busy={working}
+          onDirty={onDirty}
+          onComplete={() => void move({ action: 'complete_review' })}
+        />
       ) : (
         <p>Activities for this section are coming later.</p>
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}
-      {!learning && exit}
+      {!studying && exit}
     </div>
   );
 }

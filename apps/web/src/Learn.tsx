@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { ReadingAudio } from './ReadingAudio';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { PronunciationSystem, Track } from './api';
 import {
-  AudioControl,
   Button,
   Card,
   CharacterDisplay,
@@ -19,57 +19,6 @@ export type TeachingCard = Reading & {
   compounds: (Reading & { id: string; text: string })[];
   example: string | null;
 };
-
-function TeachingAudio({
-  audioKey,
-  reading,
-}: {
-  audioKey: string | null;
-  reading: ReactNode;
-}) {
-  const [status, setStatus] = useState<
-    'ready' | 'loading' | 'playing' | 'unavailable'
-  >('ready');
-  const player = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(
-    () => () => {
-      player.current?.pause();
-      player.current = null;
-    },
-    [],
-  );
-
-  function play() {
-    if (!audioKey || player.current) return;
-    const audio = new Audio('https://unwash-audio.ubcguessr.com/' + audioKey);
-    player.current = audio;
-    setStatus('loading');
-    function finish(next: 'ready' | 'unavailable') {
-      if (player.current !== audio) return;
-      player.current = null;
-      setStatus(next);
-    }
-    audio.addEventListener('ended', () => finish('ready'), { once: true });
-    audio.addEventListener('error', () => finish('unavailable'), {
-      once: true,
-    });
-    void audio.play().then(
-      () => {
-        if (player.current === audio) setStatus('playing');
-      },
-      () => finish('unavailable'),
-    );
-  }
-
-  return (
-    <AudioControl
-      status={audioKey ? status : 'unavailable'}
-      onPlay={play}
-      reading={reading}
-    />
-  );
-}
 
 export function Learn({
   cards,
@@ -129,8 +78,8 @@ export function Learn({
         max={cards.length}
         valueText={`Card ${index + 1} of ${cards.length}`}
       />
-      <div className="learn-reading">
-        <TeachingAudio
+      <div className="study-reading">
+        <ReadingAudio
           key={card.characterId}
           audioKey={card.audioKey}
           reading={

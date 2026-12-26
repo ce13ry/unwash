@@ -73,7 +73,7 @@ for (const { subject, glyph, pronunciation, reading, sentence } of [
       const card = page.getByRole('region', { name: 'vehicle' });
       await expect(card.locator('.design-grid')).toHaveText(glyph);
       await expect(
-        card.locator('.learn-reading [lang="' + pronunciation + '"]'),
+        card.locator('.study-reading [lang="' + pronunciation + '"]'),
       ).toHaveText(reading);
       await expect(card.getByRole('progressbar')).toHaveAttribute(
         'aria-valuetext',
@@ -230,6 +230,11 @@ test('exhaustion continues to Review and rewinding preserves Already Know', asyn
   await page.getByRole('button', { name: 'Continue to Review' }).click();
   await expect(
     page.getByRole('heading', { name: 'Review', exact: true }),
+  ).toBeFocused();
+  await expect(page.getByText('No new characters to review.')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue to Reading' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Read', exact: true }),
   ).toBeFocused();
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Learn', exact: true }).click();
