@@ -137,10 +137,11 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Done |
 | P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Done |
 | P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Done |
-| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Implemented, compound coverage open |
-| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Functional review accepted |
-| P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Implemented, P3-D authorized |
-| P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Awaiting Gate D acceptance |
+| P3 | Core learning loop | Teach the daily bundle, verify recognition, read in context, and complete the lesson and milestones | P2-C | Done |
+| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Done |
+| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Done |
+| P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Done |
+| P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Done |
 | P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Not started |
 | P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Not started |
 | P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Not started |
@@ -207,7 +208,7 @@ Occurs after P1. Requires a new account to complete the full flow, resume interr
 
 Occurs after S16. Requires one complete Monday–Saturday vertical slice, including resume/back behavior, lifecycle changes, Already Know replacement, completion, and milestone idempotency.
 
-The automated Monday–Saturday transit loop passed on disposable PostgreSQL. It exercised rewind and resume, Already Know replacement, re-queue and reassignment, ordinary completion, rollback at the final award, and milestone idempotency. Chromium verified the ordinary and achievement endings. Gate D is awaiting project-owner acceptance.
+**Result (2026-12-25).** The project owner accepted Gate D and closed P3. The automated Monday–Saturday transit loop passed on disposable PostgreSQL. It exercised rewind and resume, Already Know replacement, re-queue and reassignment, ordinary completion, rollback at the final award, and milestone idempotency. Chromium verified the ordinary and achievement endings.
 
 ### Gate E — MVP release candidate accepted
 
@@ -1160,6 +1161,7 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S04 | Done | [Closeout review](docs/reviews/s04-closeout.md); [verification](docs/evidence/s04/verification.md); [ADR-016](docs/decisions/016-s04-curriculum-publication.md); [ADR-017](docs/decisions/017-s04-pronunciation-delivery.md) | Next permitted action is the S05 contract pass with separate authorization. Wider curriculum production needs its own decision |
 | P1 | Done | Gate C passed on local Clerk and disposable PostgreSQL for both reviewed tracks. The flow covered interrupted setup, deterministic placement, eligible ranking, lost-response confirmation retry, second-tab routing, and protected Home. Database tests verified atomic rollback and immutable track and placement. | Shared rollout needs migrations 0007–0010, an active reviewed release, and signed webhook configuration with rate limiting. Traditional launch readiness is pending. |
 | P2 | Done | P2-A through P2-C passed locally. Both reviewed transit releases were activated on disposable PostgreSQL 17.12. Formatting, lint, typecheck, 95 repository tests, nine Chromium checks with the Clerk/API fixtures, and the Vercel build smoke test passed. | Shared rollout requires separate authorization and [receipt cleanup ownership](docs/decisions/011-s02-operation-idempotency.md). P3 owns teaching and the rest of the lesson mechanics. Settings owns later timezone edits. |
+| P3 | Done | [Gate D](#gate-d--core-learning-loop-accepted) accepted on 2026-12-25. All four checkpoints passed locally along with the six-day transit loop, 112 repository tests, 16 Chromium checks, typecheck, lint, and the Vercel smoke build. | Supporting-character compound coverage, compatible sentence coverage for fresh bundles, native screen-reader verification, and deferred visual tweaks remain open. Shared rollout requires separate authorization. |
 | S05 | Not started | — | — |
 | S06 | Not started | — | — |
 | S07 | Not started | — | — |
@@ -1168,10 +1170,10 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S10 | Not started | — | — |
 | S11 | Not started | — | — |
 | S12 | Not started | — | — |
-| S13 | Implemented, compound coverage open | P3-A implementation and local verification are recorded above. The owner authorized P3-B. | Resolve the supporting-character compound gap. |
-| S14 | Functional review accepted | Local reducer, PostgreSQL, and Chromium evidence above. The owner authorized P3-C. | Native screen-reader verification and deferred visual tweaks. |
-| S15 | Implemented, P3-D authorized | Both reviewed transit releases were activated locally. The automated end-to-end walkthrough used Simplified Mandarin. | Narrow fixture sentence coverage remains open. |
-| S16 | Awaiting Gate D acceptance | The six-day database loop and ordinary and achievement browser paths passed. | Project-owner Gate D acceptance. Shared rollout requires separate authorization. |
+| S13 | Done | P3-A implementation and local verification are recorded above. The owner authorized P3-B. | Resolve the supporting-character compound gap. |
+| S14 | Done | Local reducer, PostgreSQL, and Chromium evidence above. The owner authorized P3-C. | Native screen-reader verification and deferred visual tweaks. |
+| S15 | Done | Both reviewed transit releases were activated locally. The automated end-to-end walkthrough used Simplified Mandarin. The owner authorized P3-D. | Narrow fixture sentence coverage remains open. |
+| S16 | Done | The six-day database loop and ordinary and achievement browser paths passed. The project owner accepted Gate D. | Shared rollout requires separate authorization. |
 | S17 | Not started | — | — |
 | S18 | Not started | — | — |
 | S19 | Not started | — | — |
