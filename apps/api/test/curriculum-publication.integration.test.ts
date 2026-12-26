@@ -125,7 +125,10 @@ describe.runIf(Boolean(testDatabaseUrl))(
       const track = '019b54a0-2000-7000-8000-000000000411';
       const runtime = await db.pool.connect();
       try {
-        await runMigrations(db.connection, migrations.slice(0, -1));
+        await runMigrations(
+          db.connection,
+          migrations.filter(({ id }) => id < 6),
+        );
         await db.pool.query(
           "insert into unwash.tracks(id, code, language_tag) values ($1, 'mandarin-simplified', 'zh-Hans')",
           [track],

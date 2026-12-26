@@ -1,11 +1,37 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { ensureUser } from './accounts';
+import type { getDatabase } from './database/client';
+import { OperationError } from './database/idempotency';
 import type { AppEnvironment } from './environment';
+import {
+  getPlan,
+  rankMilestonesInput,
+  savePlanInput,
+  writePlan,
+} from './learning-plan';
+import {
+  getOnboardingState,
+  preferencesInput,
+  savePreferences,
+} from './onboarding';
+import {
+  confirmOnboarding,
+  confirmOnboardingInput,
+  getLearningReadiness,
+} from './onboarding-completion';
+import {
+  confirmPlacementInput,
+  getDiagnosis,
+  saveDiagnosisInput,
+  writeDiagnosis,
+} from './placement';
 
 export class DatabaseUnavailableError extends Error {}
 
 export type TrpcContext = {
   appEnvironment: AppEnvironment;
+  database: () => ReturnType<typeof getDatabase>;
   databasePing: () => Promise<void>;
   requestId: string;
   subject: string | null;
@@ -15,12 +41,17 @@ function toAppCode(error: { code: string; cause?: unknown }) {
   if (error.cause instanceof DatabaseUnavailableError) {
     return 'DATABASE_UNAVAILABLE' as const;
   }
+  if (error.cause instanceof OperationError) return error.cause.code;
 
   switch (error.code) {
     case 'UNAUTHORIZED':
       return 'UNAUTHORIZED' as const;
     case 'NOT_FOUND':
       return 'NOT_FOUND' as const;
+    case 'CONFLICT':
+      return 'CONFLICT' as const;
+    case 'TOO_MANY_REQUESTS':
+      return 'TOO_MANY_REQUESTS' as const;
     case 'BAD_REQUEST':
     case 'PARSE_ERROR':
       return 'INVALID_REQUEST' as const;
@@ -33,6 +64,10 @@ const t = initTRPC.context<TrpcContext>().create({
   errorFormatter({ shape, error, ctx }) {
     return {
       ...shape,
+      message:
+        error.code === 'INTERNAL_SERVER_ERROR'
+          ? 'The request could not be completed.'
+          : shape.message,
       data: {
         ...shape.data,
         appCode: toAppCode(error),
@@ -48,7 +83,89 @@ const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   return next({ ctx: { ...ctx, subject: ctx.subject } });
 });
 
+const productProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  const database = ctx.database();
+  const userId = await ensureUser(database, ctx.subject);
+  if (!userId) throw new TRPCError({ code: 'UNAUTHORIZED' });
+  return next({ ctx: { database, userId } });
+});
+
+async function handleOperation<T>(promise: Promise<T>) {
+  try {
+    return await promise;
+  } catch (error) {
+    if (!(error instanceof OperationError)) throw error;
+    throw new TRPCError({
+      cause: error,
+      code: error.code === 'OPERATION_ID_CONFLICT' ? 'CONFLICT' : 'BAD_REQUEST',
+    });
+  }
+}
+
 export const appRouter = t.router({
+  onboarding: t.router({
+    getState: productProcedure.query(({ ctx }) =>
+      getOnboardingState(ctx.database, ctx.userId, ctx.appEnvironment),
+    ),
+    savePreferences: productProcedure
+      .input(preferencesInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          savePreferences(ctx.database, ctx.userId, ctx.appEnvironment, input),
+        ),
+      ),
+    getDiagnosis: productProcedure.query(({ ctx }) =>
+      getDiagnosis(ctx.database, ctx.userId, ctx.appEnvironment),
+    ),
+    saveDiagnosisAnswer: productProcedure
+      .input(saveDiagnosisInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          writeDiagnosis(ctx.database, ctx.userId, ctx.appEnvironment, input),
+        ),
+      ),
+    confirmPlacement: productProcedure
+      .input(confirmPlacementInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          writeDiagnosis(ctx.database, ctx.userId, ctx.appEnvironment, input),
+        ),
+      ),
+    getPlan: productProcedure.query(({ ctx }) =>
+      getPlan(ctx.database, ctx.userId, ctx.appEnvironment),
+    ),
+    savePlan: productProcedure
+      .input(savePlanInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          writePlan(ctx.database, ctx.userId, ctx.appEnvironment, input),
+        ),
+      ),
+    rankMilestones: productProcedure
+      .input(rankMilestonesInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          writePlan(ctx.database, ctx.userId, ctx.appEnvironment, input),
+        ),
+      ),
+    confirmOnboarding: productProcedure
+      .input(confirmOnboardingInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          confirmOnboarding(
+            ctx.database,
+            ctx.userId,
+            ctx.appEnvironment,
+            input,
+          ),
+        ),
+      ),
+  }),
+  home: t.router({
+    getReadiness: productProcedure.query(({ ctx }) =>
+      getLearningReadiness(ctx.database, ctx.userId),
+    ),
+  }),
   auth: t.router({
     me: protectedProcedure
       .input(z.undefined())
