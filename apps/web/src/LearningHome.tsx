@@ -9,10 +9,12 @@ import {
   type PronunciationSystem,
 } from './api';
 import { Button, ProgressIndicator } from './design/primitives';
+import { ActivityHistory } from './ActivityHistory';
 import { LessonSession, type LessonSessionData } from './LessonSession';
 import { AllFlashcards } from './AllFlashcards';
 import { SundayReview } from './SundayReview';
 import { WeekPractice } from './WeekPractice';
+import { LearningSettings } from './LearningSettings';
 
 type Profile = {
   track: Track;
@@ -109,7 +111,9 @@ export function LearningHome({
     Today,
     { action: 'lesson' }
   > | null>(null);
-  const [view, setView] = useState<'week' | 'all' | 'sunday' | null>(null);
+  const [view, setView] = useState<
+    'week' | 'all' | 'sunday' | 'history' | 'settings' | null
+  >(null);
   const [issue, setIssue] = useState('');
   const [busy, setBusy] = useState(false);
   const [zone, setZone] = useState('');
@@ -117,6 +121,9 @@ export function LearningHome({
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
   const heading = useRef<HTMLHeadingElement>(null);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const historyButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef<'settings' | 'history' | null>(null);
   const zoneOperation = useRef<{
     timezone: string;
     operationId: string;
@@ -194,7 +201,16 @@ export function LearningHome({
   }, [refresh]);
 
   useEffect(() => {
-    if (dashboardLoaded) heading.current?.focus();
+    if (!dashboardLoaded || view || lesson) return;
+    if (restoreFocus.current) {
+      (restoreFocus.current === 'settings'
+        ? settingsButton
+        : historyButton
+      ).current?.focus();
+      restoreFocus.current = null;
+    } else {
+      heading.current?.focus();
+    }
   }, [dashboardLoaded, lesson, view]);
 
   useEffect(() => {
@@ -340,6 +356,33 @@ export function LearningHome({
       />
     );
 
+  if (view === 'settings')
+    return (
+      <LearningSettings
+        getToken={getToken}
+        effectiveTimezone={
+          dashboard.action === 'timezone_required' ? null : dashboard.timezone
+        }
+        onExit={() => {
+          restoreFocus.current = 'settings';
+          setView(null);
+          refresh();
+        }}
+      />
+    );
+
+  if (view === 'history' && dashboard.action !== 'timezone_required')
+    return (
+      <ActivityHistory
+        getToken={getToken}
+        initialMonth={dashboard.localDate.slice(0, 7)}
+        onExit={() => {
+          restoreFocus.current = 'history';
+          setView(null);
+        }}
+      />
+    );
+
   const { profile } = dashboard;
   const progress =
     dashboard.action === 'timezone_required' ? null : dashboard.progress;
@@ -352,7 +395,13 @@ export function LearningHome({
         <h2 ref={heading} tabIndex={-1}>
           Your learning profile is ready
         </h2>
-        <Button variant="secondary" disabled aria-label="Settings">
+        <Button
+          ref={settingsButton}
+          variant="secondary"
+          disabled={busy}
+          aria-label="Settings"
+          onClick={() => setView('settings')}
+        >
           ⚙
         </Button>
       </div>
@@ -449,8 +498,18 @@ export function LearningHome({
         </form>
       ) : (
         <>
-          <section aria-labelledby="home-activity">
-            <h3 id="home-activity">This week</h3>
+          <section aria-labelledby="home-activity" className="home-activity">
+            <div className="home-title">
+              <h3 id="home-activity">This week</h3>
+              <Button
+                ref={historyButton}
+                variant="secondary"
+                disabled={busy}
+                onClick={() => setView('history')}
+              >
+                Activity history
+              </Button>
+            </div>
             <ul className="home-week">
               {dashboard.week.map(({ date, weekday, state, current }) => (
                 <li key={date}>

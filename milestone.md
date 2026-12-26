@@ -147,7 +147,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Done |
 | P4-C1 | This Week's Flashcards | Replace the daily deck with one for the whole week | P4-C | Done |
 | P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C1 | Done |
-| P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Not started |
+| P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Done |
 | P5 | Release readiness | Complete accessibility, security, observability, recovery, capacity, content, and full-story verification | P4-E | Not started |
 | S22 | Production readiness | The complete MVP is accessible, secure, observable, recoverable, and capacity-tested | S16–S21 | Not started |
 
@@ -1124,7 +1124,7 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 **Budget review.** A Sunday review takes two requests, plus one to reopen the report. A report stores about 470 bytes before indexes, once a week.
 
-**Owner review (2026-12-26).** The project owner accepted P4-D. P4-E has not begun.
+**Owner review (2026-12-26).** The project owner accepted P4-D.
 
 **Open items.** Native screen-reader verification is not done. Shared rollout needs migrations 0017 to 0020.
 
@@ -1140,7 +1140,6 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 - Total days learned.
 - Past Sunday access to saved reports.
 - Daily bundle size changes affecting future unassigned lessons only.
-- Pronunciation-display preference if product confirms it remains editable.
 - Milestone reordering affecting future queue selection only.
 - Timezone setting according to the accepted policy.
 
@@ -1148,6 +1147,7 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 - Character-level history by date.
 - Placement retake, track switch, or mutation of assigned/completed lessons.
+- Pronunciation-display changes, by project owner decision for P4-E.
 - Dark mode.
 
 **Acceptance criteria**
@@ -1162,6 +1162,16 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Tests/evidence:** Settings invariants, calendar queries, timezone-change tests, responsive history/settings flow.
 
 **Stop gate:** Review all post-onboarding mutability rules against product spec.
+
+**Implementation:** Home opens the activity calendar and saved Sunday reports. Settings saves lesson size, milestone order, and a scheduled time zone change. Migration 0021 stores timezone transitions and pins the milestone order used for replacements in open lessons. [P4-E implementation contract](docs/contracts/p4-e-contract.md)
+
+**Local verification (2026-12-26).** PostgreSQL 17.12 covered history across months, report ownership, pinned lesson priorities, save retries, westward and date-line timezone changes, both DST transitions, and in-flight Sunday review and flashcard saves. Chrome exercised the calendar, report, and Settings by keyboard at 320 px with axe checks and a lost save reply. All 177 repository tests and 12 Chrome checks passed, along with lint, typecheck, format, and the Vercel smoke build.
+
+**Owner review (2026-12-26).** The project owner tested the local preview and reported that all checks passed. P4-E and P4 are complete.
+
+**Shared database (2026-12-26).** The operator confirmed that Supabase applied migrations 0007–0021 after the migration runner was corrected to execute 0007 as the app owner. The application deployment is pending.
+
+**Open items.** Native screen-reader verification remains an item for release readiness. P5 has not begun.
 
 ---
 
@@ -1271,7 +1281,7 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S18 | Not started | — | — |
 | S19 | Not started | — | — |
 | S20 | Not started | — | — |
-| S21 | Not started | — | — |
+| S21 | Done | Activity history, saved reports, and permitted settings passed local verification and owner review. Shared Supabase migrations completed through 0021. | Application deployment is pending. |
 | S22 | Not started | — | — |
 
 ## 10. Prompt boundary template

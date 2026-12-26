@@ -3,10 +3,13 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { applyOperation } from './database/idempotency';
-import { readLearningDay } from './learning-day';
+import { readAccountDay, readLearningDay } from './learning-day';
 import { selectQueue } from './learning-queue';
 import { loadContent, requeueLearned } from './library';
-import { lockLearningAccount } from './onboarding-completion';
+import {
+  loadLearningAccount,
+  lockLearningAccount,
+} from './onboarding-completion';
 import { teachingCharacterId } from './teaching-cards';
 
 export const openReviewInput = z.strictObject({});
@@ -162,6 +165,21 @@ async function findReport(
   );
 }
 
+export const reportInput = z.strictObject({
+  week: completeReviewInput.shape.week,
+});
+
+export async function getReport(
+  database: NodePgDatabase,
+  userId: string,
+  week: string,
+) {
+  await loadLearningAccount(database, userId);
+  const report = await findReport(database, userId, week);
+  if (!report) throw new TRPCError({ code: 'NOT_FOUND' });
+  return report;
+}
+
 export async function hasReport(
   database: NodePgDatabase,
   userId: string,
@@ -191,12 +209,11 @@ export function openReview(
   clock?: () => Date,
 ) {
   return database.transaction(async (tx) => {
-    const { timezone, trackId, startedAt, profile } = await lockLearningAccount(
-      tx,
-      userId,
-    );
-    if (!timezone) return { action: 'timezone_required' as const };
-    const day = await readLearningDay(tx, timezone, startedAt, clock?.());
+    const account = await lockLearningAccount(tx, userId);
+    const { trackId, profile } = account;
+    if (!account.timezone) return { action: 'timezone_required' as const };
+    const day = await readAccountDay(tx, userId, account, clock?.());
+    const { timezone } = day;
     if (day.weekday !== 7) return { action: 'not_sunday' as const };
     const week = day.week[0]!.date;
     const report = await findReport(tx, userId, week);

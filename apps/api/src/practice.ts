@@ -4,7 +4,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { getAction } from './daily-assignment';
 import { applyOperation } from './database/idempotency';
-import { readLearningDay } from './learning-day';
+import { readAccountDay } from './learning-day';
 import { selectQueue } from './learning-queue';
 import { loadContent, requeueLearned } from './library';
 import { findLesson } from './lesson-session';
@@ -16,6 +16,7 @@ import { teachingCharacterId } from './teaching-cards';
 
 export const recordPassInput = z.strictObject({
   operationId: z.uuidv7(),
+  periodId: z.uuid().nullable().optional(),
   /** The Monday of the deck's week, so a pass can be saved after it ends. */
   week: z.iso
     .date()
@@ -171,14 +172,10 @@ export function getWeekDeck(
   return database.transaction(
     async (tx) => {
       const account = await loadLearningAccount(tx, userId);
-      const { timezone, trackId, profile } = account;
-      if (!timezone) return { action: 'timezone_required' as const };
-      const day = await readLearningDay(
-        tx,
-        timezone,
-        account.startedAt,
-        clock?.(),
-      );
+      const { trackId, profile } = account;
+      if (!account.timezone) return { action: 'timezone_required' as const };
+      const day = await readAccountDay(tx, userId, account, clock?.());
+      const { timezone } = day;
       const week = day.week[0]!.date;
       const completed = await readWeek(tx, { userId, trackId, timezone, week });
       const { rows: states } = completed.length
@@ -232,6 +229,7 @@ export function getWeekDeck(
       return {
         action: 'deck' as const,
         week,
+        periodId: day.periodId,
         cards,
         track: profile.track,
         pronunciation: profile.pronunciation,
@@ -244,21 +242,53 @@ export function getWeekDeck(
 export function recordPass(
   database: NodePgDatabase,
   userId: string,
-  { operationId, week, attempts }: z.infer<typeof recordPassInput>,
+  { operationId, week, attempts, periodId }: z.infer<typeof recordPassInput>,
+  clock?: () => Date,
 ) {
   return applyOperation(database, {
     userId,
     operationId,
-    name: 'practice.record_pass.v2',
+    name:
+      periodId === undefined
+        ? 'practice.record_pass.v2'
+        : 'practice.record_pass.v3',
     input: {
       week,
+      ...(periodId === undefined ? {} : { periodId }),
       attempts: attempts.map(({ decision, ...attempt }) =>
         decision ? { ...attempt, decision } : attempt,
       ),
     },
     parseResult: (value) => receipt.parse(value),
     async apply(tx) {
-      const { trackId, timezone } = await lockLearningAccount(tx, userId);
+      const account = await lockLearningAccount(tx, userId);
+      const { trackId } = account;
+      let timezone = account.timezone;
+      if (periodId !== undefined && timezone) {
+        const day = await readAccountDay(tx, userId, account, clock?.());
+        const {
+          rows: [scope],
+        } = await tx.execute<{ timezone: string }>(sql`
+          with periods as (
+            select id, timezone, next_date as first_day, effective_at from unwash.learning_timezone_changes
+            where user_id = ${userId} and effective_at <= ${day.serverNow}::timestamptz
+            union all
+            select null::uuid, ${timezone}, (${account.startedAt.toISOString()}::timestamptz at time zone ${timezone})::date,
+              '-infinity'::timestamptz
+          ),
+          scoped as (
+            select p.*, (
+              select prior_date from unwash.learning_timezone_changes
+              where user_id = ${userId} and effective_at > p.effective_at order by effective_at limit 1
+            ) as last_day from periods p
+          )
+          select timezone from scoped
+          where id is not distinct from ${periodId}::uuid
+            and first_day <= ${week}::date + 6
+            and least(last_day, ${day.localDate}::date) >= ${week}::date
+        `);
+        timezone = scope?.timezone ?? null;
+      }
       const characters = new Map(
         timezone
           ? (await readWeek(tx, { userId, trackId, timezone, week })).map(

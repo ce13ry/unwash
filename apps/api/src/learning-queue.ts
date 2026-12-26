@@ -11,7 +11,7 @@ export async function selectQueue(
   database: NodePgDatabase,
   userId: string,
   account: Account,
-  lesson?: { id: string; releaseId: string },
+  lesson?: { id: string; releaseId: string; milestoneOrder: string[] | null },
 ) {
   const { trackId, startOrdinal, targetOrdinal, profile } = account;
   const {
@@ -96,7 +96,13 @@ export async function selectQueue(
     milestones.data.map((milestone) => [milestone.id, milestone]),
   );
   const priorities = new Map<string, number>();
-  const progress = ranking.flatMap(({ milestone_id, rank, earned }) => {
+  const priorityRows =
+    lesson?.milestoneOrder?.map((id, index) => ({
+      milestone_id: id,
+      rank: index + 1,
+      earned: false,
+    })) ?? ranking;
+  const progress = priorityRows.flatMap(({ milestone_id, rank, earned }) => {
     const milestone = byMilestone.get(milestone_id);
     if (!milestone || !eligible.has(milestone_id)) return [];
     for (const id of milestone.characterIds) {
@@ -131,6 +137,7 @@ export async function selectQueue(
     );
   return {
     releaseId: release.id,
+    milestoneOrder: progress.map(({ id }) => id),
     candidates,
     progress,
     target: inRange.length,

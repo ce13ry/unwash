@@ -7,11 +7,21 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { compileRelease } from '../scripts/curriculum/compile';
 import { loadMigrations, runMigrations } from '../scripts/migration-runner';
 import { createApp } from '../src/app';
+import { getActivityMonth } from '../src/activity-history';
 import { getDashboard, getToday } from '../src/daily-assignment';
+import { selectQueue } from '../src/learning-queue';
+import { findLesson } from '../src/lesson-session';
+import { loadLearningAccount } from '../src/onboarding-completion';
 import type { getDatabase } from '../src/database/client';
 import { sendBackToLearn } from '../src/library';
-import { getWeekDeck } from '../src/practice';
-import { completeReview, openReview } from '../src/weekly';
+import { getWeekDeck, recordPass } from '../src/practice';
+import {
+  getSettings,
+  reorderMilestones,
+  updateBundleSize,
+  updateTimezone,
+} from '../src/settings';
+import { completeReview, getReport, openReview } from '../src/weekly';
 import {
   disposableDatabase,
   fixture,
@@ -142,12 +152,30 @@ describe.runIf(Boolean(testDatabaseUrl))('P4-D Sunday review', () => {
     return lessonId;
   }
 
-  async function insertRelease(suffix: string, hash: string) {
+  async function insertRelease(
+    suffix: string,
+    hash: string,
+    extraMilestone = false,
+  ) {
     const snapshot = structuredClone(reviewed.snapshot);
     if (suffix) {
       snapshot.release.releaseId = v7();
       snapshot.release.version = 'weekly.2';
       for (const character of snapshot.characters) character.gloss += suffix;
+    }
+    if (extraMilestone) {
+      snapshot.release.version = 'weekly.settings';
+      const original = snapshot.milestones[0]!;
+      const covered = new Set(original.characterIds);
+      snapshot.milestones.push({
+        ...original,
+        id: 'read-platform-notices',
+        goal: 'Read platform notices',
+        characterIds: snapshot.characters
+          .filter(({ id }) => !covered.has(id))
+          .slice(0, 10)
+          .map(({ id }) => id),
+      });
     }
     const { releaseId, version } = snapshot.release;
     await db.pool.query(
@@ -247,6 +275,330 @@ describe.runIf(Boolean(testDatabaseUrl))('P4-D Sunday review', () => {
   afterAll(async () => {
     await runtime?.end();
     await db?.close();
+  });
+
+  it('links saved Sunday reports by their own date and counts completed lesson days', async () => {
+    const learner = await seedLearner('user_history_owner', 'UTC');
+    const other = await seedLearner('user_history_other', 'UTC');
+    await seedLesson(learner, '2026-12-30', '2026-12-31T00:30Z', {
+      learned: [ids[0]!],
+    });
+    await seedLesson(learner, '2026-12-31', '2026-12-31T12:00Z', {
+      completed: false,
+    });
+    const reportSunday = at('2027-01-03T12:00Z');
+    await openCards(learner, reportSunday);
+    const { report } = await completeReview(
+      database,
+      learner,
+      {
+        operationId: v7(),
+        week: '2026-12-28',
+        sendBack: [],
+      },
+      reportSunday,
+    );
+    const weekday = at('2027-01-04T12:00Z');
+    const january = await getActivityMonth(
+      database,
+      learner,
+      { month: '2027-01' },
+      weekday,
+    );
+    expect(january).toMatchObject({
+      today: '2027-01-04',
+      totalDaysLearned: 1,
+      previousMonth: '2026-12',
+      nextMonth: null,
+      dates: expect.arrayContaining([
+        {
+          date: '2027-01-03',
+          weekday: 7,
+          state: 'review',
+          reportWeek: '2026-12-28',
+        },
+      ]),
+    });
+    const december = await getActivityMonth(
+      database,
+      learner,
+      { month: '2026-12' },
+      weekday,
+    );
+    expect(december).toMatchObject({
+      nextMonth: '2027-01',
+      totalDaysLearned: 1,
+    });
+    expect(december.dates.slice(-2).map(({ state }) => state)).toEqual([
+      'completed',
+      'missed',
+    ]);
+    await expect(getReport(database, learner, '2026-12-28')).resolves.toEqual(
+      report,
+    );
+    await expect(
+      getReport(database, other, '2026-12-28'),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it.each([
+    [
+      'UTC',
+      'America/Los_Angeles',
+      '2026-12-26T12:00Z',
+      '2026-12-27T08:00:00.000Z',
+      '2026-12-26',
+      '2026-12-27',
+    ],
+    [
+      'Pacific/Honolulu',
+      'Pacific/Kiritimati',
+      '2026-12-25T19:00Z',
+      '2026-12-26T10:00:00.000Z',
+      '2026-12-25',
+      '2026-12-27',
+    ],
+    [
+      'UTC',
+      'America/Los_Angeles',
+      '2026-03-08T12:00Z',
+      '2026-03-09T07:00:00.000Z',
+      '2026-03-08',
+      '2026-03-09',
+    ],
+    [
+      'UTC',
+      'America/Los_Angeles',
+      '2026-11-01T12:00Z',
+      '2026-11-02T08:00:00.000Z',
+      '2026-11-01',
+      '2026-11-02',
+    ],
+  ])(
+    'schedules %s to %s without opening a second learning day',
+    async (source, destination, start, cutover, oldDate, nextDate) => {
+      const learner = await seedLearner('user_timezone_' + v7(), source);
+      const input = { operationId: v7(), timezone: destination };
+      const [scheduled, otherTab] = await Promise.all([
+        updateTimezone(database, learner, input, at(start)),
+        updateTimezone(
+          database,
+          learner,
+          { ...input, operationId: v7() },
+          at(start),
+        ),
+      ]);
+      expect(otherTab).toEqual(scheduled);
+      expect(await rowCount('learning_timezone_changes', learner)).toBe(1);
+      expect(scheduled).toEqual({
+        timezone: source,
+        pending: { timezone: destination, effectiveAt: cutover },
+      });
+      await expect(
+        updateTimezone(database, learner, input, at(cutover)),
+      ).resolves.toEqual(scheduled);
+      await expect(
+        updateTimezone(
+          database,
+          learner,
+          { ...input, timezone: 'Asia/Tokyo' },
+          at(start),
+        ),
+      ).rejects.toMatchObject({ code: 'OPERATION_ID_CONFLICT' });
+      await expect(
+        updateTimezone(
+          database,
+          learner,
+          { operationId: v7(), timezone: 'Asia/Tokyo' },
+          at(start),
+        ),
+      ).rejects.toMatchObject({ message: 'TIMEZONE_CHANGE_PENDING' });
+      const before = () => new Date(Date.parse(cutover) - 1);
+      expect(await getDashboard(database, learner, before)).toMatchObject({
+        localDate: oldDate,
+        timezone: source,
+        nextUnlock: cutover,
+      });
+      expect(await getDashboard(database, learner, at(cutover))).toMatchObject({
+        localDate: nextDate,
+        timezone: destination,
+      });
+      if (source === 'Pacific/Honolulu') {
+        const month = await getActivityMonth(
+          database,
+          learner,
+          { month: '2026-12' },
+          at(cutover),
+        );
+        expect(month.dates).toContainEqual({
+          date: '2026-12-26',
+          weekday: 6,
+          reportWeek: null,
+          state: 'open',
+        });
+      }
+      if (nextDate === '2026-12-27')
+        await expect(
+          getToday(database, learner, { operationId: v7() }, at(cutover)),
+        ).resolves.toEqual({ action: 'sunday' });
+    },
+  );
+
+  it('accepts a practice pass and Sunday review opened before a timezone cutover', async () => {
+    const learner = await seedLearner('user_timezone_inflight', 'UTC');
+    const other = await seedLearner('user_timezone_other', 'UTC');
+    const [character] = ids;
+    await seedLesson(learner, '2026-03-07', '2026-03-07T20:00Z', {
+      learned: [character!],
+    });
+    await openCards(learner, sunday);
+    const deck = await getWeekDeck(database, learner, sunday);
+    if (deck.action !== 'deck') throw new Error('Expected a deck.');
+    const change = { operationId: v7(), timezone: 'Asia/Tokyo' };
+    await updateTimezone(database, learner, change, sunday);
+    const foreign = { operationId: v7(), timezone: 'Asia/Tokyo' };
+    await updateTimezone(database, other, foreign, sunday);
+    const after = at('2026-03-09T12:00Z');
+    const pass = {
+      operationId: v7(),
+      periodId: deck.periodId,
+      week: deck.week,
+      attempts: [{ characterId: character!, result: 'got_it' as const }],
+    };
+    await expect(
+      recordPass(
+        database,
+        learner,
+        { ...pass, periodId: foreign.operationId },
+        after,
+      ),
+    ).rejects.toMatchObject({ message: 'INVALID_PRACTICE_CARD' });
+    await expect(recordPass(database, learner, pass, after)).resolves.toEqual({
+      recorded: 1,
+    });
+    const saved = await finish(learner, [], after);
+    await expect(getReport(database, learner, week)).resolves.toEqual(
+      saved.report,
+    );
+  });
+
+  it('saves bundle size and ranking for the next assignment and keeps the open lesson snapshot', async () => {
+    const learner = await seedLearner('user_preferences_p4e', 'UTC');
+    expect(
+      (
+        await call(
+          'settings.updateBundleSize',
+          {
+            operationId: v7(),
+            pace: 10,
+            pronunciation: 'zhuyin',
+          },
+          'user_preferences_p4e',
+        )
+      ).status,
+    ).toBe(400);
+    const settingsRelease = await insertRelease(
+      ' settings',
+      '9'.repeat(64),
+      true,
+    );
+    await activate(settingsRelease);
+    try {
+      const settings = await getSettings(database, learner);
+      if (!settings.ranking) throw new Error('Expected active milestones.');
+      const { releaseId, milestones } = settings.ranking;
+      const initial = milestones.map(({ id }) => id);
+      expect(initial.length).toBeGreaterThan(1);
+      await expect(
+        reorderMilestones(database, learner, {
+          operationId: v7(),
+          releaseId: reviewed.snapshot.release.releaseId,
+          ranking: initial,
+        }),
+      ).rejects.toMatchObject({ message: 'STALE_MILESTONE_RELEASE' });
+      await db.pool.query(
+        `insert into unwash.learning_plans (user_id, track_id, release_id, revision, ranking_saved)
+       values ($1, $2, $3, $4, true)`,
+        [learner, fixture.simplified, releaseId, v7()],
+      );
+      await reorderMilestones(database, learner, {
+        operationId: v7(),
+        releaseId,
+        ranking: initial,
+      });
+      const monday = at('2026-03-02T09:00Z');
+      const opened = await getToday(
+        database,
+        learner,
+        { operationId: v7() },
+        monday,
+      );
+      if (opened.action !== 'lesson')
+        throw new Error('Expected an assigned lesson.');
+      const lesson = await findLesson(database, learner, {
+        id: opened.lesson.id,
+      });
+      const account = await loadLearningAccount(database, learner);
+      const originalReplacement = (
+        await selectQueue(database, learner, account, lesson)
+      )?.candidates[0]?.id;
+      expect(originalReplacement).toBeTruthy();
+      await db.pool.query(
+        'update unwash.lesson_instances set milestone_order = null where id = $1',
+        [opened.lesson.id],
+      );
+      const changed = [...initial].reverse();
+      const size = { operationId: v7(), pace: 10 };
+      await updateBundleSize(database, learner, size);
+      await expect(updateBundleSize(database, learner, size)).resolves.toEqual({
+        pace: 10,
+      });
+      await expect(
+        reorderMilestones(database, learner, {
+          operationId: v7(),
+          releaseId,
+          ranking: [initial[0]!, initial[0]!],
+        }),
+      ).rejects.toMatchObject({ message: 'INVALID_MILESTONE_RANKING' });
+      await reorderMilestones(database, learner, {
+        operationId: v7(),
+        releaseId,
+        ranking: changed,
+      });
+      const protectedLesson = await findLesson(database, learner, {
+        id: opened.lesson.id,
+      });
+      expect(
+        (await selectQueue(database, learner, account, protectedLesson))
+          ?.candidates[0]?.id,
+      ).toBe(originalReplacement);
+      const resumed = await getToday(
+        database,
+        learner,
+        { operationId: v7() },
+        monday,
+      );
+      expect(resumed).toMatchObject({ lesson: { id: opened.lesson.id } });
+      const tuesday = await getToday(
+        database,
+        learner,
+        { operationId: v7() },
+        at('2026-03-03T09:00Z'),
+      );
+      if (tuesday.action !== 'lesson')
+        throw new Error('Expected a new lesson.');
+      const { rows } = await db.pool.query(
+        `select milestone_order, (select count(*)::int from unwash.lesson_items where lesson_id = lesson.id) as size
+       from unwash.lesson_instances lesson where user_id = $1 order by local_date`,
+        [learner],
+      );
+      expect(rows).toEqual([
+        { milestone_order: initial, size: 5 },
+        { milestone_order: changed, size: 10 },
+      ]);
+    } finally {
+      await activate(reviewed.snapshot.release.releaseId);
+    }
   });
 
   it.each([

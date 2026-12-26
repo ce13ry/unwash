@@ -9,6 +9,7 @@ import { publishRelease } from '../scripts/curriculum/publication';
 import { loadMigrations, runMigrations } from '../scripts/migration-runner';
 import { createApp } from '../src/app';
 import { getToday } from '../src/daily-assignment';
+import { completeReview, openReview } from '../src/weekly';
 import { disposableDatabase, testDatabaseUrl } from './database-fixtures';
 
 if (!testDatabaseUrl)
@@ -19,7 +20,7 @@ const database = drizzle(runtime);
 const root = fileURLToPath(new URL('../../../curriculum/', import.meta.url));
 const subjects = new Set<string>();
 // The Sunday learners always see the most recent Sunday, whatever today is.
-const sundaySubjects = new Set(['sunday', 'sunday-empty']);
+const sundaySubjects = new Set(['sunday', 'sunday-empty', 'history']);
 const sunday = new Date();
 sunday.setUTCDate(sunday.getUTCDate() - sunday.getUTCDay());
 sunday.setUTCHours(12, 0, 0, 0);
@@ -142,8 +143,21 @@ async function seed() {
         ],
       );
       if (sundaySubjects.has(subject)) {
-        if (subject === 'sunday')
+        if (subject !== 'sunday-empty')
           await seedWeek(learner, trackRow!.id, release.snapshot);
+        if (subject === 'history') {
+          await openReview(database, learner, () => sunday);
+          await completeReview(
+            database,
+            learner,
+            {
+              operationId: v7(),
+              week: beforeSunday(6).slice(0, 10),
+              sendBack: [],
+            },
+            () => sunday,
+          );
+        }
         continue;
       }
       if (subject === 'exhausted' || subject === 'library') {

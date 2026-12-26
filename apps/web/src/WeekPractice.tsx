@@ -19,6 +19,7 @@ type Deck = {
   action: 'deck';
   /** The Monday this deck's week started. */
   week: string;
+  periodId?: string | null;
   cards: (ReviewCard & { learned: boolean; recent: PracticeResult[] })[];
   track: Track;
   pronunciation: PronunciationSystem;
@@ -29,6 +30,7 @@ type NoDeck = {
 type Pass = {
   operationId: string;
   week: string;
+  periodId?: string | null;
   attempts: Attempt[];
 };
 type Decision = 'send_back' | 'keep_practicing';
@@ -152,6 +154,7 @@ export function WeekPractice({
       unsaved.current.push({
         operationId: v7(),
         week: ready.week,
+        ...(ready.periodId === undefined ? {} : { periodId: ready.periodId }),
         attempts: batch.current,
       });
     batch.current = [];

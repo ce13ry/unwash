@@ -12,6 +12,7 @@ export default defineConfig({
     'week-practice.e2e.mjs',
     'all-flashcards.e2e.mjs',
     'sunday-review.e2e.mjs',
+    'history-settings.e2e.mjs',
   ],
   webServer: {
     command:

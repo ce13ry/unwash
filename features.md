@@ -45,6 +45,7 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 2. **Language & Script Preferences:**
 * Choose script preference (Simplified / Traditional; Pinyin / Zhuyin).
 * Simplified and Traditional are treated as separate learning tracks rather than interchangeable display styles. For the MVP, an account supports only one track, selected during onboarding; the script choice becomes permanently locked once learning begins.
+* Pronunciation display stays fixed after onboarding for P4-E.
 
 
 3. **Three-Step Reading Diagnosis:**

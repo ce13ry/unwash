@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ensureUser, findUser } from './accounts';
+import { activityMonthInput, getActivityMonth } from './activity-history';
 import { alreadyKnowInput, markAlreadyKnown } from './already-know';
 import { claimAchievement, claimAchievementInput } from './claim-milestone';
 import {
@@ -46,9 +47,20 @@ import { getWeekDeck, recordPass, recordPassInput } from './practice';
 import {
   completeReview,
   completeReviewInput,
+  getReport,
   openReview,
   openReviewInput,
+  reportInput,
 } from './weekly';
+import {
+  bundleSizeInput,
+  getSettings,
+  reorderMilestones,
+  reorderSettingsInput,
+  updateBundleSize,
+  updateTimezone,
+  updateTimezoneInput,
+} from './settings';
 import {
   confirmPlacementInput,
   getDiagnosis,
@@ -208,6 +220,11 @@ export const appRouter = t.router({
     getDashboard: learningProcedure.query(({ ctx }) =>
       getDashboard(ctx.database, ctx.userId, ctx.clock),
     ),
+    getActivityMonth: learningProcedure
+      .input(activityMonthInput)
+      .query(({ ctx, input }) =>
+        getActivityMonth(ctx.database, ctx.userId, input, ctx.clock),
+      ),
     setInitialTimezone: learningProcedure
       .input(initialTimezoneInput)
       .mutation(({ ctx, input }) =>
@@ -268,10 +285,15 @@ export const appRouter = t.router({
     recordPass: learningProcedure
       .input(recordPassInput)
       .mutation(({ ctx, input }) =>
-        handleOperation(recordPass(ctx.database, ctx.userId, input)),
+        handleOperation(recordPass(ctx.database, ctx.userId, input, ctx.clock)),
       ),
   }),
   weekly: t.router({
+    getReport: learningProcedure
+      .input(reportInput)
+      .query(({ ctx, input }) =>
+        getReport(ctx.database, ctx.userId, input.week),
+      ),
     openReview: learningProcedure
       .input(openReviewInput)
       .mutation(({ ctx }) => openReview(ctx.database, ctx.userId, ctx.clock)),
@@ -280,6 +302,28 @@ export const appRouter = t.router({
       .mutation(({ ctx, input }) =>
         handleOperation(
           completeReview(ctx.database, ctx.userId, input, ctx.clock),
+        ),
+      ),
+  }),
+  settings: t.router({
+    get: learningProcedure.query(({ ctx }) =>
+      getSettings(ctx.database, ctx.userId, ctx.clock),
+    ),
+    updateBundleSize: learningProcedure
+      .input(bundleSizeInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(updateBundleSize(ctx.database, ctx.userId, input)),
+      ),
+    reorderMilestones: learningProcedure
+      .input(reorderSettingsInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(reorderMilestones(ctx.database, ctx.userId, input)),
+      ),
+    updateTimezone: learningProcedure
+      .input(updateTimezoneInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          updateTimezone(ctx.database, ctx.userId, input, ctx.clock),
         ),
       ),
   }),

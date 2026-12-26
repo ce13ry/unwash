@@ -346,6 +346,7 @@ onboarding.savePlan
 onboarding.rankMilestones
 home.getDashboard
 home.setInitialTimezone
+home.getActivityMonth
 lesson.getToday
 lesson.startOrResume
 lesson.recordWarmupDecision
@@ -362,11 +363,14 @@ library.listCharacters
 library.sendBackToLearn
 weekly.openReview
 weekly.completeReview
+weekly.getReport
 settings.get
 settings.updateBundleSize
-settings.updatePronunciation
 settings.reorderMilestones
+settings.updateTimezone
 ```
+
+The [P4-E contract](docs/contracts/p4-e-contract.md) specifies activity history, report lookup, editable settings, and timezone cutover behavior.
 
 Use cursor pagination for the character library. Define explicit API error codes such as `LESSON_ALREADY_COMPLETE`, `INVALID_SECTION_TRANSITION`, and `CHARACTER_STATE_CONFLICT`; do not make clients parse human-readable messages.
 

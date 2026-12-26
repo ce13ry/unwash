@@ -22,6 +22,43 @@ import { v7 } from 'uuid';
 const unwash = pgSchema('unwash');
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 
+export const learningTimezoneChanges = unwash.table(
+  'learning_timezone_changes',
+  {
+    userId: uuid('user_id').notNull(),
+    id: uuid('id').notNull(),
+    timezone: text('timezone').notNull(),
+    savedAt: instant('saved_at').notNull(),
+    effectiveAt: instant('effective_at').notNull(),
+    priorDate: date('prior_date').notNull(),
+    nextDate: date('next_date').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: 'learning_timezone_changes_user_id_fkey',
+    }).onDelete('cascade'),
+    unique('learning_timezone_changes_user_id_effective_at_key').on(
+      t.userId,
+      t.effectiveAt,
+    ),
+    check(
+      'learning_timezone_changes_timezone_check',
+      sql`length(${t.timezone}) between 1 and 100`,
+    ),
+    check(
+      'learning_timezone_changes_check',
+      sql`${t.effectiveAt} > ${t.savedAt}`,
+    ),
+    check(
+      'learning_timezone_changes_check1',
+      sql`${t.nextDate} > ${t.priorDate}`,
+    ),
+  ],
+);
+
 export const lessonInstances = unwash
   .table(
     'lesson_instances',
@@ -39,6 +76,7 @@ export const lessonInstances = unwash
       }),
       checkpointRevision: uuid('checkpoint_revision'),
       readingSentenceIds: text('reading_sentence_ids').array(),
+      milestoneOrder: text('milestone_order').array(),
     },
     (t) => [
       unique('lesson_instances_user_id_local_date_key').on(
