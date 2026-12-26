@@ -1,10 +1,10 @@
-import { TRPCError } from '@trpc/server';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { v7 } from 'uuid';
 import { z } from 'zod';
+import { activityState } from './activity-history';
 import { applyOperation } from './database/idempotency';
-import { isNamedTimezone, readLearningDay } from './learning-day';
+import { readAccountDay, validateTimezone } from './learning-day';
 import { selectQueue } from './learning-queue';
 import { pendingAchievementLesson } from './milestone-awards';
 import { findLesson, getLessonSession, type Lesson } from './lesson-session';
@@ -13,6 +13,7 @@ import {
   lockLearningAccount,
 } from './onboarding-completion';
 import { initializeWarmup } from './warmup';
+import { hasReport } from './weekly';
 
 export const firstOpenInput = z.strictObject({ operationId: z.uuidv7() });
 export const initialTimezoneInput = firstOpenInput.extend({
@@ -44,25 +45,17 @@ export async function setInitialTimezone(
     async apply(tx) {
       const account = await lockLearningAccount(tx, userId);
       if (account.timezone) return { timezone: account.timezone };
-      const { rows } = await tx.execute(sql`
-        select name from pg_catalog.pg_timezone_names where lower(name) = lower(${timezone})
-      `);
-      if (!isNamedTimezone(timezone) || !rows.length) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'INVALID_TIMEZONE',
-        });
-      }
+      const validTimezone = await validateTimezone(tx, timezone);
       await tx.execute(sql`
-        update unwash.users set timezone = ${timezone}, updated_at = clock_timestamp()
+        update unwash.users set timezone = ${validTimezone}, updated_at = clock_timestamp()
         where id = ${userId} and timezone is null
       `);
-      return { timezone };
+      return { timezone: validTimezone };
     },
   });
 }
 
-function getAction(
+export function getAction(
   day: { weekday: number },
   lesson: Lesson | undefined,
   queue: Awaited<ReturnType<typeof selectQueue>>,
@@ -87,12 +80,7 @@ export function getDashboard(
           profile: account.profile,
         };
 
-      const day = await readLearningDay(
-        tx,
-        account.timezone,
-        account.startedAt,
-        clock?.(),
-      );
+      const day = await readAccountDay(tx, userId, account, clock?.());
       const lesson = await findLesson(tx, userId, { date: day.localDate });
       const queue = await selectQueue(tx, userId, account);
       const activity = await tx.execute<{ date: string }>(sql`
@@ -104,9 +92,11 @@ export function getDashboard(
       return {
         action: getAction(day, lesson, queue),
         completedLessonId: lesson?.completed ? lesson.id : undefined,
+        weeklyReportSaved:
+          day.weekday === 7 && (await hasReport(tx, userId, day.week[0]!.date)),
         pendingAchievementLessonId: await pendingAchievementLesson(tx, userId),
         profile: account.profile,
-        timezone: account.timezone,
+        timezone: day.timezone,
         localDate: day.localDate,
         serverNow: day.serverNow,
         nextUnlock: day.nextUnlock,
@@ -114,13 +104,12 @@ export function getDashboard(
           date,
           weekday,
           current: date === day.localDate,
-          state: completed.has(date)
-            ? ('completed' as const)
-            : weekday === 7
-              ? ('review' as const)
-              : scheduled && date < day.localDate
-                ? ('missed' as const)
-                : ('open' as const),
+          state: activityState({
+            completed: completed.has(date),
+            weekday,
+            scheduled,
+            past: date < day.localDate,
+          }),
         })),
         progress: queue && {
           learned: queue.learned,
@@ -148,12 +137,7 @@ export async function getToday(
     async apply(tx): Promise<z.infer<typeof assignmentReceipt>> {
       const account = await lockLearningAccount(tx, userId);
       if (!account.timezone) return { action: 'timezone_required' };
-      const day = await readLearningDay(
-        tx,
-        account.timezone,
-        account.startedAt,
-        clock?.(),
-      );
+      const day = await readAccountDay(tx, userId, account, clock?.());
       const lesson = await findLesson(tx, userId, { date: day.localDate });
       if (lesson) {
         if (!lesson.completed) await initializeWarmup(tx, userId, lesson.id);
@@ -167,8 +151,12 @@ export async function getToday(
 
       const lessonId = v7();
       await tx.execute(sql`
-        insert into unwash.lesson_instances (id, user_id, local_date, timezone, track_id, release_id, assigned_at)
-        values (${lessonId}, ${userId}, ${day.localDate}, ${account.timezone}, ${account.trackId}, ${queue.releaseId}, ${day.serverNow})
+        insert into unwash.lesson_instances (id, user_id, local_date, timezone, track_id, release_id, assigned_at, milestone_order)
+        values (${lessonId}, ${userId}, ${day.localDate}, ${day.timezone}, ${account.trackId}, ${queue.releaseId}, ${day.serverNow},
+          array[${sql.join(
+            queue.milestoneOrder.map((id) => sql`${id}::text`),
+            sql`, `,
+          )}]::text[])
       `);
       const assignments = sql.join(
         items.map(

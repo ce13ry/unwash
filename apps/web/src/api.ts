@@ -33,6 +33,7 @@ export class AccountRequestError extends Error {
   constructor(
     readonly status: number,
     readonly appCode?: string,
+    readonly detail?: string,
   ) {
     super('The account request failed.');
   }
@@ -65,43 +66,86 @@ export async function requestAccountProcedure<Result>(
     | 'confirmOnboarding'
     | 'getReadiness'
     | 'getDashboard'
+    | 'getActivityMonth'
     | 'setInitialTimezone'
     | 'getToday'
     | 'getSession'
     | 'moveCheckpoint'
     | 'completeContextReading'
     | 'claimAchievement'
-    | 'markAlreadyKnown',
+    | 'markAlreadyKnown'
+    | 'getWeekDeck'
+    | 'recordPass'
+    | 'getAllDeck'
+    | 'listCharacters'
+    | 'sendBackToLearn'
+    | 'openReview'
+    | 'completeReview'
+    | 'getReport'
+    | 'getSettings'
+    | 'updateBundleSize'
+    | 'reorderMilestones'
+    | 'updateTimezone',
   command?: object,
   signal?: AbortSignal,
 ): Promise<Result> {
   const token = await getToken();
   if (!token) throw new AccountRequestError(401);
 
-  const router = [
-    'getToday',
+  const settings = [
+    'getSettings',
+    'updateBundleSize',
+    'reorderMilestones',
+    'updateTimezone',
+  ].includes(procedure);
+  const router = settings
+    ? 'settings'
+    : [
+          'getToday',
+          'getSession',
+          'moveCheckpoint',
+          'completeContextReading',
+          'claimAchievement',
+          'markAlreadyKnown',
+        ].includes(procedure)
+      ? 'lesson'
+      : [
+            'getReadiness',
+            'getDashboard',
+            'getActivityMonth',
+            'setInitialTimezone',
+          ].includes(procedure)
+        ? 'home'
+        : ['getWeekDeck', 'recordPass', 'getAllDeck'].includes(procedure)
+          ? 'practice'
+          : ['listCharacters', 'sendBackToLearn'].includes(procedure)
+            ? 'library'
+            : ['openReview', 'completeReview', 'getReport'].includes(procedure)
+              ? 'weekly'
+              : 'onboarding';
+  const queryWithInput = [
     'getSession',
-    'moveCheckpoint',
-    'completeContextReading',
-    'claimAchievement',
-    'markAlreadyKnown',
-  ].includes(procedure)
-    ? 'lesson'
-    : ['getReadiness', 'getDashboard', 'setInitialTimezone'].includes(procedure)
-      ? 'home'
-      : 'onboarding';
-  const query = procedure === 'getSession';
-  const path = '/api/trpc/' + router + '.' + procedure;
+    'listCharacters',
+    'getActivityMonth',
+    'getReport',
+  ].includes(procedure);
+  const path =
+    '/api/trpc/' +
+    router +
+    '.' +
+    (procedure === 'getSettings' ? 'get' : procedure);
   const response = await fetch(
-    query
+    queryWithInput
       ? path + '?' + new URLSearchParams({ input: JSON.stringify(command) })
       : path,
     {
       headers: {
         authorization: 'Bearer ' + token,
-        ...(command && !query ? { 'content-type': 'application/json' } : {}),
+        ...(command && !queryWithInput
+          ? { 'content-type': 'application/json' }
+          : {}),
       },
-      ...(command && !query
+      ...(command && !queryWithInput
         ? { method: 'POST', body: JSON.stringify(command) }
         : {}),
       ...(signal ? { signal } : {}),
@@ -110,9 +154,13 @@ export async function requestAccountProcedure<Result>(
   );
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as {
-      error?: { data?: { appCode?: string } };
+      error?: { message?: string; data?: { appCode?: string } };
     } | null;
-    throw new AccountRequestError(response.status, body?.error?.data?.appCode);
+    throw new AccountRequestError(
+      response.status,
+      body?.error?.data?.appCode,
+      body?.error?.message,
+    );
   }
   const body = (await response.json()) as { result: { data: Result } };
   return body.result.data;

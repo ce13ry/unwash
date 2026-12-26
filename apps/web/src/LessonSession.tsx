@@ -9,7 +9,8 @@ import {
 import { Button } from './design/primitives';
 import { Warmup, type WarmupCard } from './Warmup';
 import { Learn, type TeachingCard } from './Learn';
-import { LockInReview, type ReviewCard } from './LockInReview';
+import { LockInReview } from './LockInReview';
+import type { ReviewCard } from './RevealCard';
 import { ContextReading } from './ContextReading';
 import { LessonSummary, type SummaryCard } from './LessonSummary';
 import {

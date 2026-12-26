@@ -214,15 +214,17 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 - `user_id`, `track_character_id`
 - `state`: `queued`, `assigned`, or `learned`
 - `queue_priority`, `learned_at`, `last_reviewed_at`
-- difficulty-window metadata for the rolling five-attempt rule
 - Unique `(user_id, track_character_id)`
 
 “Re-queued” is an event/reason, not a permanent separate state; its current state is `queued`.
 
+**`character_requeues`**
+
+- One row per character sent back outside a lesson: user, operation, character, source (`library`, `practice`, or `sunday`), and timestamp. One save can send back several characters. Weekly counts add these to the re-queue events recorded in lessons.
+
 **`lesson_instances`**
 
 - One row per user and local lesson date, unique `(user_id, local_date)`.
-- `kind`: `daily` or `sunday_review`
 - timezone used, curriculum release, status, current section, completion time
 - Assignment happens lazily on first lesson open, inside a transaction.
 
@@ -244,8 +246,9 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 **`practice_attempts`**
 
-- Bounded recent attempts for Today's and All Flashcards: character, result, mode, timestamp, and session/cycle identifiers.
-- The service evaluates the most recent attempts since the last difficulty decision and opens the popup immediately on the third miss within a five-appearance window.
+- Bounded recent attempts for This Week's Flashcards (All Flashcards answers are not stored): character, result, mode, timestamp, and pass identifier. The client submits a batch every ten answers, when a pass ends, when the learner leaves, and after a difficulty decision. `mode` is always `today`, a value that predates the weekly deck. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
+- The week is Monday to Sunday in the learner's timezone, by lesson completion time. The deck supplies each character's results since its latest completed lesson or its last difficulty decision, whichever is later. The client opens the popup immediately on the third miss within a five-appearance window, and the server checks the window again before recording the decision in `practice_decisions`.
+- Each saved pass deletes that learner's attempts and decisions older than 35 days, so no scheduled job is needed.
 - Keep only the detail needed for the rolling window and the current weekly report. Aggregate counts into the report and remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
 
 **`learning_events`**
@@ -255,9 +258,13 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 - Current product state still lives in normal tables; this log exists for weekly metrics, debugging, and later analysis.
 - Retain durable lifecycle events such as learned/re-queued/milestone state, but compact or delete high-volume operational events after 90 days once their weekly report has been snapshotted. Do not duplicate every flashcard answer in this table.
 
+**`weekly_reviews`**
+
+- The open Sunday review: week start, timezone, and the fixed card list with each character's release. It is deleted when its report is saved or when a later week's review opens.
+
 **`weekly_reports`**
 
-- Snapshot generated when Sunday review completes: week boundaries, counts, milestone progress, and schema version.
+- One row per user and week. Snapshot generated when Sunday review completes: week start, counts, milestone progress, and schema version. The runtime role can insert and read reports but cannot change or delete them.
 - Past reports remain historically stable even if later data changes.
 
 ### Required indexes
@@ -297,6 +304,12 @@ Within one database transaction:
 
 When “Already Know” is selected, atomically mark that item learned, append its required review eligibility, and pull the next eligible replacement. A unique client operation ID prevents double replacements on retry.
 
+### Sunday review
+
+- The first open on the learner's local Sunday fixes the review list. No lesson is assigned.
+- Finishing commits the send backs and the report in one transaction. The first saved report stands across devices.
+- A review opened on Sunday can be finished until the end of the next local day and is reported for the week it started in.
+
 ### Section navigation
 
 - The server stores only the last completed checkpoint.
@@ -333,6 +346,7 @@ onboarding.savePlan
 onboarding.rankMilestones
 home.getDashboard
 home.setInitialTimezone
+home.getActivityMonth
 lesson.getToday
 lesson.startOrResume
 lesson.recordWarmupDecision
@@ -342,20 +356,21 @@ lesson.completeLockInSection
 lesson.completeContextReading
 lesson.navigateBack
 lesson.complete
-practice.getTodayDeck
-practice.startAllCycle
-practice.recordAttempt
-practice.resolveDifficultyPrompt
+practice.getWeekDeck
+practice.getAllDeck
+practice.recordPass
 library.listCharacters
 library.sendBackToLearn
-weekly.getReview
+weekly.openReview
 weekly.completeReview
 weekly.getReport
 settings.get
 settings.updateBundleSize
-settings.updatePronunciation
 settings.reorderMilestones
+settings.updateTimezone
 ```
+
+The [P4-E contract](docs/contracts/p4-e-contract.md) specifies activity history, report lookup, editable settings, and timezone cutover behavior.
 
 Use cursor pagination for the character library. Define explicit API error codes such as `LESSON_ALREADY_COMPLETE`, `INVALID_SECTION_TRANSITION`, and `CHARACTER_STATE_CONFLICT`; do not make clients parse human-readable messages.
 
@@ -559,7 +574,7 @@ These are engineering budgets, not a promise that every provider will sustain ex
 - Prefer hard usage caps/drop behavior over automatic overage for analytics and monitoring.
 - Make TTS generation an offline, manual release command with no production credentials in the runtime application.
 - Cache immutable audio publicly with long-lived content-hash URLs so repeat playback does not reach application code.
-- Submit lesson work once per completed section, not once per card. Practice attempts remain per card because the rolling difficulty rule requires an immediate decision.
+- Submit lesson work once per completed section, not once per card. Submit practice attempts every ten answers, at the end of a pass, on exit, and after a difficulty decision. The client counts misses during a pass so the difficulty prompt can appear immediately, and the server confirms the decision ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
 - Review storage growth monthly. Detailed practice rows expire after 35 days and high-volume operational events after 90 days once weekly snapshots exist.
 - Review sustained usage at 70% of a hard quota and reduce load or pause expansion to keep the project within its free-plan limits. Any paid upgrade requires the project owner's approval.
 
@@ -601,7 +616,7 @@ Database migrations are committed SQL artifacts. An operator applies them manual
 
 ### Phase 3 — Practice and weekly loop
 
-- Today's Flashcards, All Flashcards deck/library, difficulty window, manual re-queue.
+- This Week's Flashcards, All Flashcards deck/library, difficulty window, manual re-queue.
 - Sunday review, report snapshots, and activity calendar.
 
 ### Phase 4 — Production hardening

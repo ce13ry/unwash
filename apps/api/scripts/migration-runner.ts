@@ -309,6 +309,10 @@ export async function runMigrations(
     for (const migration of migrations.slice(applied.length)) {
       await inTransaction(client, async () => {
         try {
+          // This historical file omitted its role switch. Preserve its checksum
+          // and apply its table changes as the existing owner.
+          if (migration.filename === '0007_account_preferences.sql')
+            await client.query('set local role unwash_owner');
           await client.query(migration.sql);
           await record(client, migration, false);
         } catch (error) {

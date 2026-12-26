@@ -130,7 +130,7 @@ body {
 }
 
 .learn-card h4,
-.review-answer h4 {
+.review-answer :is(h3, h4) {
   margin: 0;
   font-size: 1.5rem;
   text-align: center;
@@ -233,6 +233,24 @@ body {
   text-decoration: underline;
   text-decoration-thickness: 0.12em;
   text-underline-offset: 0.15em;
+}
+
+.weekly-report {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.weekly-report > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.weekly-report dd {
+  margin: 0;
+  font-weight: 600;
 }
 
 .lesson-summary {
@@ -375,6 +393,103 @@ body {
   font-weight: 700;
 }
 
+.home-activity {
+  position: relative;
+}
+
+.home-activity button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.activity-month-nav,
+.settings-ranking li,
+.settings-ranking li > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  text-align: center;
+  list-style: none;
+  padding: 0;
+}
+
+.activity-grid time,
+.activity-grid button {
+  display: grid;
+  place-content: center;
+  min-block-size: 2.75rem;
+  inline-size: 100%;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+
+.activity-grid button {
+  cursor: pointer;
+  border-color: currentColor;
+}
+
+.activity-grid [data-state='completed'] {
+  font-weight: 700;
+}
+
+.activity-grid [data-state='missed'] {
+  border-style: dashed;
+  border-color: currentColor;
+}
+
+.activity-grid [aria-current='date'] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.activity-grid button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.activity-legend {
+  font-size: 0.875rem;
+}
+
+.learning-settings form {
+  display: grid;
+  gap: 0.5rem;
+  max-inline-size: 36rem;
+}
+
+.learning-settings form :is(h3, p, ol) {
+  margin-block: 0;
+}
+
+.learning-settings form > button {
+  justify-self: start;
+}
+
+.settings-ranking {
+  padding-inline-start: 1.5rem;
+}
+
+.settings-ranking li {
+  display: list-item;
+  margin-block: 0.5rem;
+}
+
+.settings-ranking li > div {
+  display: inline-flex;
+  margin-inline-start: 0.5rem;
+}
+
 .home-milestones {
   display: flex;
   flex-wrap: wrap;
@@ -506,4 +621,46 @@ body {
 
 .plan-announcement:empty {
   position: absolute;
+}
+
+.library-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-12);
+}
+
+.library-filters label {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.library-filters :is(input, select) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--touch-target);
+  padding: var(--space-8);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
+.library-list,
+.library-list ul {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-list > li {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  padding-block: var(--space-12);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.library-character .design-han {
+  font-size: 1.6rem;
 }

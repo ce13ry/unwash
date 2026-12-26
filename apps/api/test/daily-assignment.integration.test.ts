@@ -15,6 +15,7 @@ import {
 } from '../src/daily-assignment';
 import { isNamedTimezone, readLearningDay } from '../src/learning-day';
 import type { getLessonSession } from '../src/lesson-session';
+import { getWeekDeck } from '../src/practice';
 import {
   disposableDatabase,
   fixture,
@@ -108,6 +109,48 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       [learner, userId],
     );
     return learner;
+  }
+
+  /** Completes a lesson as if every character had been learned. */
+  async function finish(learner: string, lessonId: string, instant: string) {
+    await db.pool.query(
+      'update unwash.lesson_instances set assigned_at = $2, completed_at = $2 where id = $1',
+      [lessonId, instant],
+    );
+    await db.pool.query(
+      `update unwash.user_characters set state = 'learned' where user_id = $1
+         and character_id in (select character_id from unwash.lesson_items where lesson_id = $2)`,
+      [learner, lessonId],
+    );
+  }
+
+  /** Adds a lesson directly. Without a completion time it stays unfinished. */
+  async function seedLesson(
+    learner: string,
+    localDate: string,
+    completedAt: string | null,
+    characterIds: string[],
+    releaseId = reviewed.snapshot.release.releaseId,
+  ) {
+    const lessonId = v7();
+    await db.pool.query(
+      `insert into unwash.lesson_instances (id, user_id, local_date, timezone, track_id, release_id, assigned_at)
+       values ($1, $2, $3, $4, $5, $6, now())`,
+      [lessonId, learner, localDate, zone, fixture.simplified, releaseId],
+    );
+    await db.pool.query(
+      `insert into unwash.lesson_items (lesson_id, position, character_id)
+       select $1, place, id from unnest($2::text[]) with ordinality as item(id, place)`,
+      [lessonId, characterIds],
+    );
+    await db.pool.query(
+      `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+       select $1, $2, id, 'assigned', 0 from unnest($3::text[]) as id
+       on conflict (user_id, track_id, character_id) do update set state = 'assigned'`,
+      [learner, fixture.simplified, characterIds],
+    );
+    if (completedAt) await finish(learner, lessonId, completedAt);
+    return lessonId;
   }
 
   beforeAll(async () => {
@@ -1743,5 +1786,471 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect(await getDashboard(database, learner, saturday)).toMatchObject({
       pendingAchievementLessonId: lessonId,
     });
+  });
+
+  it('opens the week’s deck after its first lesson and records passes without changing learned state', async () => {
+    const subject = 'user_practice_fixture';
+    const learner = await seedCompletedLearner(subject);
+    await activate(reviewed.snapshot.release.releaseId);
+    const request = (procedure: string, input?: object) =>
+      call(procedure, input, subject);
+    const deckAt = (clock: () => Date) => getWeekDeck(database, learner, clock);
+    const attempts = async () =>
+      (
+        await db.pool.query(
+          'select pass_id, position, character_id, mode, result from unwash.practice_attempts where user_id = $1 order by occurred_at, position',
+          [learner],
+        )
+      ).rows;
+    const learning = async () =>
+      (
+        await db.pool.query(
+          `select (select jsonb_agg(c order by character_id) from unwash.user_characters c where user_id = $1) as characters,
+            (select count(*)::int from unwash.learning_events e join unwash.lesson_instances l on l.id = e.lesson_id where l.user_id = $1) as events`,
+          [learner],
+        )
+      ).rows[0];
+
+    expect(await deckAt(saturday)).toEqual({ action: 'lesson_first' });
+    expect(await deckAt(sunday)).toEqual({ action: 'empty' });
+    const today = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (today.action !== 'lesson')
+      throw new Error('Expected an assigned lesson.');
+    const { id: lessonId } = today.lesson;
+    expect(await deckAt(saturday)).toEqual({ action: 'lesson_first' });
+
+    const warmup = v7();
+    await request('lesson.moveCheckpoint', {
+      lessonId,
+      revision: null,
+      operationId: warmup,
+      action: 'complete_warmup',
+    });
+    const known = today.items[1]!.characterId;
+    expect(
+      (
+        await request('lesson.markAlreadyKnown', {
+          lessonId,
+          revision: warmup,
+          operationId: v7(),
+          characterId: known,
+        })
+      ).status,
+    ).toBe(200);
+    const pass = {
+      operationId: v7(),
+      week: '2026-03-02',
+      attempts: [{ characterId: known, result: 'missed' }],
+    };
+    expect((await request('practice.recordPass', pass)).status).toBe(400);
+    await finish(learner, lessonId, '2026-03-08T07:59:59Z');
+
+    const { rows: assigned } = await db.pool.query<{ character_id: string }>(
+      'select character_id from unwash.lesson_items where lesson_id = $1 order by position',
+      [lessonId],
+    );
+    const ids = assigned.map(({ character_id }) => character_id);
+    const deck = await deckAt(saturday);
+    if (deck.action !== 'deck') throw new Error('Expected a practice deck.');
+    expect(deck.week).toBe('2026-03-02');
+    expect(deck.cards.map(({ characterId }) => characterId)).toEqual(ids);
+    expect(ids).toHaveLength(6);
+    expect(ids).toContain(known);
+    expect(await deckAt(sunday)).toEqual(deck);
+    expect(await deckAt(monday)).toEqual({ action: 'lesson_first' });
+
+    const before = await learning();
+    const full = {
+      operationId: v7(),
+      week: deck.week,
+      attempts: ids.map((characterId, index) => ({
+        characterId,
+        result: index % 2 ? 'missed' : 'got_it',
+      })),
+    };
+    expect((await call('practice.getWeekDeck', undefined, '')).status).toBe(
+      401,
+    );
+    expect((await call('practice.recordPass', full, '')).status).toBe(401);
+    // Another learner has no such lesson this week.
+    expect((await call('practice.recordPass', full)).status).toBe(400);
+    for (const week of ['2026-03-03', '2026-02-23', '2026-03-09', 'soon'])
+      expect(
+        (await request('practice.recordPass', { ...full, week })).status,
+      ).toBe(400);
+    for (const invalid of [
+      [],
+      [full.attempts[0], full.attempts[0]],
+      [{ characterId: 'han-ffff', result: 'missed' }],
+      [{ characterId: known, result: 'skipped' }],
+    ])
+      expect(
+        (
+          await request('practice.recordPass', {
+            ...full,
+            operationId: v7(),
+            attempts: invalid,
+          })
+        ).status,
+      ).toBe(400);
+    expect(await attempts()).toEqual([]);
+
+    const replies = await Promise.all([
+      request('practice.recordPass', full),
+      request('practice.recordPass', full),
+    ]);
+    for (const reply of replies)
+      expect(await reply.json()).toEqual({ result: { data: { recorded: 6 } } });
+    expect(
+      (
+        await request('practice.recordPass', {
+          ...full,
+          attempts: full.attempts.slice(1),
+        })
+      ).status,
+    ).toBe(409);
+    expect((await request('practice.recordPass', pass)).status).toBe(200);
+    expect(await attempts()).toEqual([
+      ...full.attempts.map(({ characterId, result }, index) => ({
+        pass_id: full.operationId,
+        position: index + 1,
+        character_id: characterId,
+        mode: 'today',
+        result,
+      })),
+      {
+        pass_id: pass.operationId,
+        position: 1,
+        character_id: known,
+        mode: 'today',
+        result: 'missed',
+      },
+    ]);
+    expect(await learning()).toEqual(before);
+    await expect(
+      runtime.query("update unwash.practice_attempts set result = 'got_it'"),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('confirms difficulty decisions once, resets the count, and expires old practice', async () => {
+    const subject = 'user_difficulty_fixture';
+    const learner = await seedCompletedLearner(subject);
+    await activate(reviewed.snapshot.release.releaseId);
+    const today = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (today.action !== 'lesson')
+      throw new Error('Expected an assigned lesson.');
+    const { id: lessonId } = today.lesson;
+    await finish(learner, lessonId, '2026-03-08T07:59:59Z');
+    const [first, second] = today.items.map(({ characterId }) => characterId);
+    const save = (
+      characterId: string,
+      result: string,
+      decision?: string,
+      operationId = v7(),
+    ) =>
+      call(
+        'practice.recordPass',
+        {
+          operationId,
+          week: '2026-03-02',
+          attempts: [{ characterId, result, ...(decision && { decision }) }],
+        },
+        subject,
+      );
+    const card = async (characterId: string) => {
+      const deck = await getWeekDeck(database, learner, saturday);
+      if (deck.action !== 'deck') throw new Error('Expected a practice deck.');
+      return deck.cards.find((entry) => entry.characterId === characterId)!;
+    };
+    const count = async (table: string) =>
+      (
+        await db.pool.query(
+          `select count(*)::int as count from unwash.${table} where user_id = $1`,
+          [learner],
+        )
+      ).rows[0].count;
+
+    expect((await save(first!, 'got_it', 'send_back')).status).toBe(400);
+    expect(
+      (
+        await call(
+          'practice.recordPass',
+          {
+            operationId: v7(),
+            week: '2026-03-02',
+            attempts: [first, second].map((characterId) => ({
+              characterId,
+              result: 'missed',
+              decision: 'send_back',
+            })),
+          },
+          subject,
+        )
+      ).status,
+    ).toBe(400);
+
+    // A decision without three misses in the window is not recorded.
+    expect((await save(first!, 'missed', 'keep_practicing')).status).toBe(200);
+    expect(await count('practice_decisions')).toBe(0);
+    await save(first!, 'missed');
+    expect(await card(first!)).toMatchObject({
+      learned: true,
+      recent: ['missed', 'missed'],
+    });
+    await save(first!, 'missed', 'keep_practicing');
+    expect(await count('practice_decisions')).toBe(1);
+    expect(await card(first!)).toMatchObject({ learned: true, recent: [] });
+
+    for (const result of ['missed', 'got_it', 'missed', 'got_it'])
+      await save(first!, result);
+    expect((await card(first!)).recent).toHaveLength(4);
+    const operationId = v7();
+    const replies = await Promise.all([
+      save(first!, 'missed', 'send_back', operationId),
+      save(first!, 'missed', 'send_back', operationId),
+      save(first!, 'missed', 'send_back'),
+    ]);
+    expect(replies.map(({ status }) => status)).toEqual([200, 200, 200]);
+    expect(await count('practice_decisions')).toBe(2);
+    expect(
+      (
+        await db.pool.query(
+          'select character_id, source from unwash.character_requeues where user_id = $1',
+          [learner],
+        )
+      ).rows,
+    ).toEqual([{ character_id: first, source: 'practice' }]);
+    expect((await card(first!)).learned).toBe(false);
+    expect(await card(second!)).toMatchObject({ learned: true, recent: [] });
+
+    // Only this learner's rows past 35 days go, and the runtime role cannot
+    // delete anything newer.
+    await db.pool.query(
+      `insert into unwash.practice_attempts (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
+       select owner, gen_random_uuid(), 1, $3, $4, 'today', 'missed', now() - age * interval '1 day'
+       from unnest($1::uuid[]) as owner, unnest($2::int[]) as age`,
+      [[learner, userId], [34, 36], fixture.simplified, second],
+    );
+    const before = await count('practice_attempts');
+    await save(second!, 'got_it');
+    expect(await count('practice_attempts')).toBe(before);
+    expect(
+      (
+        await db.pool.query(
+          "select user_id = $1 as mine, count(*)::int as count from unwash.practice_attempts where user_id = any($2) and occurred_at < now() - interval '30 days' group by 1 order by 1",
+          [learner, [learner, userId]],
+        )
+      ).rows,
+    ).toEqual([
+      { mine: false, count: 2 },
+      { mine: true, count: 1 },
+    ]);
+    expect((await card(second!)).recent).toEqual(['missed', 'got_it']);
+    const { rowCount } = await runtime.query(
+      'delete from unwash.practice_attempts where user_id = $1',
+      [learner],
+    );
+    expect(rowCount).toBe(0);
+  });
+
+  it.each([
+    ['America/Los_Angeles', '2026-03-02T08:00:00Z', '2026-03-09T07:00:00Z'],
+    ['America/Los_Angeles', '2026-10-26T07:00:00Z', '2026-11-02T08:00:00Z'],
+    ['Asia/Kathmandu', '2026-03-01T18:15:00Z', '2026-03-08T18:15:00Z'],
+    ['Pacific/Kiritimati', '2026-03-01T10:00:00Z', '2026-03-08T10:00:00Z'],
+  ])('starts and ends the week at local midnight in %s', async (...row) => {
+    const [timezone, start, end] = row;
+    const subject = 'user_week_' + timezone + start;
+    const learner = await seedCompletedLearner(subject);
+    await activate(reviewed.snapshot.release.releaseId);
+    await db.pool.query('update unwash.users set timezone = $2 where id = $1', [
+      learner,
+      timezone,
+    ]);
+    const before = (instant: string) =>
+      new Date(Date.parse(instant) - 1).toISOString();
+    const [previous, first, last] = reviewed.snapshot.characters.map(
+      ({ id }) => id,
+    ) as [string, string, string];
+    await seedLesson(learner, '2026-01-01', before(start), [previous]);
+    await seedLesson(learner, '2026-01-02', start, [first]);
+    const ids = async (instant: string) => {
+      const deck = await getWeekDeck(database, learner, at(instant));
+      return deck.action === 'deck'
+        ? deck.cards.map(({ characterId }) => characterId)
+        : deck.action;
+    };
+    expect(await ids(start)).toEqual([first]);
+    await seedLesson(learner, '2026-01-03', before(end), [last]);
+    expect(await ids(before(end))).toEqual([first, last]);
+    expect(await ids(end)).toBe('lesson_first');
+
+    // A pass from the old week is still accepted once the next has begun, but
+    // it covers only that week's characters.
+    const deck = await getWeekDeck(database, learner, at(before(end)));
+    if (deck.action !== 'deck') throw new Error('Expected a practice deck.');
+    const save = (characterId: string) =>
+      call(
+        'practice.recordPass',
+        {
+          operationId: v7(),
+          week: deck.week,
+          attempts: [{ characterId, result: 'missed' }],
+        },
+        subject,
+      );
+    expect((await save(last)).status).toBe(200);
+    expect((await save(previous)).status).toBe(400);
+    const [next] = reviewed.snapshot.characters.slice(3);
+    await seedLesson(learner, '2026-01-04', end, [next!.id]);
+    expect((await save(next!.id)).status).toBe(400);
+  });
+
+  it('builds one deck from the week’s lessons, releases, and relearned characters', async () => {
+    const subject = 'user_week_deck';
+    const learner = await seedCompletedLearner(subject);
+    const other = await seedCompletedLearner('user_week_other');
+    const old = reviewed.snapshot;
+    const newer = structuredClone(old);
+    newer.release.releaseId = v7();
+    newer.release.version = 'week-deck.2';
+    for (const character of newer.characters) character.gloss += ' (newer)';
+    await insertRelease(newer, 'c'.repeat(64));
+    await activate(newer.release.releaseId);
+    const [a, b, c, d, e] = old.characters.map(({ id }) => id) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    const gloss = (id: string) =>
+      old.characters.find((character) => character.id === id)!.gloss;
+    const wednesday = at('2026-03-04T18:00Z');
+    const friday = at('2026-03-06T18:00Z');
+    const deckAt = async (clock: () => Date) => {
+      const deck = await getWeekDeck(database, learner, clock);
+      if (deck.action !== 'deck') throw new Error('Expected a practice deck.');
+      return deck.cards.map(({ characterId, gloss, learned, recent }) => ({
+        characterId,
+        gloss,
+        learned,
+        recent,
+      }));
+    };
+    const miss = (owner: string, characterId: string, instant: string) =>
+      db.pool.query(
+        `insert into unwash.practice_attempts (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
+         values ($1, gen_random_uuid(), 1, $2, $3, 'today', 'missed', $4)`,
+        [owner, fixture.simplified, characterId, instant],
+      );
+
+    await seedLesson(learner, '2026-03-02', '2026-03-02T18:00Z', [a, b, c]);
+    await seedLesson(other, '2026-03-02', '2026-03-02T18:00Z', [a, e]);
+    await miss(learner, a, '2026-03-02T19:00Z');
+    await miss(learner, b, '2026-03-02T19:00Z');
+    await miss(learner, b, '2026-03-03T19:00Z');
+    await miss(other, a, '2026-03-02T19:00Z');
+    const card = (characterId: string, recent: string[], learned = true) => ({
+      characterId,
+      gloss: gloss(characterId),
+      learned,
+      recent,
+    });
+    // Earlier characters are open before Wednesday's lesson has started.
+    expect(await deckAt(wednesday)).toEqual([
+      card(a, ['missed']),
+      card(b, ['missed', 'missed']),
+      card(c, []),
+    ]);
+
+    // Sent back and assigned again: hidden until that lesson is complete.
+    const relearned = await seedLesson(
+      learner,
+      '2026-03-04',
+      null,
+      [b, d],
+      newer.release.releaseId,
+    );
+    expect(await deckAt(wednesday)).toEqual([card(a, ['missed']), card(c, [])]);
+    await finish(learner, relearned, '2026-03-04T19:00Z');
+    await db.pool.query(
+      "update unwash.user_characters set state = 'queued' where user_id = $1 and character_id = $2",
+      [learner, c],
+    );
+    const complete = [
+      card(a, ['missed']),
+      card(c, [], false),
+      { ...card(b, []), gloss: gloss(b) + ' (newer)' },
+      { ...card(d, []), gloss: gloss(d) + ' (newer)' },
+    ];
+    expect(await deckAt(friday)).toEqual(complete);
+    expect(await deckAt(at('2026-03-08T18:00Z'))).toEqual(complete);
+    await miss(learner, b, '2026-03-05T19:00Z');
+    expect((await deckAt(friday))[2]!.recent).toEqual(['missed']);
+
+    const decide = (characterId: string) =>
+      call(
+        'practice.recordPass',
+        {
+          operationId: v7(),
+          week: '2026-03-02',
+          attempts: [
+            { characterId, result: 'missed', decision: 'keep_practicing' },
+          ],
+        },
+        subject,
+      );
+    // Four misses in all, but only two since it was learned again.
+    expect((await decide(b)).status).toBe(200);
+    // Two saved misses from different days and this one reach the prompt.
+    // That save expired the old rows, so they are added again.
+    await miss(learner, a, '2026-03-03T19:00Z');
+    await miss(learner, a, '2026-03-05T19:00Z');
+    expect((await decide(a)).status).toBe(200);
+    expect(
+      (
+        await db.pool.query(
+          'select character_id from unwash.practice_decisions where user_id = $1',
+          [learner],
+        )
+      ).rows,
+    ).toEqual([{ character_id: a }]);
+    const after = await deckAt(friday);
+    expect(after[0]!.recent).toEqual([]);
+    expect(after[2]!.recent).toEqual(['missed']);
+  });
+
+  it('explains an empty week', async () => {
+    const learner = await seedCompletedLearner('user_week_empty');
+    await activate(reviewed.snapshot.release.releaseId);
+    const deckAt = (clock: () => Date) => getWeekDeck(database, learner, clock);
+    expect(await deckAt(saturday)).toEqual({ action: 'lesson_first' });
+    expect(await deckAt(sunday)).toEqual({ action: 'empty' });
+    await db.pool.query(
+      `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+       select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id`,
+      [
+        learner,
+        fixture.simplified,
+        reviewed.snapshot.characters.map(({ id }) => id),
+      ],
+    );
+    expect(await deckAt(saturday)).toEqual({ action: 'empty' });
+    await db.pool.query(
+      'update unwash.users set timezone = null where id = $1',
+      [learner],
+    );
+    expect(await deckAt(saturday)).toEqual({ action: 'timezone_required' });
   });
 });

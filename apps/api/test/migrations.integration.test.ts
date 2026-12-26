@@ -182,6 +182,36 @@ describe.runIf(Boolean(testDatabaseUrl))(
       }
     });
 
+    it('resumes after 0006 with account DDL running as the app owner', async () => {
+      const db = await disposableDatabase();
+      try {
+        await runMigrations(db.connection, migrations.slice(0, 7));
+        // Disposable postgres is a superuser. Require the owner explicitly to
+        // catch mistakes that Supabase's non-superuser postgres would reject.
+        await db.pool.query(`
+          create function public.require_user_table_owner() returns event_trigger
+          language plpgsql as $$
+          begin
+            if current_user <> 'unwash_owner' and exists (
+              select from pg_event_trigger_ddl_commands()
+              where objid = 'unwash.users'::regclass
+            ) then
+              raise exception 'Account DDL requires the app owner' using errcode = '42501';
+            end if;
+          end;
+          $$;
+          create event trigger require_user_table_owner on ddl_command_end
+          when tag in ('ALTER TABLE') execute function public.require_user_table_owner();
+        `);
+        await expect(runMigrations(db.connection, migrations)).resolves.toBe(
+          migrations.length - 7,
+        );
+        await expect(runMigrations(db.connection, migrations)).resolves.toBe(0);
+      } finally {
+        await db.close();
+      }
+    });
+
     it('enforces profile states, track references, and immutable releases', async () => {
       const db = await disposableDatabase();
       try {

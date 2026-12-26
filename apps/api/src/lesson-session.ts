@@ -21,6 +21,7 @@ export type Lesson = Checkpoint & {
   timezone: string;
   releaseId: string;
   readingSentenceIds: string[] | null;
+  milestoneOrder: string[] | null;
   completed: boolean;
 };
 
@@ -34,7 +35,7 @@ export async function findLesson(
   } = await database.execute<Lesson>(sql`
     select id, to_char(local_date, 'YYYY-MM-DD') as "localDate", timezone,
       release_id as "releaseId", completed_at is not null as completed,
-      reading_sentence_ids as "readingSentenceIds",
+      reading_sentence_ids as "readingSentenceIds", milestone_order as "milestoneOrder",
       coalesce(current_section, 'warmup') as section, checkpoint_revision as revision
     from unwash.lesson_instances
     where user_id = ${userId} and ${'date' in key ? sql`local_date = ${key.date}::date` : sql`id = ${key.id}`}

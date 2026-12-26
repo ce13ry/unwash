@@ -142,11 +142,12 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Done |
 | P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Done |
 | P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Done |
-| P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Not started |
-| P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Not started |
-| P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Not started |
-| P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C | Not started |
-| P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Not started |
+| P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Done |
+| P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Done |
+| P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Done |
+| P4-C1 | This Week's Flashcards | Replace the daily deck with one for the whole week | P4-C | Done |
+| P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C1 | Done |
+| P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Done |
 | P5 | Release readiness | Complete accessibility, security, observability, recovery, capacity, content, and full-story verification | P4-E | Not started |
 | S22 | Production readiness | The complete MVP is accessible, secure, observable, recoverable, and capacity-tested | S16–S21 | Not started |
 
@@ -656,7 +657,7 @@ The five phases in the overview are the only active planning units for the remai
 - Progress card, learned/target counts, prioritized milestone nodes, and next-milestone remainder.
 - Monday–Sunday activity strip.
 - Today action states: Start, Resume, Completed with server-derived next unlock, or Sunday Review.
-- Today's and All Flashcards entry points.
+- This Week's and All Flashcards entry points.
 - Settings icon placement.
 
 **Excludes**
@@ -908,6 +909,8 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 ### S17 — Today's Flashcards
 
+**Replaced on 2026-12-26** by [This Week's Flashcards](#p4-c1-this-weeks-flashcards). This section records what P4-A accepted.
+
 **Outcome:** Users can practice today's characters in quick, repeatable single-pass sessions without changing learned state automatically.
 
 **Includes**
@@ -935,6 +938,23 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Tests/evidence:** Deck-order unit tests and start/exit/retry browser flow.
 
 **Stop gate:** Confirm casual-session pacing and request count against capacity budget.
+
+#### P4-A implementation contract
+
+- **Scope.** Today's Flashcards from Home for a completed lesson. The difficulty prompt, attempt retention, and manual send back belong to P4-C. All Flashcards belongs to P4-B.
+- **Deck.** Every character in today's completed lesson once, in lesson order, from the lesson's pinned release. This includes Already Know characters and characters marked unknown in reading. Try Again restarts the same deck without a request.
+- **Unavailable states.** An unfinished or unopened lesson shows "Finish today's lesson first" and links to it. Sunday, an empty queue, and an unavailable curriculum each show a short explanation. P4-B adds the All Flashcards link.
+- **API.** `practice.getTodayDeck` is read-only. `practice.recordPass` takes a UUIDv7 operation ID, the lesson ID, and one to all of the deck's characters with their results. It rejects unfinished lessons, other learners' lessons, duplicates, and characters outside the lesson. A pass finished after midnight is still accepted.
+- **Persistence.** `practice_attempts` holds one immutable row per answered card. Recording never changes `user_characters` or `learning_events`.
+- **Saving.** The client submits one batch when a pass ends or the learner leaves partway through. A failed save at the end of a pass can be retried with the same operation ID. Closing the browser mid-pass loses that pass. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
+
+**P4-A verification (2026-12-26).** PostgreSQL 17.12 verified the deck before and after completion, on Sunday, and on the next day; the presence of an Already Know character and its replacement; authentication and ownership; rejected duplicates and outside characters; concurrent and conflicting retries; and unchanged learned state and events after recording. Reducer tests covered decks of one, five, and ten cards. In Chrome, a real lesson was completed and practiced by keyboard at 320 px with axe checks, a lost save reply, Try Again, and a partial exit. All 123 repository tests and 25 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build. [Before the lesson](docs/evidence/p4-a/lesson-first.png), [card front](docs/evidence/p4-a/today-front.png), and [revealed card](docs/evidence/p4-a/today-revealed.png).
+
+**Request count.** Opening the deck and completing two passes uses three practice requests at any bundle size, against a daily budget of 23. Each further pass adds one.
+
+**Owner review (2026-12-26).** The project owner accepted P4-A on functionality and deferred visual tweaks until an MVP is available. P4-B has not begun.
+
+**Open items.** Native screen-reader verification is not done. Practice rows have no 35-day cleanup until P4-C, so shared rollout should wait for it.
 
 ---
 
@@ -969,6 +989,23 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 **Stop gate:** Review query/index behavior with a realistically sized learned library.
 
+#### P4-B implementation contract
+
+- **Scope.** All Flashcards practice, the learned-character library, and manual send back from both. The difficulty prompt belongs to P4-C.
+- **Practice.** `practice.getAllDeck` returns every learned character once. The client shuffles it, shows each card once, then reshuffles without repeating the last card. Each session starts a new shuffle. P4-C replaced Missed and Got it with Next character, by project owner decision on 2026-12-26 ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
+- **Library.** `library.listCharacters` returns pages of 50 with a key-based cursor. Milestone, HSK level, and pronunciation filters combine. Pronunciation matches the start of the Pinyin or Zhuyin reading and ignores tones. Sort by recently learned, HSK level, or pronunciation. Selecting a character plays its audio. Compounds show Chinese and pronunciation only, up to three.
+- **Content.** Characters come from the active release. A character dropped from it is still shown from the release it was learned in.
+- **Send back.** `library.sendBackToLearn` takes a UUIDv7 operation ID, requires a confirmation in the client, moves a learned character to the front of the queue, and records one `character_requeues` row. A character that is no longer learned returns a conflict.
+- **Scale check.** Tests generate a 1,500-character library. It is never written to the curriculum folder.
+
+**P4-B verification (2026-12-26).** On PostgreSQL 17.12, a generated 1,500-character library was paged in all three orders without repeated or skipped rows, including when characters were sent back between pages. Tests also covered combined filters, tone-free Pinyin and Zhuyin matching, authentication and ownership, concurrent and conflicting send backs, an empty library, and a character dropped from a newer release. Shuffle tests covered decks of 1 to 300 cards over three cycles, removal, and one-card decks. In Chrome, a 62-character library was filtered, played, practiced through a full cycle by keyboard at 320 px with axe checks, and used for a lost send-back reply. All 141 repository tests and 26 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build. [Library](docs/evidence/p4-b/library.png).
+
+**Scale review.** The first version of the learned-history query rescanned all history for each character when table statistics were missing (548 ms at 1,500 characters). Two separate lookups replaced it, and a test keeps the average page below 100 ms on tables without statistics. The full 1,500-card deck is about 180 KB before compression and needs one request per session.
+
+**Owner review (2026-12-26).** The project owner accepted P4-B. P4-C has not begun.
+
+**Open items.** Native screen-reader verification is not done. Shared rollout needs migrations 0017 and 0018.
+
 ---
 
 ### S19 — Rolling difficulty detection and controlled correction
@@ -977,7 +1014,7 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 **Includes**
 
-- Shared server-authoritative rolling-window logic for Today's and All Flashcards.
+- Server-authoritative rolling-window logic for This Week's Flashcards only. All Flashcards has a manual send back and no scored answers.
 - Immediate popup on the third miss, including three consecutive misses before five total observations.
 - Send back or Keep Practicing decision.
 - Window reset after either decision.
@@ -1001,6 +1038,39 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Tests/evidence:** Table/property tests for sequences, concurrency integration test, both popup decisions end-to-end.
 
 **Stop gate:** Verify practice request/storage budgets with representative traffic.
+
+#### P4-C implementation contract
+
+- **Scope.** The prompt exists only in Today's Flashcards, now This Week's Flashcards. All Flashcards offers Next character and a manual send back (project owner, 2026-12-26).
+- **Window.** The deck supplies each character's results since the lesson finished or since its last decision. The client asks on the third miss in the last five. Characters already back in To-Learn are not asked about.
+- **Decision.** `practice.recordPass` accepts at most one decision, attached to a miss, and saves it immediately with the answers so far. The learner stays on the prompt until it is saved. The server records it only if the window still holds three misses, so a second device cannot decide twice. Send back moves only a learned character.
+- **Leaving.** Leaving without choosing saves the miss. The prompt returns on a later miss while the window still holds three.
+- **Retention.** Each saved pass deletes that learner's attempts and decisions older than 35 days. A database policy prevents the runtime from deleting newer rows.
+
+**P4-C verification (2026-12-26).** Tests covered every sequence of up to seven results, both choices, a reset count, prompt retry after a failed save, stale and concurrent decisions, a single re-queue, and expiry at 34 and 36 days for the learner only. In Chrome, misses from separate visits led to the prompt, which was answered by keyboard at 320 px with axe checks. All 146 repository tests and 26 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build. [Prompt](docs/evidence/p4-c/difficulty-prompt.png).
+
+**Budget review.** A decision adds one request. A practice row takes about 274 bytes with indexes. Two ten-card passes a day for 35 days is about 190 KB per learner, or 190 MB of the 500 MB allowance at 1,000 daily learners.
+
+**Open items.** Native screen-reader verification is not done. Shared rollout needs migrations 0017 to 0019. Practice rows of a learner who stops practicing remain until they practice again or delete their account.
+
+**Owner review (2026-12-26).** The project owner accepted P4-C and asked for the weekly deck below before P4-D.
+
+#### P4-C1 This Week's Flashcards
+
+- **Scope.** This Week's Flashcards replaces Today's Flashcards on Home. All Flashcards is unchanged.
+- **Deck.** `practice.getWeekDeck` returns each character from lessons completed since Monday in the learner's timezone, once, including Already Know characters and those marked unknown in reading. A relearned character uses its latest lesson's release and starts a new count. A character assigned in an unfinished lesson is left out. A character that is no longer learned stays, without the prompt.
+- **Availability.** Earlier characters stay open before today's lesson is finished. "Finish today's lesson first" appears only when the week has no characters yet and a lesson is available. Sunday shows the whole week. An empty week links to All Flashcards.
+- **Passes.** The client shuffles every pass and does not open with the card that ended the last one.
+- **Saving.** `practice.recordPass` takes the deck's Monday instead of a lesson ID and checks characters against that week, so a pass can be saved after midnight. The client saves every ten answers, at the end of a pass, on exit, and after a decision. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
+- **Persistence.** No migration. `practice_attempts.mode` stays `today`, which is its only value.
+
+**P4-C1 verification (2026-12-26).** On PostgreSQL 17, tests covered week boundaries in three time zones and across both DST changes, two releases in one week, a relearned character, access before today's lesson, Sunday, an empty week, misses across days, a save after the week ended, retries, and other learners' data. Component tests covered saves every ten answers, shuffling, and an earlier failed save during the prompt. In Chrome, the deck and prompt were used by keyboard at 320 px with axe checks. All 154 repository tests and 26 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build.
+
+**Budget review.** At ten characters a day, a full week is 60 cards and six saves per pass. Two such passes use 13 of the 23 daily requests. Two full passes every day for 35 days store about 740 KB per learner at ten characters a day, or 370 KB at five. At 1,000 daily learners that is 740 MB or 370 MB of the 500 MB allowance.
+
+**Open items.** Storage at ten characters a day would exceed the allowance near 1,000 daily learners, so retention needs review before then. Native screen-reader verification is not done. Shared rollout still needs migrations 0017 to 0019.
+
+**Owner review (2026-12-26).** The project owner accepted P4-C1 together with P4-D.
 
 ---
 
@@ -1035,6 +1105,29 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 **Stop gate:** Product review of report usefulness and non-gamified tone.
 
+#### P4-D implementation contract
+
+- **Scope.** The Sunday review and its report. Browsing past reports belongs to P4-E. This Week's Flashcards stays separate and repeatable on Sunday.
+- **Review list.** `weekly.openReview` works only on Sunday in the learner's timezone. The first open fixes the list in `weekly_reviews`: each character learned that week, once, that is still learned. Characters marked Already Know are included even if that lesson was never finished. A relearned character uses its latest lesson's release. A character sent back after the list is fixed stays on it, marked as sent back.
+- **Finishing.** `weekly.completeReview` takes a UUIDv7 operation ID, the week's Monday, and the characters to send back. The send backs and the report commit together. If another device has already saved the report, that report is returned and the new choices are not applied. The screen says so.
+- **After midnight.** A review opened on Sunday can be saved until Monday ends, for the week it started in. A review that was not opened on Sunday has no catch-up.
+- **No cards.** If nothing was learned, the page links to All Flashcards and saves nothing. If everything learned was already sent back, the page says so and still offers the report.
+- **Report counts** (project owner, 2026-12-26):
+  - Days practiced: local dates with a completed lesson or saved This Week's Flashcards answers. The Sunday review and All Flashcards do not count.
+  - New characters learned: distinct characters learned or marked Already Know that week, including any sent back since.
+  - Characters reviewed: distinct characters in that week's completed warmups and the Sunday review. Monday's warmup can include the previous week's characters.
+  - Characters sent back: distinct characters that were learned and then returned to To-Learn, from any source. New characters marked unknown in reading do not count.
+  - Milestone progress: milestones reached that week, characters left to the next one, and characters learned out of the target.
+- **Persistence.** Migration 0020 adds `weekly_reviews` and `weekly_reports`, adds the character to the `character_requeues` key, and allows the `sunday` source. A report stores finished counts, milestone text, and schema version 1. The runtime has no permission to change or delete it. The review list is deleted once its report is saved.
+
+**P4-D verification (2026-12-26).** On PostgreSQL 17, tests covered local week boundaries in three time zones and across both DST changes, a stable list on two devices, Already Know, sent-back, and relearned characters, two releases in one week, every report count, retries and competing devices, rollback, saves before and after Monday's end, an unchanged report after a later send back and a release switch, an empty week, a week that was all sent back, and other learners' access. In Chrome, a full and an empty Sunday were completed by keyboard at 320 px with axe checks, including a lost save reply and reopening the report. The browser fixture sets its own Sunday, so it does not depend on the day it runs. All 170 repository tests and 28 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build. [Review card](docs/evidence/p4-d/sunday-card.png), [report](docs/evidence/p4-d/weekly-report.png), and [empty Sunday](docs/evidence/p4-d/sunday-empty.png).
+
+**Budget review.** A Sunday review takes two requests, plus one to reopen the report. A report stores about 470 bytes before indexes, once a week.
+
+**Owner review (2026-12-26).** The project owner accepted P4-D.
+
+**Open items.** Native screen-reader verification is not done. Shared rollout needs migrations 0017 to 0020.
+
 ---
 
 ### S21 — Activity history and settings
@@ -1047,7 +1140,6 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 - Total days learned.
 - Past Sunday access to saved reports.
 - Daily bundle size changes affecting future unassigned lessons only.
-- Pronunciation-display preference if product confirms it remains editable.
 - Milestone reordering affecting future queue selection only.
 - Timezone setting according to the accepted policy.
 
@@ -1055,6 +1147,7 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 - Character-level history by date.
 - Placement retake, track switch, or mutation of assigned/completed lessons.
+- Pronunciation-display changes, by project owner decision for P4-E.
 - Dark mode.
 
 **Acceptance criteria**
@@ -1069,6 +1162,16 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Tests/evidence:** Settings invariants, calendar queries, timezone-change tests, responsive history/settings flow.
 
 **Stop gate:** Review all post-onboarding mutability rules against product spec.
+
+**Implementation:** Home opens the activity calendar and saved Sunday reports. Settings saves lesson size, milestone order, and a scheduled time zone change. Migration 0021 stores timezone transitions and pins the milestone order used for replacements in open lessons. [P4-E implementation contract](docs/contracts/p4-e-contract.md)
+
+**Local verification (2026-12-26).** PostgreSQL 17.12 covered history across months, report ownership, pinned lesson priorities, save retries, westward and date-line timezone changes, both DST transitions, and in-flight Sunday review and flashcard saves. Chrome exercised the calendar, report, and Settings by keyboard at 320 px with axe checks and a lost save reply. All 177 repository tests and 12 Chrome checks passed, along with lint, typecheck, format, and the Vercel smoke build.
+
+**Owner review (2026-12-26).** The project owner tested the local preview and reported that all checks passed. P4-E and P4 are complete.
+
+**Shared database (2026-12-26).** The operator confirmed that Supabase applied migrations 0007–0021 after the migration runner was corrected to execute 0007 as the app owner. The application deployment is pending.
+
+**Open items.** Native screen-reader verification remains an item for release readiness. P5 has not begun.
 
 ---
 
@@ -1178,7 +1281,7 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S18 | Not started | — | — |
 | S19 | Not started | — | — |
 | S20 | Not started | — | — |
-| S21 | Not started | — | — |
+| S21 | Done | Activity history, saved reports, and permitted settings passed local verification and owner review. Shared Supabase migrations completed through 0021. | Application deployment is pending. |
 | S22 | Not started | — | — |
 
 ## 10. Prompt boundary template

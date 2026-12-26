@@ -18,6 +18,7 @@ type AppDependencies = {
   databasePing?: () => Promise<void>;
   verifyAuth?: AuthVerifier;
   database?: typeof getDatabase;
+  clock?: () => Date;
 };
 
 type ErrorCode = 'INTERNAL_ERROR' | 'NOT_FOUND' | 'INVALID_REQUEST';
@@ -121,6 +122,7 @@ export function createApp(dependencies: AppDependencies = {}) {
         databasePing,
         requestId,
         subject,
+        clock: dependencies.clock,
       }),
       endpoint: '/api/trpc',
       onError({ error, path }) {

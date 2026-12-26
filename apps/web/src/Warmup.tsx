@@ -22,6 +22,8 @@ export function Warmup({
   track,
   pronunciation,
   busy,
+  emptyText = 'No characters to review yet.',
+  finishLabel = 'Continue to Learn',
   onDirty,
   onComplete,
 }: {
@@ -29,6 +31,9 @@ export function Warmup({
   track: Track;
   pronunciation: PronunciationSystem;
   busy: boolean;
+  emptyText?: string;
+  /** Names what follows the last card. */
+  finishLabel?: string;
   onDirty: (dirty: boolean) => void;
   onComplete: (selected: string[]) => void;
 }) {
@@ -81,9 +86,9 @@ export function Warmup({
   if (!card)
     return (
       <>
-        <p>No characters to review yet.</p>
+        <p>{emptyText}</p>
         <Button disabled={busy} onClick={() => onComplete([])}>
-          Continue to Learn
+          {finishLabel}
         </Button>
       </>
     );
@@ -141,7 +146,7 @@ export function Warmup({
               }
             }}
           >
-            {last ? 'Continue to Learn' : 'Next character'}
+            {last ? finishLabel : 'Next character'}
           </Button>
         </>
       ) : (

@@ -22,6 +22,43 @@ import { v7 } from 'uuid';
 const unwash = pgSchema('unwash');
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 
+export const learningTimezoneChanges = unwash.table(
+  'learning_timezone_changes',
+  {
+    userId: uuid('user_id').notNull(),
+    id: uuid('id').notNull(),
+    timezone: text('timezone').notNull(),
+    savedAt: instant('saved_at').notNull(),
+    effectiveAt: instant('effective_at').notNull(),
+    priorDate: date('prior_date').notNull(),
+    nextDate: date('next_date').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: 'learning_timezone_changes_user_id_fkey',
+    }).onDelete('cascade'),
+    unique('learning_timezone_changes_user_id_effective_at_key').on(
+      t.userId,
+      t.effectiveAt,
+    ),
+    check(
+      'learning_timezone_changes_timezone_check',
+      sql`length(${t.timezone}) between 1 and 100`,
+    ),
+    check(
+      'learning_timezone_changes_check',
+      sql`${t.effectiveAt} > ${t.savedAt}`,
+    ),
+    check(
+      'learning_timezone_changes_check1',
+      sql`${t.nextDate} > ${t.priorDate}`,
+    ),
+  ],
+);
+
 export const lessonInstances = unwash
   .table(
     'lesson_instances',
@@ -39,6 +76,7 @@ export const lessonInstances = unwash
       }),
       checkpointRevision: uuid('checkpoint_revision'),
       readingSentenceIds: text('reading_sentence_ids').array(),
+      milestoneOrder: text('milestone_order').array(),
     },
     (t) => [
       unique('lesson_instances_user_id_local_date_key').on(
@@ -177,6 +215,174 @@ export const userCharacters = unwash
       check(
         'user_characters_queue_priority_check',
         sql`${t.queuePriority} between 0 and 1`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const practiceAttempts = unwash
+  .table(
+    'practice_attempts',
+    {
+      userId: uuid('user_id').notNull(),
+      passId: uuid('pass_id').notNull(),
+      position: integer('position').notNull(),
+      trackId: uuid('track_id').notNull(),
+      characterId: text('character_id').notNull(),
+      mode: text('mode', { enum: ['today'] }).notNull(),
+      result: text('result', { enum: ['missed', 'got_it'] }).notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.passId, t.position] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'practice_attempts_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+        name: 'practice_attempts_track_id_fkey',
+      }),
+      index('practice_attempts_recent_idx').on(
+        t.userId,
+        t.trackId,
+        t.characterId,
+        t.occurredAt.desc(),
+      ),
+      check('practice_attempts_position_check', sql`${t.position} >= 1`),
+      check('practice_attempts_mode_check', sql`${t.mode} in ('today')`),
+      check(
+        'practice_attempts_result_check',
+        sql`${t.result} in ('missed', 'got_it')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const practiceDecisions = unwash
+  .table(
+    'practice_decisions',
+    {
+      userId: uuid('user_id').notNull(),
+      passId: uuid('pass_id').notNull(),
+      trackId: uuid('track_id').notNull(),
+      characterId: text('character_id').notNull(),
+      choice: text('choice', {
+        enum: ['send_back', 'keep_practicing'],
+      }).notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.passId] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'practice_decisions_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+        name: 'practice_decisions_track_id_fkey',
+      }),
+      check(
+        'practice_decisions_choice_check',
+        sql`${t.choice} in ('send_back', 'keep_practicing')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const characterRequeues = unwash
+  .table(
+    'character_requeues',
+    {
+      userId: uuid('user_id').notNull(),
+      operationId: uuid('operation_id').notNull(),
+      trackId: uuid('track_id').notNull(),
+      characterId: text('character_id').notNull(),
+      source: text('source', {
+        enum: ['library', 'practice', 'sunday'],
+      }).notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.operationId, t.characterId] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'character_requeues_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+        name: 'character_requeues_track_id_fkey',
+      }),
+      check(
+        'character_requeues_source_check',
+        sql`${t.source} in ('library', 'practice', 'sunday')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const weeklyReviews = unwash
+  .table(
+    'weekly_reviews',
+    {
+      userId: uuid('user_id').notNull(),
+      weekStart: date('week_start').notNull(),
+      timezone: text('timezone').notNull(),
+      items: jsonb('items').notNull(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.weekStart] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'weekly_reviews_user_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'weekly_reviews_week_start_check',
+        sql`extract(isodow from ${t.weekStart}) = 1`,
+      ),
+      check(
+        'weekly_reviews_items_check',
+        sql`jsonb_typeof(${t.items}) = 'array'`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const weeklyReports = unwash
+  .table(
+    'weekly_reports',
+    {
+      userId: uuid('user_id').notNull(),
+      weekStart: date('week_start').notNull(),
+      schemaVersion: smallint('schema_version').notNull(),
+      report: jsonb('report').notNull(),
+      savedAt: instant('saved_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.weekStart] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'weekly_reports_user_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'weekly_reports_week_start_check',
+        sql`extract(isodow from ${t.weekStart}) = 1`,
+      ),
+      check(
+        'weekly_reports_schema_version_check',
+        sql`${t.schemaVersion} >= 1`,
+      ),
+      check(
+        'weekly_reports_report_check',
+        sql`jsonb_typeof(${t.report}) = 'object'`,
       ),
     ],
   )

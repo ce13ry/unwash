@@ -28,7 +28,7 @@
 
 **Create account → Choose script → Diagnose reading level → Set target and daily pace → Rank real-world milestones → Complete Monday–Saturday lessons → Consolidate learning in Sunday review**
 
-Outside the scheduled lesson, users can open Today’s Flashcards for a quick pass or use All Flashcards as an endless practice deck and character library.
+Outside the scheduled lesson, users can open This Week’s Flashcards for a quick pass or use All Flashcards as an endless practice deck and character library.
 
 ---
 
@@ -45,6 +45,7 @@ Outside the scheduled lesson, users can open Today’s Flashcards for a quick pa
 2. **Language & Script Preferences:**
 * Choose script preference (Simplified / Traditional; Pinyin / Zhuyin).
 * Simplified and Traditional are treated as separate learning tracks rather than interchangeable display styles. For the MVP, an account supports only one track, selected during onboarding; the script choice becomes permanently locked once learning begins.
+* Pronunciation display stays fixed after onboarding for P4-E.
 
 
 3. **Three-Step Reading Diagnosis:**
@@ -98,7 +99,7 @@ Outside the scheduled lesson, users can open Today’s Flashcards for a quick pa
 
 
 * **Primary Action Card:** **Today’s Lesson** (`Start` button; locks after completion until the next calendar day to prevent cramming). Once completed, the card changes to muted grey, reads **`Completed`**, and displays a live countdown until the next lesson unlocks.
-* **Secondary Side-by-Side Buttons:** **Today’s Flashcards** and **All Flashcards** (always accessible for downtime/transit).
+* **Secondary Side-by-Side Buttons:** **This Week’s Flashcards** and **All Flashcards** (always accessible for downtime/transit).
 
 ### C. Today’s Lesson Flow *(Monday–Saturday; 10–15 min, locks until next calendar day)*
 
@@ -120,7 +121,7 @@ Outside the scheduled lesson, users can open Today’s Flashcards for a quick pa
 * Optional example sentence toggle on demand.
 * **`Next`** button advances to the next card.
 * **`I Already Know This Character`** skips the Lock-In Review and In-Context Reading for that character, immediately places it in the *Learned Pile*, and pulls a replacement into today’s bundle so it does not consume a daily slot.
-* The skipped character is added to Today’s Flashcards, the next available 2-Day Review, and the Sunday Weekly Review. These later appearances verify retention and allow the user to return it to the *To-Learn Queue* if needed.
+* The skipped character is added to This Week’s Flashcards, the next available 2-Day Review, and the Sunday Weekly Review. These later appearances verify retention and allow the user to return it to the *To-Learn Queue* if needed.
 
 
 3. **Lock-In Review *(ref: Beta UI Screens 3–4)*:**
@@ -165,27 +166,26 @@ Outside the scheduled lesson, users can open Today’s Flashcards for a quick pa
 | Mode | Purpose | Card Sequence | Response / Consequence | Ending |
 | --- | --- | --- | --- | --- |
 | **Lesson Lock-In Review** | Prove initial recognition before contextual reading | Round-based rotation until each new character has 3 correct passes | **Missed** returns the card to the rotation; **Got it** adds one pass | Continues into In-Context Reading |
-| **Today’s Flashcards** | Casual practice of today’s characters | Each character appears once per pass | **Missed/Got it** feeds the rolling difficulty check; no automatic demotion | **Try Again** or leave at any time |
-| **All Flashcards** | Casual practice across the learned library | Endless randomized full-library cycles with no repeat inside a cycle | **Missed/Got it** feeds the rolling difficulty check; user chooses any demotion | Leave at any time and return to the library |
+| **This Week’s Flashcards** | Casual practice of this week’s characters | Each character appears once per shuffled pass | **Missed/Got it** feeds the rolling difficulty check; no automatic demotion | **Try Again** or leave at any time |
+| **All Flashcards** | Casual practice across the learned library | Endless randomized full-library cycles with no repeat inside a cycle | No scored response; user may manually send a character back to learn | Leave at any time and return to the library |
 | **Sunday Weekly Review** | Weekly consolidation | Each character learned that week appears once | No scored response; user may manually send a character back to learn | Weekly performance summary |
 
-* **Today’s Flashcards:** Standalone, always-open deck of characters from today’s lesson for quick commute/downtime review. Cards use the familiar **`Missed`** / **`Got it`** response controls. A session shows each of today’s characters once regardless of the response, with no three-pass requirement. After the final card, offer **`Try Again`** to begin another pass through the same characters.
-  * As in All Flashcards, track the result of each character’s five most recent appearances across practice passes. Trigger the repeated-difficulty popup immediately when the third incorrect answer occurs within that rolling window—including three consecutive misses—without waiting for five total appearances.
-  * The popup offers **`Send back to To-Learn`** or **`Keep Practicing`**, then resets the tracked incorrect count to zero. Practice results never automatically demote a learned character.
+* **This Week’s Flashcards:** Standalone, always-open deck of the week’s characters for quick commute/downtime review. It holds each character from lessons completed since Monday in the user’s local week, once, and starts empty each Monday. This includes characters marked *Already Know* or marked unknown in reading. Cards use the familiar **`Missed`** / **`Got it`** response controls. Each pass shows every character once in a new shuffled order regardless of the response, with no three-pass requirement. After the final card, offer **`Try Again`** to begin another shuffled pass.
+  * Earlier characters can be practiced before today’s lesson is finished. Today’s characters join once that lesson is complete, and a character being taught again in an unfinished lesson is left out until then, so practice never reveals a character before it is taught. If the week has no characters yet and a lesson is available, show **Finish today’s lesson first** with a way to open the lesson. Sunday shows the whole week. An empty week directs the user to **All Flashcards**.
+  * Track the result of each character’s five most recent appearances across practice passes, visits, and days. A character that was sent back and learned again starts a new count. Trigger the repeated-difficulty popup immediately when the third incorrect answer occurs within that rolling window—including three consecutive misses—without waiting for five total appearances.
+  * The popup offers **`Send back to To-Learn`** or **`Keep Practicing`**, then resets the tracked incorrect count to zero and begins a fresh observation window. Practice results never automatically demote a learned character. A character that is no longer learned stays in the week’s deck without the popup.
 * **All Flashcards Hub:** Opens to a combined practice-and-reference screen:
   * A prominent **`Start`** action launches an endless shuffled review deck containing all learned characters.
-  * Practice cards use the familiar **`Missed`** / **`Got it`** response controls after reveal.
+  * After reveal, practice cards offer **`Next character`** and the manual **`Send back to To-Learn`**. There are no **`Missed`** or **`Got it`** judgments and no repeated-difficulty check.
   * Each cycle shows every character in the learned library exactly once in randomized order. A character cannot repeat until all other characters in that cycle have appeared; after the full library is exhausted, reshuffle it and begin a new cycle automatically.
   * Exiting practice returns directly to the All Flashcards library without a required session summary, supporting sessions of any length.
   * A browsable character library displays every learned character with its Pinyin or Zhuyin pronunciation and several common compound examples. Compound examples show only the Chinese compound and its pronunciation, without an English translation.
   * Users can filter and organize the library by milestone, HSK level, pronunciation/Pinyin, or recently learned rather than being locked to a single ordering.
   * Selecting a character in the library plays its pronunciation audio; audio remains user-initiated.
   * Both the deck and library provide a manual **`Send back to To-Learn`** control for honest self-correction when a user realizes they forgot a character in real life.
-  * For each character, the shuffled deck tracks the result of its five most recent appearances. Trigger the repeated-difficulty popup immediately when the third incorrect answer occurs within that rolling window—including three consecutive misses—without waiting for five total appearances. The popup explains the repeated difficulty and offers **`Send back to To-Learn`** or **`Keep Practicing`**.
-  * After the popup decision, reset that character’s tracked incorrect count to zero and begin a fresh observation window. A character is never sent back automatically.
-* **Weekly Review (Sunday `★` slot):** Replaces the normal daily lesson on Sunday. Each character learned during that week appears once as an ordinary reveal-style flashcard. There are no **`Missed`** or **`Got it`** judgments and no multi-pass requirement; users may manually choose **`Send back to To-Learn`** for a forgotten character. No new characters are introduced that day.
-* **Weekly Performance Summary:** Completing the Sunday review opens a concise performance sheet showing days practiced, new characters learned, characters reviewed, characters sent back to learn, and milestone progress. Previous performance sheets remain available from their Sunday entries in the expanded activity calendar.
-* **Empty Sunday State:** If no characters were learned that week, Sunday displays a neutral message explaining that there is nothing to review and directs the user to practice with **All Flashcards** instead.
+* **Weekly Review (Sunday `★` slot):** Replaces the normal daily lesson on Sunday. Each character learned during that week appears once as an ordinary reveal-style flashcard. There are no **`Missed`** or **`Got it`** judgments and no multi-pass requirement; users may manually choose **`Send back to To-Learn`** for a forgotten character. No new characters are introduced that day. Characters already sent back that week are left out of the review. A review opened on Sunday can be finished until Monday ends. A skipped Sunday has no catch-up.
+* **Weekly Performance Summary:** Completing the Sunday review opens a concise performance sheet showing days practiced, new characters learned, characters reviewed, characters sent back to learn, and milestone progress. A saved sheet never changes. Reopening Sunday after finishing shows it again. Previous performance sheets remain available from their Sunday entries in the expanded activity calendar.
+* **Empty Sunday State:** If no characters were learned that week, Sunday displays a neutral message explaining that there is nothing to review and directs the user to practice with **All Flashcards** instead. No performance sheet is saved. If characters were learned but all of them were already sent back, Sunday says so and still offers the performance sheet.
 
 ---
 
@@ -195,8 +195,8 @@ Outside the scheduled lesson, users can open Today’s Flashcards for a quick pa
 | --- | --- | --- |
 | **To-Learn Queue** | Default pool for `[Start HSK, Target HSK]`, ordered by user's ranked eligible milestones (re-queued items gently reinserted near the front). | Drawn into *Today's Bundle* (daily limit: 5–10). |
 | **Today's Bundle** | Assigned at the start of a Monday–Saturday lesson. | Marked *Already Know* → *Learned Pile* and replaced in the bundle; otherwise, reaches `pass_count = 3` in Lock-In Review → *In-Context Reading*. |
-| **Learned Pile** | Left unhighlighted in *In-Context Reading*, or marked *Already Know*. An *Already Know* character skips the remainder of the lesson flow but enters Today’s Flashcards and the next available scheduled reviews for verification. | Remains here unless manually sent back or flagged in *2-Day Review* / *Weekly Review*. |
-| **Re-Queued (Demoted)** | Highlighted as unknown in *In-Context Reading*, or manually sent back in *2-Day Review*, *Weekly Review*, or *All Flashcards*. | Returned to *To-Learn Queue*. |
+| **Learned Pile** | Left unhighlighted in *In-Context Reading*, or marked *Already Know*. An *Already Know* character skips the remainder of the lesson flow but enters This Week’s Flashcards and the next available scheduled reviews for verification. | Remains here unless manually sent back or flagged in *2-Day Review* / *Weekly Review*. |
+| **Re-Queued (Demoted)** | Highlighted as unknown in *In-Context Reading*, or manually sent back in *2-Day Review*, *Weekly Review*, *All Flashcards*, or the *This Week’s Flashcards* repeated-difficulty popup. | Returned to *To-Learn Queue*. |
 
 ---
 

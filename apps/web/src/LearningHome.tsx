@@ -9,7 +9,12 @@ import {
   type PronunciationSystem,
 } from './api';
 import { Button, ProgressIndicator } from './design/primitives';
+import { ActivityHistory } from './ActivityHistory';
 import { LessonSession, type LessonSessionData } from './LessonSession';
+import { AllFlashcards } from './AllFlashcards';
+import { SundayReview } from './SundayReview';
+import { WeekPractice } from './WeekPractice';
+import { LearningSettings } from './LearningSettings';
 
 type Profile = {
   track: Track;
@@ -29,6 +34,7 @@ type Dashboard = { profile: Profile } & (
       serverNow: string;
       nextUnlock: string;
       completedLessonId?: string;
+      weeklyReportSaved?: boolean;
       pendingAchievementLessonId?: string;
       week: {
         date: string;
@@ -66,7 +72,6 @@ const activity = {
 const icons = { completed: '✓', missed: '×', review: '★', open: '·' };
 const actionText = {
   completed: 'Completed',
-  sunday: 'Sunday Review',
   unavailable: 'Curriculum is temporarily unavailable.',
   empty: 'No new characters are waiting in your queue.',
 };
@@ -106,6 +111,9 @@ export function LearningHome({
     Today,
     { action: 'lesson' }
   > | null>(null);
+  const [view, setView] = useState<
+    'week' | 'all' | 'sunday' | 'history' | 'settings' | null
+  >(null);
   const [issue, setIssue] = useState('');
   const [busy, setBusy] = useState(false);
   const [zone, setZone] = useState('');
@@ -113,6 +121,9 @@ export function LearningHome({
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
   const heading = useRef<HTMLHeadingElement>(null);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const historyButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef<'settings' | 'history' | null>(null);
   const zoneOperation = useRef<{
     timezone: string;
     operationId: string;
@@ -190,8 +201,17 @@ export function LearningHome({
   }, [refresh]);
 
   useEffect(() => {
-    if (dashboardLoaded) heading.current?.focus();
-  }, [dashboardLoaded, lesson]);
+    if (!dashboardLoaded || view || lesson) return;
+    if (restoreFocus.current) {
+      (restoreFocus.current === 'settings'
+        ? settingsButton
+        : historyButton
+      ).current?.focus();
+      restoreFocus.current = null;
+    } else {
+      heading.current?.focus();
+    }
+  }, [dashboardLoaded, lesson, view]);
 
   useEffect(() => {
     if (!dashboard || dashboard.action === 'timezone_required') return;
@@ -299,6 +319,70 @@ export function LearningHome({
       />
     );
 
+  if (view === 'sunday')
+    return (
+      <SundayReview
+        getToken={getToken}
+        onDirty={onLessonDirty}
+        onOpenAll={() => setView('all')}
+        onExit={() => {
+          setView(null);
+          refresh();
+        }}
+      />
+    );
+
+  if (view === 'all')
+    return (
+      <AllFlashcards
+        getToken={getToken}
+        onExit={() => {
+          setView(null);
+          refresh();
+        }}
+      />
+    );
+
+  if (view === 'week')
+    return (
+      <WeekPractice
+        getToken={getToken}
+        onExit={() => setView(null)}
+        onOpenAll={() => setView('all')}
+        onOpenLesson={() => {
+          setView(null);
+          void start();
+        }}
+      />
+    );
+
+  if (view === 'settings')
+    return (
+      <LearningSettings
+        getToken={getToken}
+        effectiveTimezone={
+          dashboard.action === 'timezone_required' ? null : dashboard.timezone
+        }
+        onExit={() => {
+          restoreFocus.current = 'settings';
+          setView(null);
+          refresh();
+        }}
+      />
+    );
+
+  if (view === 'history' && dashboard.action !== 'timezone_required')
+    return (
+      <ActivityHistory
+        getToken={getToken}
+        initialMonth={dashboard.localDate.slice(0, 7)}
+        onExit={() => {
+          restoreFocus.current = 'history';
+          setView(null);
+        }}
+      />
+    );
+
   const { profile } = dashboard;
   const progress =
     dashboard.action === 'timezone_required' ? null : dashboard.progress;
@@ -311,7 +395,13 @@ export function LearningHome({
         <h2 ref={heading} tabIndex={-1}>
           Your learning profile is ready
         </h2>
-        <Button variant="secondary" disabled aria-label="Settings">
+        <Button
+          ref={settingsButton}
+          variant="secondary"
+          disabled={busy}
+          aria-label="Settings"
+          onClick={() => setView('settings')}
+        >
           ⚙
         </Button>
       </div>
@@ -408,8 +498,18 @@ export function LearningHome({
         </form>
       ) : (
         <>
-          <section aria-labelledby="home-activity">
-            <h3 id="home-activity">This week</h3>
+          <section aria-labelledby="home-activity" className="home-activity">
+            <div className="home-title">
+              <h3 id="home-activity">This week</h3>
+              <Button
+                ref={historyButton}
+                variant="secondary"
+                disabled={busy}
+                onClick={() => setView('history')}
+              >
+                Activity history
+              </Button>
+            </div>
             <ul className="home-week">
               {dashboard.week.map(({ date, weekday, state, current }) => (
                 <li key={date}>
@@ -427,7 +527,11 @@ export function LearningHome({
             </ul>
           </section>
           <section aria-labelledby="home-today">
-            <h3 id="home-today">Today’s Lesson</h3>
+            <h3 id="home-today">
+              {dashboard.action === 'sunday'
+                ? 'Sunday Review'
+                : 'Today’s Lesson'}
+            </h3>
             {dashboard.action === 'start' ||
             dashboard.action === 'resume' ||
             pendingStart ? (
@@ -439,6 +543,18 @@ export function LearningHome({
                     : dashboard.action === 'resume'
                       ? 'Resume Lesson'
                       : 'Retry opening lesson'}
+              </Button>
+            ) : dashboard.action === 'sunday' ? (
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  setIssue('');
+                  setView('sunday');
+                }}
+              >
+                {dashboard.weeklyReportSaved
+                  ? 'View weekly report'
+                  : 'Start review'}
               </Button>
             ) : (
               <p>{actionText[dashboard.action]}</p>
@@ -477,10 +593,24 @@ export function LearningHome({
               )}
           </section>
           <div className="home-feature-links">
-            <Button variant="secondary" disabled>
-              Today’s Flashcards
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                setIssue('');
+                setView('week');
+              }}
+            >
+              This Week’s Flashcards
             </Button>
-            <Button variant="secondary" disabled>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                setIssue('');
+                setView('all');
+              }}
+            >
               All Flashcards
             </Button>
           </div>

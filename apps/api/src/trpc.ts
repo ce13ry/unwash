@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ensureUser, findUser } from './accounts';
+import { activityMonthInput, getActivityMonth } from './activity-history';
 import { alreadyKnowInput, markAlreadyKnown } from './already-know';
 import { claimAchievement, claimAchievementInput } from './claim-milestone';
 import {
@@ -36,6 +37,31 @@ import {
   getLearningReadiness,
 } from './onboarding-completion';
 import {
+  getAllDeck,
+  listLibrary,
+  listLibraryInput,
+  sendBackInput,
+  sendBackToLearn,
+} from './library';
+import { getWeekDeck, recordPass, recordPassInput } from './practice';
+import {
+  completeReview,
+  completeReviewInput,
+  getReport,
+  openReview,
+  openReviewInput,
+  reportInput,
+} from './weekly';
+import {
+  bundleSizeInput,
+  getSettings,
+  reorderMilestones,
+  reorderSettingsInput,
+  updateBundleSize,
+  updateTimezone,
+  updateTimezoneInput,
+} from './settings';
+import {
   confirmPlacementInput,
   getDiagnosis,
   saveDiagnosisInput,
@@ -50,6 +76,8 @@ export type TrpcContext = {
   databasePing: () => Promise<void>;
   requestId: string;
   subject: string | null;
+  /** Fixes the time in browser fixtures. Real requests use the database clock. */
+  clock?: (() => Date) | undefined;
 };
 
 function toAppCode(error: { code: string; cause?: unknown }) {
@@ -111,7 +139,7 @@ const learningProcedure = protectedProcedure.use(async ({ ctx, next }) => {
   if (user?.deletedAt) throw new TRPCError({ code: 'UNAUTHORIZED' });
   if (!user)
     throw new TRPCError({ code: 'CONFLICT', message: 'ONBOARDING_REQUIRED' });
-  return next({ ctx: { database, userId: user.id } });
+  return next({ ctx: { database, userId: user.id, clock: ctx.clock } });
 });
 
 async function handleOperation<T>(promise: Promise<T>) {
@@ -190,8 +218,13 @@ export const appRouter = t.router({
       getLearningReadiness(ctx.database, ctx.userId),
     ),
     getDashboard: learningProcedure.query(({ ctx }) =>
-      getDashboard(ctx.database, ctx.userId),
+      getDashboard(ctx.database, ctx.userId, ctx.clock),
     ),
+    getActivityMonth: learningProcedure
+      .input(activityMonthInput)
+      .query(({ ctx, input }) =>
+        getActivityMonth(ctx.database, ctx.userId, input, ctx.clock),
+      ),
     setInitialTimezone: learningProcedure
       .input(initialTimezoneInput)
       .mutation(({ ctx, input }) =>
@@ -229,7 +262,69 @@ export const appRouter = t.router({
     getToday: learningProcedure
       .input(firstOpenInput)
       .mutation(({ ctx, input }) =>
-        handleOperation(getToday(ctx.database, ctx.userId, input)),
+        handleOperation(getToday(ctx.database, ctx.userId, input, ctx.clock)),
+      ),
+  }),
+  library: t.router({
+    listCharacters: learningProcedure
+      .input(listLibraryInput)
+      .query(({ ctx, input }) => listLibrary(ctx.database, ctx.userId, input)),
+    sendBackToLearn: learningProcedure
+      .input(sendBackInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(sendBackToLearn(ctx.database, ctx.userId, input)),
+      ),
+  }),
+  practice: t.router({
+    getAllDeck: learningProcedure.query(({ ctx }) =>
+      getAllDeck(ctx.database, ctx.userId),
+    ),
+    getWeekDeck: learningProcedure.query(({ ctx }) =>
+      getWeekDeck(ctx.database, ctx.userId, ctx.clock),
+    ),
+    recordPass: learningProcedure
+      .input(recordPassInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(recordPass(ctx.database, ctx.userId, input, ctx.clock)),
+      ),
+  }),
+  weekly: t.router({
+    getReport: learningProcedure
+      .input(reportInput)
+      .query(({ ctx, input }) =>
+        getReport(ctx.database, ctx.userId, input.week),
+      ),
+    openReview: learningProcedure
+      .input(openReviewInput)
+      .mutation(({ ctx }) => openReview(ctx.database, ctx.userId, ctx.clock)),
+    completeReview: learningProcedure
+      .input(completeReviewInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          completeReview(ctx.database, ctx.userId, input, ctx.clock),
+        ),
+      ),
+  }),
+  settings: t.router({
+    get: learningProcedure.query(({ ctx }) =>
+      getSettings(ctx.database, ctx.userId, ctx.clock),
+    ),
+    updateBundleSize: learningProcedure
+      .input(bundleSizeInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(updateBundleSize(ctx.database, ctx.userId, input)),
+      ),
+    reorderMilestones: learningProcedure
+      .input(reorderSettingsInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(reorderMilestones(ctx.database, ctx.userId, input)),
+      ),
+    updateTimezone: learningProcedure
+      .input(updateTimezoneInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          updateTimezone(ctx.database, ctx.userId, input, ctx.clock),
+        ),
       ),
   }),
   auth: t.router({
