@@ -68,16 +68,24 @@ export async function requestAccountProcedure<Result>(
     | 'setInitialTimezone'
     | 'getToday'
     | 'getSession'
-    | 'moveCheckpoint',
+    | 'moveCheckpoint'
+    | 'completeContextReading'
+    | 'claimAchievement'
+    | 'markAlreadyKnown',
   command?: object,
   signal?: AbortSignal,
 ): Promise<Result> {
   const token = await getToken();
   if (!token) throw new AccountRequestError(401);
 
-  const router = ['getToday', 'getSession', 'moveCheckpoint'].includes(
-    procedure,
-  )
+  const router = [
+    'getToday',
+    'getSession',
+    'moveCheckpoint',
+    'completeContextReading',
+    'claimAchievement',
+    'markAlreadyKnown',
+  ].includes(procedure)
     ? 'lesson'
     : ['getReadiness', 'getDashboard', 'setInitialTimezone'].includes(procedure)
       ? 'home'

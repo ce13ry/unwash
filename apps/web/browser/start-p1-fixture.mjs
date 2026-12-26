@@ -14,7 +14,14 @@ export default async function startFixture(config) {
         ),
       },
     },
-    server: { host: hostname, port: Number(port), strictPort: true },
+    server: {
+      host: hostname,
+      port: Number(port),
+      strictPort: true,
+      ...(config.metadata.fixtureApiPort && {
+        proxy: { '/api': 'http://127.0.0.1:' + config.metadata.fixtureApiPort },
+      }),
+    },
   });
   try {
     await vite.listen();

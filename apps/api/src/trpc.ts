@@ -1,6 +1,12 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ensureUser, findUser } from './accounts';
+import { alreadyKnowInput, markAlreadyKnown } from './already-know';
+import { claimAchievement, claimAchievementInput } from './claim-milestone';
+import {
+  completeContextInput,
+  completeContextReading,
+} from './complete-context';
 import {
   firstOpenInput,
   getDashboard,
@@ -193,6 +199,23 @@ export const appRouter = t.router({
       ),
   }),
   lesson: t.router({
+    claimAchievement: learningProcedure
+      .input(claimAchievementInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(claimAchievement(ctx.database, ctx.userId, input)),
+      ),
+    completeContextReading: learningProcedure
+      .input(completeContextInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          completeContextReading(ctx.database, ctx.userId, input),
+        ),
+      ),
+    markAlreadyKnown: learningProcedure
+      .input(alreadyKnowInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(markAlreadyKnown(ctx.database, ctx.userId, input)),
+      ),
     getSession: learningProcedure
       .input(lessonIdInput)
       .query(({ ctx, input }) =>

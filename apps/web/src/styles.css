@@ -16,6 +16,53 @@ body {
   justify-self: start;
 }
 
+.lesson-title h2 {
+  margin: 0;
+}
+
+.lesson-session--study {
+  inline-size: min(100%, 30rem);
+  padding: clamp(var(--space-12), 4vw, var(--space-24));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  gap: var(--space-12);
+}
+
+.lesson-session--study .lesson-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.lesson-session--study .lesson-title h2 {
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+}
+
+.lesson-home-icon {
+  flex: none;
+  padding-inline: var(--space-12);
+}
+
+.lesson-home-icon span {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  background: currentColor;
+  clip-path: polygon(
+    50% 4%,
+    100% 48%,
+    87% 48%,
+    87% 96%,
+    59% 96%,
+    59% 65%,
+    41% 65%,
+    41% 96%,
+    13% 96%,
+    13% 48%,
+    0 48%
+  );
+}
+
 .lesson-sections {
   display: flex;
   flex-wrap: wrap;
@@ -31,6 +78,21 @@ body {
   font-weight: 700;
 }
 
+.lesson-session--study .lesson-sections {
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  font-size: 0.875rem;
+}
+
+.lesson-session--study .lesson-sections h3 {
+  margin: 0;
+  font: inherit;
+}
+
+.lesson-session--study .lesson-sections button {
+  padding-inline: var(--space-8);
+}
+
 .warmup-card {
   display: grid;
   justify-items: start;
@@ -44,6 +106,225 @@ body {
 .warmup-card [aria-pressed='true'] {
   background: var(--surface-positive);
   border-color: var(--action-jade);
+}
+
+.learn-card,
+.review-card,
+.review-answer {
+  display: grid;
+  gap: var(--space-12);
+  min-inline-size: 0;
+}
+
+.learn-card.design-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.learn-card h4,
+.learn-card h5,
+.learn-card ul,
+.learn-example p {
+  margin: 0;
+}
+
+.learn-card h4,
+.review-answer h4 {
+  margin: 0;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.learn-card .design-progress > span {
+  justify-self: end;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+:is(.learn-card, .review-card) .design-grid {
+  justify-self: center;
+  inline-size: min(100%, 11rem);
+}
+
+:is(.learn-card, .review-card) .design-han--display {
+  font-size: min(24vw, 6rem);
+}
+
+.study-reading .design-audio {
+  justify-items: center;
+  text-align: center;
+}
+
+.study-reading .design-pronunciation {
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+
+.review-progress {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.review-card .review-reveal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+  border-color: transparent;
+}
+
+.review-answer > .design-button {
+  min-block-size: 3.25rem;
+}
+
+.context-reading {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.context-reading p,
+.context-sentences {
+  margin: 0;
+}
+
+.context-sentences {
+  display: grid;
+  gap: var(--space-16);
+  padding-inline-start: 1.5rem;
+}
+
+.context-sentences li {
+  font-size: 1.4rem;
+  line-height: 1.85;
+}
+
+.context-sentences li:lang(zh-Hans) {
+  font-family: var(--font-han-simplified);
+}
+
+.context-sentences li:lang(zh-Hant) {
+  font-family: var(--font-han-traditional);
+}
+
+.context-character {
+  min-inline-size: 1.35em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.context-character-group {
+  white-space: nowrap;
+}
+
+.context-character:hover {
+  background: var(--surface-paper);
+}
+
+.context-character[aria-pressed='true'] {
+  color: var(--feedback-missed);
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.15em;
+}
+
+.lesson-summary {
+  display: grid;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-summary li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  border-block-end: 1px solid var(--border-subtle);
+  padding-block: var(--space-8);
+}
+
+.lesson-summary .design-han {
+  font-size: 1.6rem;
+}
+
+.milestone-achievement {
+  border-block-start: var(--space-4) solid var(--action-jade);
+}
+
+.milestone-ability {
+  padding: var(--space-12);
+  border-radius: var(--radius-control);
+  background: var(--surface-positive);
+}
+
+.milestone-ability h3,
+.milestone-ability p {
+  margin: 0;
+}
+
+.milestone-ability p {
+  margin-block-start: var(--space-8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .milestone-ability {
+    animation: milestone-appear 320ms ease-out both;
+  }
+}
+
+@keyframes milestone-appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+.learn-actions {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.learn-actions .design-button--primary {
+  min-block-size: 3.25rem;
+  font-size: 1.125rem;
+}
+
+.learn-actions .learn-known {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.learn-words {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.learn-words ul {
+  display: grid;
+  gap: var(--space-4);
+  padding-inline-start: 1.25rem;
+}
+
+.learn-words li > .design-han {
+  margin-inline-end: var(--space-8);
+}
+
+.learn-example summary {
+  cursor: pointer;
+  padding-block: var(--space-8);
+}
+
+.learn-example p {
+  margin-block-start: var(--space-8);
 }
 
 .home-title,

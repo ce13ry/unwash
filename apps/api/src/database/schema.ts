@@ -7,6 +7,7 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgSchema,
   primaryKey,
@@ -37,6 +38,7 @@ export const lessonInstances = unwash
         enum: ['warmup', 'learn', 'review', 'read'],
       }),
       checkpointRevision: uuid('checkpoint_revision'),
+      readingSentenceIds: text('reading_sentence_ids').array(),
     },
     (t) => [
       unique('lesson_instances_user_id_local_date_key').on(
@@ -58,6 +60,10 @@ export const lessonInstances = unwash
         sql`${t.completedAt} >= ${t.assignedAt}`,
       ),
       check(
+        'lesson_instances_reading_sentence_ids_check',
+        sql`cardinality(${t.readingSentenceIds}) <= 3`,
+      ),
+      check(
         'lesson_instances_checkpoint_check',
         sql`
       (${t.currentSection} is null and ${t.checkpointRevision} is null)
@@ -74,8 +80,9 @@ export const lessonItems = unwash
     'lesson_items',
     {
       lessonId: uuid('lesson_id').notNull(),
-      position: smallint('position').notNull(),
+      position: integer('position').notNull(),
       characterId: text('character_id').notNull(),
+      replacesPosition: integer('replaces_position'),
     },
     (t) => [
       primaryKey({ columns: [t.lessonId, t.position] }),
@@ -88,7 +95,53 @@ export const lessonItems = unwash
         foreignColumns: [lessonInstances.id],
         name: 'lesson_items_lesson_id_fkey',
       }).onDelete('cascade'),
-      check('lesson_items_position_check', sql`${t.position} between 1 and 10`),
+      unique('lesson_items_replaces_once').on(t.lessonId, t.replacesPosition),
+      foreignKey({
+        columns: [t.lessonId, t.replacesPosition],
+        foreignColumns: [t.lessonId, t.position],
+        name: 'lesson_items_replaces_item_fkey',
+      }),
+      check(
+        'lesson_items_position_check',
+        sql`(${t.replacesPosition} is null and ${t.position} between 1 and 10)
+          or (${t.replacesPosition} is not null and ${t.replacesPosition} < ${t.position})`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const milestoneCompletions = unwash
+  .table(
+    'user_milestone_completions',
+    {
+      userId: uuid('user_id').notNull(),
+      milestoneId: text('milestone_id').notNull(),
+      lessonId: uuid('lesson_id').notNull(),
+      rank: smallint('rank').notNull(),
+      completedAt: instant('completed_at').notNull().defaultNow(),
+      presentedAt: instant('presented_at'),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.milestoneId] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'user_milestone_completions_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.lessonId],
+        foreignColumns: [lessonInstances.id],
+        name: 'user_milestone_completions_lesson_id_fkey',
+      }).onDelete('cascade'),
+      index('user_milestone_completions_lesson_idx').on(t.lessonId),
+      check(
+        'user_milestone_completions_rank_check',
+        sql`${t.rank} between 1 and 100`,
+      ),
+      check(
+        'user_milestone_completions_presented_at_check',
+        sql`${t.presentedAt} >= ${t.completedAt}`,
+      ),
     ],
   )
   .enableRLS();
@@ -137,16 +190,15 @@ export const learningEvents = unwash
         .primaryKey()
         .generatedAlwaysAsIdentity(),
       lessonId: uuid('lesson_id').notNull(),
-      characterId: text('character_id').notNull(),
+      characterId: text('character_id'),
       kind: text('kind').notNull(),
       occurredAt: instant('occurred_at').notNull().defaultNow(),
+      reason: text('reason'),
     },
     (t) => [
-      unique('learning_events_lesson_id_character_id_kind_key').on(
-        t.lessonId,
-        t.characterId,
-        t.kind,
-      ),
+      unique('learning_events_scope_key')
+        .on(t.lessonId, t.characterId, t.kind, t.reason)
+        .nullsNotDistinct(),
       foreignKey({
         columns: [t.lessonId],
         foreignColumns: [lessonInstances.id],
@@ -154,7 +206,15 @@ export const learningEvents = unwash
       }).onDelete('cascade'),
       check(
         'learning_events_kind_check',
-        sql`${t.kind} in ('character_assigned', 'character_learned', 'marked_already_known', 'character_requeued')`,
+        sql`${t.kind} in ('character_assigned', 'character_learned', 'marked_already_known', 'character_requeued', 'lesson_completed')`,
+      ),
+      check(
+        'learning_events_character_check',
+        sql`(${t.kind} = 'lesson_completed') = (${t.characterId} is null)`,
+      ),
+      check(
+        'learning_events_reason_check',
+        sql`${t.reason} is null or (${t.kind} = 'character_requeued' and ${t.reason} = 'context')`,
       ),
     ],
   )

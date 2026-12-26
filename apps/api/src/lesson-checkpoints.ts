@@ -2,11 +2,13 @@ import { TRPCError } from '@trpc/server';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
+import { getContextReading } from './context-reading';
 import { applyOperation } from './database/idempotency';
 import {
   checkpointSchema,
   findLesson,
   lessonIdInput,
+  readLessonItems,
   sections,
 } from './lesson-session';
 import { lockLearningAccount } from './onboarding-completion';
@@ -22,11 +24,23 @@ export const checkpointInput = z.discriminatedUnion('action', [
     requeue: requeueInput,
   }),
   command.extend({
+    action: z.literal('complete_learn'),
+  }),
+  command.extend({
+    action: z.literal('complete_review'),
+  }),
+  command.extend({
     action: z.literal('back'),
     section: checkpointSchema.shape.section,
     confirmed: z.literal(true),
   }),
 ]);
+
+const forward = {
+  complete_warmup: { from: 'warmup', to: 'learn' },
+  complete_learn: { from: 'learn', to: 'review' },
+  complete_review: { from: 'review', to: 'read' },
+} as const;
 
 export function moveCheckpoint(
   database: NodePgDatabase,
@@ -37,7 +51,7 @@ export function moveCheckpoint(
   const requeue =
     input.action === 'complete_warmup' ? (input.requeue ?? []) : [];
   const receiptInput =
-    input.action === 'back'
+    input.action !== 'complete_warmup'
       ? input
       : {
           lessonId,
@@ -61,11 +75,12 @@ export function moveCheckpoint(
           message: 'CHECKPOINT_CHANGED',
         });
       }
-      const section = input.action === 'back' ? input.section : 'learn';
+      const section =
+        input.action === 'back' ? input.section : forward[input.action].to;
       const allowed =
         input.action === 'back'
           ? sections.indexOf(section) < sections.indexOf(lesson.section)
-          : lesson.section === 'warmup';
+          : lesson.section === forward[input.action].from;
       if (!allowed)
         throw new TRPCError({
           code: 'BAD_REQUEST',
@@ -80,11 +95,28 @@ export function moveCheckpoint(
           selected: requeue,
         });
       }
+      const readingIds =
+        input.action === 'complete_review'
+          ? (
+              await getContextReading(
+                tx,
+                userId,
+                trackId,
+                lesson,
+                await readLessonItems(tx, lessonId),
+              )
+            ).map(({ id }) => id)
+          : null;
 
       // The current section represents the contiguous prefix of completed checkpoints.
       // Moving back truncates that prefix at the destination, leaving assignment rows intact.
       await tx.execute(sql`
-        update unwash.lesson_instances set current_section = ${section}, checkpoint_revision = ${operationId}
+        update unwash.lesson_instances set current_section = ${section}, checkpoint_revision = ${operationId},
+          reading_sentence_ids = ${
+            readingIds === null
+              ? sql`null`
+              : sql`array(select jsonb_array_elements_text(${JSON.stringify(readingIds)}::jsonb))`
+          }
         where id = ${lesson.id} and user_id = ${userId}
       `);
       return { section, revision: operationId };

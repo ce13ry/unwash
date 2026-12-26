@@ -28,6 +28,8 @@ type Dashboard = { profile: Profile } & (
       localDate: string;
       serverNow: string;
       nextUnlock: string;
+      completedLessonId?: string;
+      pendingAchievementLessonId?: string;
       week: {
         date: string;
         weekday: number;
@@ -231,8 +233,7 @@ export function LearningHome({
       operation.current = null;
       sessionStorage.removeItem(storageKey);
       setPendingStart(false);
-      if (result.action === 'lesson' && !result.lesson.completed)
-        setLesson(result);
+      if (result.action === 'lesson') setLesson(result);
       refresh();
     } catch (error) {
       if (
@@ -247,6 +248,26 @@ export function LearningHome({
         refresh();
       }
       setIssue('The lesson could not open. Try again.');
+    } finally {
+      activeRequest.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function viewSummary(lessonId: string) {
+    if (activeRequest.current) return;
+    activeRequest.current = true;
+    setBusy(true);
+    setIssue('');
+    try {
+      const session = await requestAccountProcedure<LessonSessionData>(
+        getToken,
+        'getSession',
+        { lessonId },
+      );
+      if (session.lesson.completed) setLesson(session);
+    } catch {
+      setIssue('The lesson summary could not open. Try again.');
     } finally {
       activeRequest.current = false;
       setBusy(false);
@@ -272,6 +293,7 @@ export function LearningHome({
         onDirty={onLessonDirty}
         onExit={() => {
           setLesson(null);
+          setDashboard(null);
           refresh();
         }}
       />
@@ -422,8 +444,37 @@ export function LearningHome({
               <p>{actionText[dashboard.action]}</p>
             )}
             {dashboard.action === 'completed' && (
-              <p>Next lesson unlocks in {unlockCountdown(remaining)}.</p>
+              <>
+                <p>Next lesson unlocks in {unlockCountdown(remaining)}.</p>
+                {dashboard.completedLessonId && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      void viewSummary(dashboard.completedLessonId!)
+                    }
+                  >
+                    {dashboard.completedLessonId ===
+                    dashboard.pendingAchievementLessonId
+                      ? 'Continue lesson'
+                      : 'View lesson summary'}
+                  </Button>
+                )}
+              </>
             )}
+            {dashboard.pendingAchievementLessonId &&
+              dashboard.pendingAchievementLessonId !==
+                dashboard.completedLessonId && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() =>
+                    void viewSummary(dashboard.pendingAchievementLessonId!)
+                  }
+                >
+                  Continue previous lesson
+                </Button>
+              )}
           </section>
           <div className="home-feature-links">
             <Button variant="secondary" disabled>

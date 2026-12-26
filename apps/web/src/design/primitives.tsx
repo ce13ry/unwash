@@ -55,10 +55,10 @@ export function Card({
 
 export function WritingGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="design-grid">
+    <span className="design-grid">
       <span className="design-grid-lines" aria-hidden="true" />
       {children}
-    </div>
+    </span>
   );
 }
 
@@ -122,26 +122,39 @@ export function AudioControl({
   onPlay,
   status = 'ready',
   label = 'Play pronunciation',
+  reading,
 }: {
   onPlay: () => void;
   status?: keyof typeof audioStatusText;
   label?: string;
+  reading?: ReactNode;
 }) {
   const statusId = useId();
   const ready = status === 'ready';
 
+  const playButton = (
+    <Button
+      variant="secondary"
+      aria-label={label}
+      aria-disabled={!ready || undefined}
+      aria-describedby={ready ? undefined : statusId}
+      onClick={ready ? onPlay : undefined}
+    >
+      <span className="design-speaker" aria-hidden="true" />
+      {reading === undefined && <span>Play pronunciation</span>}
+    </Button>
+  );
+
   return (
     <div className="design-audio">
-      <Button
-        variant="secondary"
-        aria-label={label}
-        aria-disabled={!ready || undefined}
-        aria-describedby={ready ? undefined : statusId}
-        onClick={ready ? onPlay : undefined}
-      >
-        <span className="design-speaker" aria-hidden="true" />
-        <span>Play pronunciation</span>
-      </Button>
+      {reading === undefined ? (
+        playButton
+      ) : (
+        <div className="design-audio-pill">
+          {reading}
+          {playButton}
+        </div>
+      )}
       <span id={statusId} className="design-audio-status" role="status">
         {audioStatusText[status]}
       </span>

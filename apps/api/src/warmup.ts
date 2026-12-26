@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
+import { approvedReadingAudio } from './reviewed-reading';
 
 const characterIds = releaseFilesSchema.shape.characters.element.shape.id;
 export const requeueInput = z
@@ -99,7 +100,7 @@ export async function getWarmup(
   );
   const { rows: queued } = await database.execute<{ character_id: string }>(sql`
     select character_id from unwash.learning_events
-    where lesson_id = ${lessonId} and kind = 'character_requeued'
+    where lesson_id = ${lessonId} and kind = 'character_requeued' and reason is null
   `);
   const requeued = new Set(queued.map(({ character_id }) => character_id));
   return items.map(({ characterId, releaseId }) => {
@@ -107,24 +108,15 @@ export async function getWarmup(
     const character = source?.characters.get(characterId);
     const reading =
       character && source?.readings.get(character.primaryReadingId);
-    if (!character || !reading)
+    if (!source || !character || !reading)
       throw new Error('Warmup item is missing from its pinned release.');
-    const audio = reading.audioId && source?.audio.get(reading.audioId);
-    const audioKey = 'pronunciation/sha256/' + reading.audioId + '.mp3';
-    const approved =
-      audio &&
-      audio.key === audioKey &&
-      audio.review.status === 'approved' &&
-      audio.review.uses.some(
-        ({ kind, id }) => kind === 'reading' && id === reading.id,
-      );
     return {
       characterId,
       glyph: character.glyph,
       gloss: character.gloss,
       pinyin: reading.pinyin,
       zhuyin: reading.zhuyin,
-      audioKey: approved ? audioKey : null,
+      audioKey: approvedReadingAudio(character.glyph, reading, source.audio),
       requeued: requeued.has(characterId),
     };
   });
@@ -173,7 +165,7 @@ export async function sendWarmupItemsBack(
           and event.character_id = chosen."characterId" and event.id > chosen."eventId"
           and event.kind in ('character_learned', 'marked_already_known')
       )
-      on conflict (lesson_id, character_id, kind) do nothing
+      on conflict (lesson_id, character_id, kind, reason) do nothing
       returning character_id
     )
     update unwash.user_characters as character set state = 'queued', queue_priority = 1

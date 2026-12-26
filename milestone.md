@@ -137,10 +137,11 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Done |
 | P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Done |
 | P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Done |
-| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Not started |
-| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Not started |
-| P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Not started |
-| P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Not started |
+| P3 | Core learning loop | Teach the daily bundle, verify recognition, read in context, and complete the lesson and milestones | P2-C | Done |
+| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Done |
+| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Done |
+| P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Done |
+| P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Done |
 | P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Not started |
 | P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Not started |
 | P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Not started |
@@ -206,6 +207,8 @@ Occurs after P1. Requires a new account to complete the full flow, resume interr
 ### Gate D — Core learning loop accepted
 
 Occurs after S16. Requires one complete Monday–Saturday vertical slice, including resume/back behavior, lifecycle changes, Already Know replacement, completion, and milestone idempotency.
+
+**Result (2026-12-25).** The project owner accepted Gate D and closed P3. The automated Monday–Saturday transit loop passed on disposable PostgreSQL. It exercised rewind and resume, Already Know replacement, re-queue and reassignment, ordinary completion, rollback at the final award, and milestone idempotency. Chromium verified the ordinary and achievement endings.
 
 ### Gate E — MVP release candidate accepted
 
@@ -783,7 +786,15 @@ The five phases in the overview are the only active planning units for the remai
 
 **Tests/evidence:** Replacement transaction/concurrency tests, audio interaction tests, responsive teaching-card review.
 
+**P3-A verification (2026-12-25).** Both reviewed transit releases were validated against local audio bytes and activated on disposable PostgreSQL 17.12. PostgreSQL covered authorization, rollback, matching and conflicting retries, concurrent replacement, the pinned queue and locked HSK range, durable replacement chains, verification warmup, and exhaustion. Three Chromium checks used the real local API with fixture sign-in and verified keyboard playback of approved audio, Pinyin and Zhuyin, 320 px layout and axe, exit and refresh, a lost response, concurrent tabs, and rewind after exhaustion. Nine existing browser regression checks, the 100 repository tests, typecheck, lint, and the Vercel build smoke test passed. Run the live browser checks with `TEST_DATABASE_URL` set to disposable loopback PostgreSQL and `corepack pnpm --filter @unwash/web test:p3-browser`.
+
+**Teaching-card review.** The updated 320 px lesson captures follow the beta reference's Home and title placement, compact pronunciation pill, large centered writing grid, full-width Next button, and secondary Already Know action. The screen also shows the actual assigned card count, retains section navigation for rewind, and offers an on-demand sentence when the pinned curriculum has one. [Simplified Pinyin 车 with the example collapsed](docs/evidence/p3-a/simplified-teaching.png), [Traditional Zhuyin 車 with the example open](docs/evidence/p3-a/traditional-teaching.png), and [Traditional 兒 without an example](docs/evidence/p3-a/optional-example-absent.png).
+
+**Curriculum gap.** P2's queue includes supporting characters such as 兒 that have approved readings and glosses but no reviewed compound links. Learn omits the empty list for these assignments. Compound coverage for every assignable card requires reviewed curriculum additions or a decision to narrow assignment eligibility.
+
 **Stop gate:** Human review representative teaching cards before continuing to recognition testing.
+
+The project owner authorized P3-B after the updated S13 captures were provided. The supporting-character compound coverage issue is still open.
 
 ---
 
@@ -814,6 +825,8 @@ The five phases in the overview are the only active planning units for the remai
 - Already Known items never appear.
 
 **Tests/evidence:** Exhaustive reducer tests including one-card and repeated-miss cases, keyboard/screen-reader interaction test.
+
+**P3-B verification.** The local reducer passed exhaustive reachable-state checks for decks of one to three cards and three-round checks for five and ten cards. PostgreSQL verified that Review uses the pinned bundle, excludes Already Known characters, and advances with one authenticated checkpoint whose retries respect rewind and stale revisions. Chromium walked both bundle sizes, exercised keyboard focus and accessible names, checked narrow layout and axe, verified deliberate playback, restarted after refresh and exit, retried a lost completion reply, and covered the empty bundle. All 107 repository tests and 14 browser checks passed, along with lint, typecheck, and the Vercel smoke build. The project owner accepted functionality and authorized P3-C, setting visual tweaks aside. Native screen-reader verification remains open. [Five-card front](docs/evidence/p3-b/five-card-front.png) and [ten-card reveal](docs/evidence/p3-b/ten-card-revealed.png).
 
 **Stop gate:** Review interaction pacing with the representative bundle size of 5 and 10.
 
@@ -849,7 +862,13 @@ The five phases in the overview are the only active planning units for the remai
 
 **Tests/evidence:** Span tests, lifecycle transaction test, end-to-end complete lesson, Gate D partial review.
 
+**P3-C verification.** Unit tests cover Unicode code point offsets, punctuation, repeated characters, prerequisites, and eligible sentence coverage. Disposable PostgreSQL verified pinned passages, authentication, rollback, canonical retries, lifecycle events, next-lesson queue priority, read-only completion, and Home's completed day. Chromium completed an ordinary lesson with the authored transit starting knowledge, toggled repeated characters by keyboard, verified 320 px layout and axe, retried a lost Finish response, and reopened the read-only summary. All 110 repository tests and 15 Chromium checks passed, along with typecheck, lint, and the Vercel smoke build. [In-context reading](docs/evidence/p3-c/context-reading.png) and [ordinary summary](docs/evidence/p3-c/ordinary-summary.png).
+
+**Curriculum coverage.** The reviewed transit week assumes some starting knowledge. Some real bundles, including the fresh five-card transit bundle, have no compatible reviewed sentences. Reading presents an empty state and still allows ordinary completion after Lock-In. Broader reviewed sentence coverage is needed to offer in-context practice for those bundles.
+
 **Stop gate:** Validate a complete ordinary 10–15 minute lesson with real fixture content.
+
+The project owner authorized P3-D after the ordinary lesson fixture and P3-C verification were provided.
 
 ---
 
@@ -880,6 +899,8 @@ The five phases in the overview are the only active planning units for the remai
 - Gate D passes the full core learning loop.
 
 **Tests/evidence:** Boundary/idempotency tests and ordinary-versus-achievement browser paths.
+
+**P3-D verification.** The final transit milestone was recorded only on Saturday Finish in the six-day fixture. PostgreSQL also verified rollback, concurrent receipt replay, retained rank and lesson history after reordering, and the Finish boundary when the last required character was marked Already Know. Chromium verified that the summary requires Continue, an interrupted claim can be retried across refresh, an already presented achievement stays closed, and the reduced-motion view has no animation. The celebration sound requires an explicit action. All 112 repository tests and 16 Chromium checks passed, along with typecheck, lint, and the Vercel smoke build. [Milestone summary](docs/evidence/p3-d/milestone-summary.png) and [transit achievement](docs/evidence/p3-d/transit-achievement.png).
 
 **Stop gate:** Gate D acceptance before scaling practice/report features.
 
@@ -1140,6 +1161,7 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S04 | Done | [Closeout review](docs/reviews/s04-closeout.md); [verification](docs/evidence/s04/verification.md); [ADR-016](docs/decisions/016-s04-curriculum-publication.md); [ADR-017](docs/decisions/017-s04-pronunciation-delivery.md) | Next permitted action is the S05 contract pass with separate authorization. Wider curriculum production needs its own decision |
 | P1 | Done | Gate C passed on local Clerk and disposable PostgreSQL for both reviewed tracks. The flow covered interrupted setup, deterministic placement, eligible ranking, lost-response confirmation retry, second-tab routing, and protected Home. Database tests verified atomic rollback and immutable track and placement. | Shared rollout needs migrations 0007–0010, an active reviewed release, and signed webhook configuration with rate limiting. Traditional launch readiness is pending. |
 | P2 | Done | P2-A through P2-C passed locally. Both reviewed transit releases were activated on disposable PostgreSQL 17.12. Formatting, lint, typecheck, 95 repository tests, nine Chromium checks with the Clerk/API fixtures, and the Vercel build smoke test passed. | Shared rollout requires separate authorization and [receipt cleanup ownership](docs/decisions/011-s02-operation-idempotency.md). P3 owns teaching and the rest of the lesson mechanics. Settings owns later timezone edits. |
+| P3 | Done | [Gate D](#gate-d--core-learning-loop-accepted) accepted on 2026-12-25. All four checkpoints passed locally along with the six-day transit loop, 112 repository tests, 16 Chromium checks, typecheck, lint, and the Vercel smoke build. | Supporting-character compound coverage, compatible sentence coverage for fresh bundles, native screen-reader verification, and deferred visual tweaks remain open. Shared rollout requires separate authorization. |
 | S05 | Not started | — | — |
 | S06 | Not started | — | — |
 | S07 | Not started | — | — |
@@ -1148,10 +1170,10 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S10 | Not started | — | — |
 | S11 | Not started | — | — |
 | S12 | Not started | — | — |
-| S13 | Not started | — | — |
-| S14 | Not started | — | — |
-| S15 | Not started | — | — |
-| S16 | Not started | — | — |
+| S13 | Done | P3-A implementation and local verification are recorded above. The owner authorized P3-B. | Resolve the supporting-character compound gap. |
+| S14 | Done | Local reducer, PostgreSQL, and Chromium evidence above. The owner authorized P3-C. | Native screen-reader verification and deferred visual tweaks. |
+| S15 | Done | Both reviewed transit releases were activated locally. The automated end-to-end walkthrough used Simplified Mandarin. The owner authorized P3-D. | Narrow fixture sentence coverage remains open. |
+| S16 | Done | The six-day database loop and ordinary and achievement browser paths passed. The project owner accepted Gate D. | Shared rollout requires separate authorization. |
 | S17 | Not started | — | — |
 | S18 | Not started | — | — |
 | S19 | Not started | — | — |
