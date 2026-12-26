@@ -1,0 +1,2125 @@
+[
+  {
+    "id": "8838d1b026a5507b417eb6bd0ad48bc8cb73c49c8332f3b01502114961420226",
+    "key": "pronunciation/sha256/8838d1b026a5507b417eb6bd0ad48bc8cb73c49c8332f3b01502114961420226.mp3",
+    "bytes": 10718,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1248,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-tie3.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "tie3",
+    "prompt": "tie3",
+    "inputFingerprint": "561ad1534bacbf197da78cbe57e83b0d0ed61391faf181bff18f67f9493803ba",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-9435-primary"
+        }
+      ]
+    },
+    "targetText": "tie3",
+    "syllableOnly": true
+  },
+  {
+    "id": "9a2c654ce3f824ede94ee026d6b59538c0e5c1fbbc195e176685b4f0cae76d11",
+    "key": "pronunciation/sha256/9a2c654ce3f824ede94ee026d6b59538c0e5c1fbbc195e176685b4f0cae76d11.mp3",
+    "bytes": 8416,
+    "mimeType": "audio/mpeg",
+    "durationMs": 960,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-mian4.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "mian4",
+    "prompt": "mian4",
+    "inputFingerprint": "a87aaa1de17e6adc3171d75ecc4a7265f495b51d0e540e556b2446a3786b817b",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-9762-primary"
+        }
+      ]
+    },
+    "targetText": "mian4",
+    "syllableOnly": true
+  },
+  {
+    "id": "36d14eb9a4587f566b5a6b89db01e27200267b14688ec66c158d88b1c0744bec",
+    "key": "pronunciation/sha256/36d14eb9a4587f566b5a6b89db01e27200267b14688ec66c158d88b1c0744bec.mp3",
+    "bytes": 9564,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1104,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-er2.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "er2",
+    "prompt": "er2",
+    "inputFingerprint": "ec16f7339b63c894b78e4d52eba7257598df47da508227106ee00897cc0d3433",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5152-primary"
+        }
+      ]
+    },
+    "targetText": "er2",
+    "syllableOnly": true
+  },
+  {
+    "id": "8eec7f0c73332a6f47456d93dd0869c1c5a022f09e72a0a2df95e63e2ddb6117",
+    "key": "pronunciation/sha256/8eec7f0c73332a6f47456d93dd0869c1c5a022f09e72a0a2df95e63e2ddb6117.mp3",
+    "bytes": 8798,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1008,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-jin1.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "jin1",
+    "prompt": "jin1",
+    "inputFingerprint": "c30393fd8ed17230768c4f5292fc6594e7707b1fd4f437fbcfb01cfc6d4064af",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4eca-primary"
+        }
+      ]
+    },
+    "targetText": "jin1",
+    "syllableOnly": true
+  },
+  {
+    "id": "a53868781fd6b1a0b5daf79e11de1177ff37b8ea1872553da8ad6d10e8596cdf",
+    "key": "pronunciation/sha256/a53868781fd6b1a0b5daf79e11de1177ff37b8ea1872553da8ad6d10e8596cdf.mp3",
+    "bytes": 8416,
+    "mimeType": "audio/mpeg",
+    "durationMs": 960,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-gong1.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "gong1",
+    "prompt": "gong1",
+    "inputFingerprint": "4b0d7531abeaabc74c0579ad5321f888fa06c81848b696b6f63a2e60f1cc917d",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-516c-primary"
+        }
+      ]
+    },
+    "targetText": "gong1",
+    "syllableOnly": true
+  },
+  {
+    "id": "54b6ff4ea4fe8f83dd5cf8e84788490d0729be514df24c4067bab6dfe157f229",
+    "key": "pronunciation/sha256/54b6ff4ea4fe8f83dd5cf8e84788490d0729be514df24c4067bab6dfe157f229.mp3",
+    "bytes": 8800,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1008,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-gong4.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "gong4",
+    "prompt": "gong4",
+    "inputFingerprint": "d7748454ea315d3a9ad1325026fe537f06e54ebe180baff1290a8b554755c30c",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5171-primary"
+        }
+      ]
+    },
+    "targetText": "gong4",
+    "syllableOnly": true
+  },
+  {
+    "id": "a82bd28b7ebcb8d2eaf5f39a75c94ba38e83e0f143922f4a5cddcea390db189b",
+    "key": "pronunciation/sha256/a82bd28b7ebcb8d2eaf5f39a75c94ba38e83e0f143922f4a5cddcea390db189b.mp3",
+    "bytes": 9948,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1152,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-qi4.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "qi4",
+    "prompt": "qi4",
+    "inputFingerprint": "6adef674370c6c7fdc37e471a8a2b6712c59b2e5c8e8e4a3498e88ecb5e4a1a8",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-6c7d-primary"
+        }
+      ]
+    },
+    "targetText": "qi4",
+    "syllableOnly": true
+  },
+  {
+    "id": "3c9fbc3a7e7caecb595f80150a19d7be19f3e21060b28c97c438f853449bb170",
+    "key": "pronunciation/sha256/3c9fbc3a7e7caecb595f80150a19d7be19f3e21060b28c97c438f853449bb170.mp3",
+    "bytes": 9568,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1104,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-hang2.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "hang2",
+    "prompt": "hang2",
+    "inputFingerprint": "6e220beda0f4e4a6666336fbeb89c6b371b8b3981fc1ce2ca0b4c320143b7738",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-884c-primary"
+        }
+      ]
+    },
+    "targetText": "hang2",
+    "syllableOnly": true
+  },
+  {
+    "id": "07871948802383acf64b718afef207a760a9b6f8b056562c1878220c17d7740d",
+    "key": "pronunciation/sha256/07871948802383acf64b718afef207a760a9b6f8b056562c1878220c17d7740d.mp3",
+    "bytes": 9950,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1152,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-yin2.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "yin2",
+    "prompt": "yin2",
+    "inputFingerprint": "57f5246a1750a03532edbd8313309f30afdb06e11b9198c8f4101750c80c2119",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-9280-primary"
+        }
+      ]
+    },
+    "targetText": "yin2",
+    "syllableOnly": true
+  },
+  {
+    "id": "d4c9af22af657fe004f0e58903f5b81d985a89a99e27500c0d67d12c0489e92c",
+    "key": "pronunciation/sha256/d4c9af22af657fe004f0e58903f5b81d985a89a99e27500c0d67d12c0489e92c.mp3",
+    "bytes": 10332,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1200,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/syllabs/cmn-li3.mp3",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "chen-wang",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "li3",
+    "prompt": "li3",
+    "inputFingerprint": "d62a96ab578a597d6bb0ecb7ab7d07f5ef8c674dbee626674de8c440984a8b4d",
+    "sourceId": "audio-cmn-syllables",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-674e-primary"
+        }
+      ]
+    },
+    "targetText": "li3",
+    "syllableOnly": true
+  },
+  {
+    "id": "91b945d50bd3aead8c329835076d4b3c382ec89ec46097093b10a1f27247448c",
+    "key": "pronunciation/sha256/91b945d50bd3aead8c329835076d4b3c382ec89ec46097093b10a1f27247448c.mp3",
+    "bytes": 10239,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1280,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/hugolpz/audio-cmn/blob/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/64k/hsk/cmn-%E8%A1%8C%E6%9D%8E.mp3",
+    "attribution": "Yue Tan, Nicolas Vion and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "providerOrSpeaker": "yue-tan",
+    "voiceVersion": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "numbered": "li5",
+    "prompt": "行李",
+    "inputFingerprint": "a825fa29ce7af2f0e0ebcbc34d2af25bc29bc1b1ddeb8eb0ec306627d8de6504",
+    "sourceId": "audio-cmn-context",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-674e-luggage"
+        }
+      ]
+    },
+    "targetText": "李",
+    "contextualOverride": "Use the final syllable in the recorded word for luggage."
+  },
+  {
+    "id": "df08b447c5aabd065570a0f84266b9701d2f27000fc2482c78228344e06aa5f6",
+    "key": "pronunciation/sha256/df08b447c5aabd065570a0f84266b9701d2f27000fc2482c78228344e06aa5f6.mp3",
+    "bytes": 12583,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1000,
+    "source": "licensed-recording",
+    "originUrl": "https://commons.wikimedia.org/wiki/File:Zh-ch%C4%93.ogg",
+    "originLocator": "audio/shtooka_balm_hsk1/che1_车.flac",
+    "originalSha256": "bcf20b53c84ecb671091f8114e0382e9c5b5ad9a1358df87bfa44c64747b3835",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "車",
+    "numbered": "che1",
+    "prompt": "车",
+    "inputFingerprint": "4c4b45ea87a62cef49e937c62dbcae826dd34f04325a59517aebd112fc04aa9b",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:55:46.072Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-8eca-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "e92e6f9fab375667a178ae8235a93fd69e9d6da0f6abd0008b3c2c84212597e2",
+    "key": "pronunciation/sha256/e92e6f9fab375667a178ae8235a93fd69e9d6da0f6abd0008b3c2c84212597e2.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://commons.wikimedia.org/wiki/File:Zh-d%C3%A0o.ogg",
+    "originLocator": "audio/shtooka_balm_hsk1/dao4_到.flac",
+    "originalSha256": "b5f3bea7145d3fa88ff4ba1ee31b392efebd8ac3f9056b10379f09bec93df257",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "到",
+    "numbered": "dao4",
+    "prompt": "到",
+    "inputFingerprint": "dd6401e319ae585a396d130e16d8b7fedf9b8f6969cb6dc1a9cb345f1ff8e54e",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5230-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "45698266f704cb0c416078973ff96474bc649a37bfdd4ffb3fecb239bfb3ed91",
+    "key": "pronunciation/sha256/45698266f704cb0c416078973ff96474bc649a37bfdd4ffb3fecb239bfb3ed91.mp3",
+    "bytes": 9448,
+    "mimeType": "audio/mpeg",
+    "durationMs": 750,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/shang4_上.flac",
+    "originalSha256": "40345385e5660a3d1c13d55647a6d0fc8e20fbf0399cae55e6114f1b1617fa55",
+    "processing": "highpass=f=60,volume=-4.5dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "上",
+    "numbered": "shang4",
+    "prompt": "上",
+    "inputFingerprint": "be76a96c4a99221594ab7e79070e23ee21b216c91263fdce3c318e6c678b6e37",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4e0a-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "3648d8da6767bff39e0676b0e1ef929e293c364df526c6a046fc83007169fcfd",
+    "key": "pronunciation/sha256/3648d8da6767bff39e0676b0e1ef929e293c364df526c6a046fc83007169fcfd.mp3",
+    "bytes": 11956,
+    "mimeType": "audio/mpeg",
+    "durationMs": 950,
+    "source": "licensed-recording",
+    "originUrl": "https://commons.wikimedia.org/wiki/File:Zh-m%C3%A9n.ogg",
+    "originLocator": "audio/shtooka_balm_hsk1/men2_门.flac",
+    "originalSha256": "81e83f84a70b1538df3181e70a977a01050c658d3b566f76d91fbf10b6b7b839",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "門",
+    "numbered": "men2",
+    "prompt": "门",
+    "inputFingerprint": "ca4dae2c6acba0afb10a14791d5dab1b51903346492cb7f5901b25e36e8e784b",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-9580-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "f2ce4dd7b442e02f45150362b4efa3712c78acb094c4ddbe546c0963e8bd28ec",
+    "key": "pronunciation/sha256/f2ce4dd7b442e02f45150362b4efa3712c78acb094c4ddbe546c0963e8bd28ec.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://commons.wikimedia.org/wiki/File:Zh-k%C4%81i.ogg",
+    "originLocator": "audio/shtooka_balm_hsk1/kai1_开.flac",
+    "originalSha256": "6f01674335212b188f25a392da83e3d12d3e5d1fb86ca8525ea2fba7b12c9643",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "開",
+    "numbered": "kai1",
+    "prompt": "开",
+    "inputFingerprint": "f343f6ba41d970e8c11152fdd1e3b9de164267aca6cf0ecb2e6617cc99dde3b4",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-958b-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "a8be79e1caf2dd734eafebfeefb575c67005b2df070cc7a2b53ebcef7fe7dc16",
+    "key": "pronunciation/sha256/a8be79e1caf2dd734eafebfeefb575c67005b2df070cc7a2b53ebcef7fe7dc16.mp3",
+    "bytes": 8821,
+    "mimeType": "audio/mpeg",
+    "durationMs": 700,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/xia4_下.flac",
+    "originalSha256": "c8e7ca6015370c7723a75f26ada5c9abaada900d0fe75aa92b07e202acfbcd2f",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "下",
+    "numbered": "xia4",
+    "prompt": "下",
+    "inputFingerprint": "dd7c4bd740ea6ead83e9e393ad72cdd1337ccb20af47d5440ed7b5b9e9f9ff35",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4e0b-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "8c4d3edfcbd6f5c6d6db010ae681fe2a6e08230f2ba63bddb4fff68d1cd1b132",
+    "key": "pronunciation/sha256/8c4d3edfcbd6f5c6d6db010ae681fe2a6e08230f2ba63bddb4fff68d1cd1b132.mp3",
+    "bytes": 10702,
+    "mimeType": "audio/mpeg",
+    "durationMs": 850,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/chu1_出.flac",
+    "originalSha256": "8b37b56c01ab9d5e1393a5357b622fa5f6532d0113e201f030729dbdbeea5578",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "出",
+    "numbered": "chu1",
+    "prompt": "出",
+    "inputFingerprint": "487393466662a7b3cba5df8d3115136cb423fecdecbee3da981f0ff6fa618db6",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-51fa-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "08c2690e87d7a873e3ce46d458d185d61406cedb76b943ace5a51955488f8b0f",
+    "key": "pronunciation/sha256/08c2690e87d7a873e3ce46d458d185d61406cedb76b943ace5a51955488f8b0f.mp3",
+    "bytes": 13837,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1100,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/kou3_口.flac",
+    "originalSha256": "0d04d0f8976d5c16adcfd12c2ffd8cadc66687233ec6bee6afacbca9fd468f0b",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-55,volume=-5.5dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "口",
+    "numbered": "kou3",
+    "prompt": "口",
+    "inputFingerprint": "3abe31d6ca6751d51b979759439a494239db2233c085a3f929b36788f8d95508",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-53e3-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "57432fdab88a8c800028d72d58d0ccd6495a9e74b624f027a5334cac56dfb93a",
+    "key": "pronunciation/sha256/57432fdab88a8c800028d72d58d0ccd6495a9e74b624f027a5334cac56dfb93a.mp3",
+    "bytes": 9448,
+    "mimeType": "audio/mpeg",
+    "durationMs": 750,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/jin4_进.flac",
+    "originalSha256": "be72f878cec3e43fb19b4e42c5aa9cbdc0d5aaf377db8cbcb9ff0c1a0b6b9518",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "進",
+    "numbered": "jin4",
+    "prompt": "进",
+    "inputFingerprint": "b21d25c76bd9c8c0fb2f1092a63074da378eae48f7dd54eaa25324dc268b6360",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-9032-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "05df8fccad2f6cfa95ae1cdc507276d919ffba8d6aec9a527080fdffb52ddb56",
+    "key": "pronunciation/sha256/05df8fccad2f6cfa95ae1cdc507276d919ffba8d6aec9a527080fdffb52ddb56.mp3",
+    "bytes": 9448,
+    "mimeType": "audio/mpeg",
+    "durationMs": 750,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/hou4_后.flac",
+    "originalSha256": "a4cb12b55455e3c2ef051a340a8d742103255879801bad9787167c9658425e21",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "後",
+    "numbered": "hou4",
+    "prompt": "后",
+    "inputFingerprint": "baa1ef137c3c8a18237a31535e427455e27c533a2d21b46545a823d4302527fd",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5f8c-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "6b743ad422ae7e6f5960a37a0afd180b196d345455bd615a0c4f9037bf85f1bd",
+    "key": "pronunciation/sha256/6b743ad422ae7e6f5960a37a0afd180b196d345455bd615a0c4f9037bf85f1bd.mp3",
+    "bytes": 12583,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1000,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/zuo3_左.flac",
+    "originalSha256": "d8eb931cdaf9fffeceb2e2540600c7aba44196142ad4a09f314738bdc559c16c",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "左",
+    "numbered": "zuo3",
+    "prompt": "左",
+    "inputFingerprint": "ba1314fd5fe9497aca68c2aef9556156239a52c607753e569bece88f41262ec9",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5de6-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "30b342eb3f386e2f9b78ee866a4a41006ff8bd8a13ab480d35b79cc2bd715f31",
+    "key": "pronunciation/sha256/30b342eb3f386e2f9b78ee866a4a41006ff8bd8a13ab480d35b79cc2bd715f31.mp3",
+    "bytes": 9448,
+    "mimeType": "audio/mpeg",
+    "durationMs": 750,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/you4_右.flac",
+    "originalSha256": "25ef4a607c489d29742761921028e83985b3c072c60e833c44eabd70be38e321",
+    "processing": "highpass=f=60,volume=-5.4dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "右",
+    "numbered": "you4",
+    "prompt": "右",
+    "inputFingerprint": "baff9a9f85299eca6cedfd4600a0149c9e818f05a890ddc569d7a212ee35ee7c",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-53f3-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "e3af79cf09fb35989d1d1f4c9adafab4421b8d4863508c537b3a1f45fd47e411",
+    "key": "pronunciation/sha256/e3af79cf09fb35989d1d1f4c9adafab4421b8d4863508c537b3a1f45fd47e411.mp3",
+    "bytes": 11956,
+    "mimeType": "audio/mpeg",
+    "durationMs": 950,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/bian1_边.flac",
+    "originalSha256": "49a94f4b3a975a97381b34e7c26614cca2885f1b19bdf40e8faa9149244cb155",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-54,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "邊",
+    "numbered": "bian1",
+    "prompt": "边",
+    "inputFingerprint": "4356b0f0ac8c420465cb115bb6ad32399bd4861f580292e17781e66e8933724b",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-908a-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "0b0b2d809769f7db535a957084e7fe1c2c950296d9512fd2ca8ed6eb6ef945f7",
+    "key": "pronunciation/sha256/0b0b2d809769f7db535a957084e7fe1c2c950296d9512fd2ca8ed6eb6ef945f7.mp3",
+    "bytes": 11329,
+    "mimeType": "audio/mpeg",
+    "durationMs": 900,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/zou3_走.flac",
+    "originalSha256": "ed177adbd58e24e80afbc9dfd2405bbfb0dfbb1e63cd07e0166da648dc98792a",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "走",
+    "numbered": "zou3",
+    "prompt": "走",
+    "inputFingerprint": "984c35457f2fa6dba3341222c06a904d4242309ab2c3bb6e47914272f905c9b8",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-8d70-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "67b080b4f98ba4fcbf4e3685072fc8d5b71af57460f92e6b454431a3d3776b7e",
+    "key": "pronunciation/sha256/67b080b4f98ba4fcbf4e3685072fc8d5b71af57460f92e6b454431a3d3776b7e.mp3",
+    "bytes": 13837,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1100,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/lu4_路.flac",
+    "originalSha256": "f0b5136c5f3d2c1195996b837959d3bbbfaa3347eb0086e9fc90bc1222627cf2",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "路",
+    "numbered": "lu4",
+    "prompt": "路",
+    "inputFingerprint": "fe4dd4447d17285010891d15edaf724feb17c7a336c191f04fc73d62ae1394c4",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-8def-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "c0cb5538672d8e7534067a34c831e55fbd92ba025e6f78cb15fbbb83e1c497d9",
+    "key": "pronunciation/sha256/c0cb5538672d8e7534067a34c831e55fbd92ba025e6f78cb15fbbb83e1c497d9.mp3",
+    "bytes": 8821,
+    "mimeType": "audio/mpeg",
+    "durationMs": 700,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/di4_地.flac",
+    "originalSha256": "5720985f322cc481b46e613d2691c1c80704cd58ca817697573aea8353a01a30",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-55,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "地",
+    "numbered": "di4",
+    "prompt": "地",
+    "inputFingerprint": "5d9a1138a16524e928a44a1c276fa1fc2c4f6f316ba1fbcefc7c739aad271616",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5730-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "7408e9bc782137609f1de6ca00faa8765aa79a1c5ec697ea3dd075d94d76a6c3",
+    "key": "pronunciation/sha256/7408e9bc782137609f1de6ca00faa8765aa79a1c5ec697ea3dd075d94d76a6c3.mp3",
+    "bytes": 8821,
+    "mimeType": "audio/mpeg",
+    "durationMs": 700,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/zhan4_站.flac",
+    "originalSha256": "34a4b43760e14ec48f7566cf58b40a20cdd2cc190ddc4d29bc07e800ef032922",
+    "processing": "highpass=f=60,volume=-4.7dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "站",
+    "numbered": "zhan4",
+    "prompt": "站",
+    "inputFingerprint": "2ccc78eb2be80213d22d8ee4fd20f6be7fa5a4f88e42bd2f4cdfea45afb4a444",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-7ad9-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "6221adca543ab1210738dddf039ebf3037efc631fc5979bad7ccccbb1393600d",
+    "key": "pronunciation/sha256/6221adca543ab1210738dddf039ebf3037efc631fc5979bad7ccccbb1393600d.mp3",
+    "bytes": 10702,
+    "mimeType": "audio/mpeg",
+    "durationMs": 850,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/ci4_次.flac",
+    "originalSha256": "90e3a0eb05f563c614f68ae2b3aeebd2f89242557a3b752cf462777ac913502e",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "次",
+    "numbered": "ci4",
+    "prompt": "次",
+    "inputFingerprint": "f5e83b2a46a1b02b978fcd84328002813c3f5cdbfe28c5eda56d6e2bb1c2437e",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-6b21-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "2233e59d2d960c4760290113a9b126a4a066485f8d098cd838dbb533d26ec504",
+    "key": "pronunciation/sha256/2233e59d2d960c4760290113a9b126a4a066485f8d098cd838dbb533d26ec504.mp3",
+    "bytes": 13837,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1100,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/deng3_等.flac",
+    "originalSha256": "2e5b1a1d5d069c790ad9934a9022229cc9eb6a3c22cae9532eb664c5e197e984",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-52,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "等",
+    "numbered": "deng3",
+    "prompt": "等",
+    "inputFingerprint": "d4635fcb62f667197f4d6af3d4b0f7162b7a6a612fe8d737203d6d7b565f45c5",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-7b49-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "c2490e91f2c01dc162b3275974d0847b15512f1f80224224f4b6c4304ea50843",
+    "key": "pronunciation/sha256/c2490e91f2c01dc162b3275974d0847b15512f1f80224224f4b6c4304ea50843.mp3",
+    "bytes": 14464,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1150,
+    "source": "licensed-recording",
+    "originUrl": "https://commons.wikimedia.org/wiki/File:Zh-m%C7%8Ei.ogg",
+    "originLocator": "audio/shtooka_balm_hsk1/mai3_买.flac",
+    "originalSha256": "2087aaf3a55782b0be9cbebfa1b0dacb61723cfadb32a747820317bf659ccd33",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-5.8dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "買",
+    "numbered": "mai3",
+    "prompt": "买",
+    "inputFingerprint": "41360207c184963c12840678bb4f80c37a18f892a2771e5eaeea245f42bda906",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-8cb7-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cf96ca572433eeb2207f4d94553139a052c3bf0d6d672450146d0e586650d2d9",
+    "key": "pronunciation/sha256/cf96ca572433eeb2207f4d94553139a052c3bf0d6d672450146d0e586650d2d9.mp3",
+    "bytes": 9448,
+    "mimeType": "audio/mpeg",
+    "durationMs": 750,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/piao4_票.flac",
+    "originalSha256": "51778ba4823d5e02b2e421cfe9a36528837b3b31446308245796bad2509d02ad",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "票",
+    "numbered": "piao4",
+    "prompt": "票",
+    "inputFingerprint": "55163f35a89e442cc385ed38f0484f945ece1b7873a718e804ff3f14ef94912f",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-7968-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "4dba3d948beb7eaa8b00a6eb2d63ffa4d302102fa6f525277f973392dabcc01b",
+    "key": "pronunciation/sha256/4dba3d948beb7eaa8b00a6eb2d63ffa4d302102fa6f525277f973392dabcc01b.mp3",
+    "bytes": 12583,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1000,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/qian2_钱.flac",
+    "originalSha256": "2b852befa9c15e4d3068b607cbec6540fa5efcc8cc46675f2b5a012ea556bfaf",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-52,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "錢",
+    "numbered": "qian2",
+    "prompt": "钱",
+    "inputFingerprint": "65541bcd456637cf7a615038a1cedc0694ecd0f7abf5e25ec5982cbe4dbad760",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-9322-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "e30420fca601999b5f7af543ac0e463c2e9d879dacb87b8c3ce0aa552fdab51d",
+    "key": "pronunciation/sha256/e30420fca601999b5f7af543ac0e463c2e9d879dacb87b8c3ce0aa552fdab51d.mp3",
+    "bytes": 10702,
+    "mimeType": "audio/mpeg",
+    "durationMs": 850,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/duo1_多.flac",
+    "originalSha256": "dd8b9202f86712762839cc8f8ffffd46a633e9651f34cf02167a5b24129c71a0",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "多",
+    "numbered": "duo1",
+    "prompt": "多",
+    "inputFingerprint": "b5053e336443fa1d0d14bbbd9328119d5d76cfe50d0dcea3e4696bc4b0a471a2",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-591a-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "272e6b8b9fd38f666673d3082005d2351d5cda6a79d082998d962ce4ad78737e",
+    "key": "pronunciation/sha256/272e6b8b9fd38f666673d3082005d2351d5cda6a79d082998d962ce4ad78737e.mp3",
+    "bytes": 17912,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1450,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/shao3_少.flac",
+    "originalSha256": "31b11c92fb0b631777c34a6495e7140dfbb2c38fd748aa6623ed689ad2b56586",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-47,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "少",
+    "numbered": "shao3",
+    "prompt": "少",
+    "inputFingerprint": "ba9d17c5a48bb2553cecb05aa7895567d2c2cb61691f860119f5ca9186f40f03",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5c11-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "650a4134f9604a60cf8f3ebaccb1bb1a2ee40fa85b2903a9c48f4ff13ac5f793",
+    "key": "pronunciation/sha256/650a4134f9604a60cf8f3ebaccb1bb1a2ee40fa85b2903a9c48f4ff13ac5f793.mp3",
+    "bytes": 8821,
+    "mimeType": "audio/mpeg",
+    "durationMs": 700,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/zhe4_这.flac",
+    "originalSha256": "e0a38e049f0367bb6711bc81cc9369a1a876508329cbb9385440c5e6a455ef05",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "這",
+    "numbered": "zhe4",
+    "prompt": "这",
+    "inputFingerprint": "0ecccef51723b15ea3ac70e34d098f9d25f512edeb45e4c7463972f57708bdf0",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-9019-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "1b041615974eaef45f176a2646c8aaade68c107e5760a251e7d6c8d9160a765c",
+    "key": "pronunciation/sha256/1b041615974eaef45f176a2646c8aaade68c107e5760a251e7d6c8d9160a765c.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/na4_那.flac",
+    "originalSha256": "6c601abb18f41c1784b65749fbb51ab9c5facb5a6c90a4573a5d0520799b1420",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "那",
+    "numbered": "na4",
+    "prompt": "那",
+    "inputFingerprint": "a4b440dd27e057406aa85db54619a4faac2c382ec24e29138abfe4704fd3b158",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-90a3-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "6979cb8882ed13c487ce4e54f3462a28f0d75df3cd383db2fd7282c06c7db912",
+    "key": "pronunciation/sha256/6979cb8882ed13c487ce4e54f3462a28f0d75df3cd383db2fd7282c06c7db912.mp3",
+    "bytes": 14777,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1200,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/na3_哪.flac",
+    "originalSha256": "44aaa34698c1f1577991d32a3c50156083046094517d6f5e226d8988c39fe5c6",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-52,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "哪",
+    "numbered": "na3",
+    "prompt": "哪",
+    "inputFingerprint": "4d2c8e9a2a29330410ae09e403d43e216839a57feecc077b8d7901cfa94285c2",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-54ea-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "5214d424d2727ccf1292426db2b3bc66e2f292e54aa5d30b0095be525d17ff54",
+    "key": "pronunciation/sha256/5214d424d2727ccf1292426db2b3bc66e2f292e54aa5d30b0095be525d17ff54.mp3",
+    "bytes": 10702,
+    "mimeType": "audio/mpeg",
+    "durationMs": 850,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/qu4_去.flac",
+    "originalSha256": "93f1d88c302825efb63d882d94638cf5605510b3f19f64344dd4185aba726722",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "去",
+    "numbered": "qu4",
+    "prompt": "去",
+    "inputFingerprint": "18dd3f62a941969bce4c44e7615890bb55fa5caa38a7af004dac58d3e52e49c7",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-53bb-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ac470308dc6408508ad9a7e728629a8f587d54327de0ab7bcf65e1068c6ef81e",
+    "key": "pronunciation/sha256/ac470308dc6408508ad9a7e728629a8f587d54327de0ab7bcf65e1068c6ef81e.mp3",
+    "bytes": 10702,
+    "mimeType": "audio/mpeg",
+    "durationMs": 850,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/hui2_回.flac",
+    "originalSha256": "5a33837af66e31f503c34c11861f06ac5c0ec6f394301109264282559fd60b40",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "回",
+    "numbered": "hui2",
+    "prompt": "回",
+    "inputFingerprint": "2e9ef74b109034bd2c8897f01aa60cb7445041c197b3deef9f54fb7f124ffb3a",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-56de-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cd9ed070cd3b5e5794e936eb952e815dedaa2935394291508d9552674c8d35d6",
+    "key": "pronunciation/sha256/cd9ed070cd3b5e5794e936eb952e815dedaa2935394291508d9552674c8d35d6.mp3",
+    "bytes": 7567,
+    "mimeType": "audio/mpeg",
+    "durationMs": 600,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/le5_了.flac",
+    "originalSha256": "492491c88946da560865516bdf8c59e0dfb755a36bdcbf125f6f5507275fb127",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-53,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "了",
+    "numbered": "le5",
+    "prompt": "了",
+    "inputFingerprint": "e93443dc2fba7db510aca827d3bc66c32cafba0f933e3eb04f03519a234b0287",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4e86-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "16bd165000fc194fc6a74001703b31b896ba04c7bfad08c4266f3f6d838c0283",
+    "key": "pronunciation/sha256/16bd165000fc194fc6a74001703b31b896ba04c7bfad08c4266f3f6d838c0283.mp3",
+    "bytes": 14464,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1150,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/qing3_请.flac",
+    "originalSha256": "36e6c0d1e534906d31def294b53ca69364170812a7d89b61c2d13b8d60e75271",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-52,volume=-5.8dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "請",
+    "numbered": "qing3",
+    "prompt": "请",
+    "inputFingerprint": "1760eabdf2c92fb649d7e028ce8801d181e41c79503bc16d180caae0ed035574",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-8acb-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "11c45027cdd3c514c48cc270e1687b598e42ace4035bf4f8ea3e2112413207a9",
+    "key": "pronunciation/sha256/11c45027cdd3c514c48cc270e1687b598e42ace4035bf4f8ea3e2112413207a9.mp3",
+    "bytes": 12583,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1000,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/cong2_从.flac",
+    "originalSha256": "2d44629181f27fd69c36ce4feefaa7375e8126bd8c81a8f551dd76bbb04b09cd",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-55,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "從",
+    "numbered": "cong2",
+    "prompt": "从",
+    "inputFingerprint": "e11a3574f25af1121f1ea7e8153ed48525dcd91679fda7f8b3994211f8a6e952",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5f9e-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "8351eb011e5cf63e9dfdace90cf436f8123b3b9d2186ba967ea75e4cc1c6f3f3",
+    "key": "pronunciation/sha256/8351eb011e5cf63e9dfdace90cf436f8123b3b9d2186ba967ea75e4cc1c6f3f3.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/qian2_前.flac",
+    "originalSha256": "41de60c276259e878bd0336201ff3afa0a78d24a50e22b088416154662f4b20b",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "前",
+    "numbered": "qian2",
+    "prompt": "前",
+    "inputFingerprint": "7b10a531e3654b52b61a2548d8a013fb8754270ad38df9c3b2f902134e7f1145",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-524d-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "59cbf02d513a10c7f95c157ea611aad311c8639e53d847dcfdef8a5dba67b108",
+    "key": "pronunciation/sha256/59cbf02d513a10c7f95c157ea611aad311c8639e53d847dcfdef8a5dba67b108.mp3",
+    "bytes": 12583,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1000,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/wang3_往.flac",
+    "originalSha256": "bb5089c07b85863ea28c61631ac764959e5b77b88f08908f50102fca5d555c63",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "往",
+    "numbered": "wang3",
+    "prompt": "往",
+    "inputFingerprint": "f70d291bf2989ea3f59485d440d5d328f02201bee580dc287ffb23df5660d15a",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5f80-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "4313479a3cd68a44ce53cc786abe82bed799332818b557a6a3b2586144081843",
+    "key": "pronunciation/sha256/4313479a3cd68a44ce53cc786abe82bed799332818b557a6a3b2586144081843.mp3",
+    "bytes": 14464,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1150,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/you3_有.flac",
+    "originalSha256": "40a3d48d36415b2eb9d4a2d37a3900e9f5285144a4b2823ce1efb3d0eb01e188",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "有",
+    "numbered": "you3",
+    "prompt": "有",
+    "inputFingerprint": "9268c3610bb0fb7471dbd1cf75fd27574e1a906baf7e731bc762714cc0f9f0ae",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-6709-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "f6298987c872e690a0be395f740ee0e1548af4b48931b2d5945369a7ca0510ab",
+    "key": "pronunciation/sha256/f6298987c872e690a0be395f740ee0e1548af4b48931b2d5945369a7ca0510ab.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/yi1_一.flac",
+    "originalSha256": "d7c44013d2fd48cc8b4769c91666baee9b35c9413629e75a3827a3524967a3b4",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "一",
+    "numbered": "yi1",
+    "prompt": "一",
+    "inputFingerprint": "79c3765f217c14aac006483f05b24e13f873614c00667db464b73a65d88f2319",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4e00-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "0c61f15366d251ef2ce05fd3716bf8c803390f85581be2ab171ee671d6eb7770",
+    "key": "pronunciation/sha256/0c61f15366d251ef2ce05fd3716bf8c803390f85581be2ab171ee671d6eb7770.mp3",
+    "bytes": 11956,
+    "mimeType": "audio/mpeg",
+    "durationMs": 950,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/tiao2_条.flac",
+    "originalSha256": "10fc079c00856f81924efc04f24b700849a721194ce116927806a44c9eddb8ce",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-52,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "條",
+    "numbered": "tiao2",
+    "prompt": "条",
+    "inputFingerprint": "526e757ae1e1606cc5d10a015dfa9f8c7973282a3caaa8bfa5220b7bd892abf4",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-689d-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "a16e1f9b494575681e50abdae1296b9b44f6c5e637dc8177a3f254acac2993fa",
+    "key": "pronunciation/sha256/a16e1f9b494575681e50abdae1296b9b44f6c5e637dc8177a3f254acac2993fa.mp3",
+    "bytes": 14464,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1150,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/ni3_你.flac",
+    "originalSha256": "18796828002042d9333f81e0647c21b75f6df257ab23493b07485bfe84ba2f2d",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-54,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "你",
+    "numbered": "ni3",
+    "prompt": "你",
+    "inputFingerprint": "28fdb915819292177ff0519e07119dc3d59e9471f47a5bee70fdd3289fd1075e",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4f60-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "5c6c75b4d92d88be3f82afd4d1377a4051c35e9aeb49dee0e8bd51f551d92ee6",
+    "key": "pronunciation/sha256/5c6c75b4d92d88be3f82afd4d1377a4051c35e9aeb49dee0e8bd51f551d92ee6.mp3",
+    "bytes": 9448,
+    "mimeType": "audio/mpeg",
+    "durationMs": 750,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/ma5_吗.flac",
+    "originalSha256": "47f95751ce5e6348b58e1ba9dec3f0b4881bb0a44f8fb9eb55302687ba508dbf",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-55,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "嗎",
+    "numbered": "ma5",
+    "prompt": "吗",
+    "inputFingerprint": "2bbdf9ed67a7e8df5804623dcdc58191906369010c18d5a3454e85565ab4b5cd",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-55ce-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "999d7e6ef267025de7f0a86899676f2adcee67856231eafa2be3820a431df772",
+    "key": "pronunciation/sha256/999d7e6ef267025de7f0a86899676f2adcee67856231eafa2be3820a431df772.mp3",
+    "bytes": 11956,
+    "mimeType": "audio/mpeg",
+    "durationMs": 950,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/wo3_我.flac",
+    "originalSha256": "47d315172ca682567f36fe19a6ac5362dc45f7b7af2bf9a3f74e45946012abba",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-48,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "我",
+    "numbered": "wo3",
+    "prompt": "我",
+    "inputFingerprint": "bbba6ef009947218f46b4b06bfdab1e806790c218f783dc06d3ce7c6f7199b8b",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-6211-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "1f762d167b6c017e174da9f77513a7380d9a03afb10fcba60bc4a4ef67841bea",
+    "key": "pronunciation/sha256/1f762d167b6c017e174da9f77513a7380d9a03afb10fcba60bc4a4ef67841bea.mp3",
+    "bytes": 8194,
+    "mimeType": "audio/mpeg",
+    "durationMs": 650,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/zai4_在.flac",
+    "originalSha256": "a0559a84371d73b7cc97880a175ed2d98e69bfaf52f2bb50619d7c7673706b3d",
+    "processing": "highpass=f=60,volume=-5.3dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "在",
+    "numbered": "zai4",
+    "prompt": "在",
+    "inputFingerprint": "396a91a9e50e4461888bb153a9a7d80d7c21083b15f6b534e82e6deeb39a089e",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5728-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "e9866f298ed82adee4ba9ac83aa8560981931a8eeb9e13dfb81d3e94d610c95f",
+    "key": "pronunciation/sha256/e9866f298ed82adee4ba9ac83aa8560981931a8eeb9e13dfb81d3e94d610c95f.mp3",
+    "bytes": 14777,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1200,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/mei3_每.flac",
+    "originalSha256": "30d347be88584a1ce3dbebc471a526b44f957e0673905e41e81d8ffb3f2e38be",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-52,volume=-5.2dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "每",
+    "numbered": "mei3",
+    "prompt": "每",
+    "inputFingerprint": "20375bfe69bd35847143114f2102aa6c468e68d39e4238a61793a9ce41a9b5d3",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-6bcf-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "569d07ef2c9129a482404d6c00d83c90530d34eb5201138ba6673723eff862bd",
+    "key": "pronunciation/sha256/569d07ef2c9129a482404d6c00d83c90530d34eb5201138ba6673723eff862bd.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/tian1_天.flac",
+    "originalSha256": "cbd205fd71121cdf25a6b5b3be58a1129a038f84f62543659341addc68fef5b2",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-54,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "天",
+    "numbered": "tian1",
+    "prompt": "天",
+    "inputFingerprint": "8be89d776dac47a5249c0d8cdd7292ec03ef53374bddf1b65a20641d90533c2f",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5929-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "f81106a7d317d306cabfc2136b60ff50aefd5d6efd7b7470a1a89bac2532a68a",
+    "key": "pronunciation/sha256/f81106a7d317d306cabfc2136b60ff50aefd5d6efd7b7470a1a89bac2532a68a.mp3",
+    "bytes": 8194,
+    "mimeType": "audio/mpeg",
+    "durationMs": 650,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/zuo4_坐.flac",
+    "originalSha256": "77f5afd601ffa606f89c5c9a20f8c5b48b8279839d80871e1049ba9c824a87c8",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "坐",
+    "numbered": "zuo4",
+    "prompt": "坐",
+    "inputFingerprint": "cb4372c0b98f5b4278024eec04d8ef400d5f24ed87e79044fed9efff6c411ed6",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5750-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fdfb50dfd675264929f4ab47830e566366ea09b1cb2533e57ff5be300b622aa6",
+    "key": "pronunciation/sha256/fdfb50dfd675264929f4ab47830e566366ea09b1cb2533e57ff5be300b622aa6.mp3",
+    "bytes": 12583,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1000,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/liang3_两.flac",
+    "originalSha256": "c1130898252bccc6b98b1de527f42821b4b7678bf156242c7f12d09eb496da92",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-54,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "兩",
+    "numbered": "liang3",
+    "prompt": "两",
+    "inputFingerprint": "1a9b46ca67e427f888f4af4de3d49d475102827984e8c0f584313a01c10d629d",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5169-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cba062ce06d1db3389b80d80f49e5986141f0f3ce427bcb45f04d0754d3ba7fb",
+    "key": "pronunciation/sha256/cba062ce06d1db3389b80d80f49e5986141f0f3ce427bcb45f04d0754d3ba7fb.mp3",
+    "bytes": 8194,
+    "mimeType": "audio/mpeg",
+    "durationMs": 650,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/ge4_个.flac",
+    "originalSha256": "251babd3cf98d5ebed7c015d766a61eda50ddae065396c628442c737da989f0a",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "個",
+    "numbered": "ge4",
+    "prompt": "个",
+    "inputFingerprint": "b080ee22160123c8e54c83ecb84114edd2fdf3e514f7d9c6ea72ac374fa0b268",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-500b-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "da760032391c1374f96ff93462b5526b8a6041988d417bd24b16e9cf83dee523",
+    "key": "pronunciation/sha256/da760032391c1374f96ff93462b5526b8a6041988d417bd24b16e9cf83dee523.mp3",
+    "bytes": 12583,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1000,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/ren2_人.flac",
+    "originalSha256": "e854c8bd4d950e16376ecde009b7d060422eaae775159a38e332cd52d7c76079",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "人",
+    "numbered": "ren2",
+    "prompt": "人",
+    "inputFingerprint": "748ec74be67a0a22b1e02ec2b9ca7c552b81cab52583744b737c64545c744721",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4eba-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "83fff81b912fd0bbaeaa64a85cdaea07d877d929289eb4eb98dd9b656b48d50e",
+    "key": "pronunciation/sha256/83fff81b912fd0bbaeaa64a85cdaea07d877d929289eb4eb98dd9b656b48d50e.mp3",
+    "bytes": 7567,
+    "mimeType": "audio/mpeg",
+    "durationMs": 600,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/de5_的.flac",
+    "originalSha256": "633b843fdea551cb8b12b77cc12b1e784d96f35b75966748d636d4e9e9114392",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "的",
+    "numbered": "de5",
+    "prompt": "的",
+    "inputFingerprint": "e2e727a044b6307ba487b6000a9c94e595823c2d3cc2f381403b86d0c53ff22f",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-7684-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b376b3109a69b58cc2f209e9fba8b21c963cc9cb5c132428530ad01ca3d8bf81",
+    "key": "pronunciation/sha256/b376b3109a69b58cc2f209e9fba8b21c963cc9cb5c132428530ad01ca3d8bf81.mp3",
+    "bytes": 8194,
+    "mimeType": "audio/mpeg",
+    "durationMs": 650,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/bu4_不.flac",
+    "originalSha256": "2d48a0d6c2234dae587e8ace47f9db07fca85996fffcc4c7e189f2db7fed62cf",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "不",
+    "numbered": "bu4",
+    "prompt": "不",
+    "inputFingerprint": "46b5ba8178ade63a898e2ae1733a21ca16dccfdf5ebe22ef4d4c5c51074d9b2e",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-4e0d-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "046436c56b45809af6c660dc6be545c62c3354acbb56a61eb8f925611f9b45b0",
+    "key": "pronunciation/sha256/046436c56b45809af6c660dc6be545c62c3354acbb56a61eb8f925611f9b45b0.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/jia1_家.flac",
+    "originalSha256": "4d71e26bdd9ded7ef3dcb718f7864a88f6fc92121d406e648bcaa5bfe333a789",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-54,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "家",
+    "numbered": "jia1",
+    "prompt": "家",
+    "inputFingerprint": "0e05de7a33bcbc4680eff36fceffbe692700372df8b3c1b947785ef55cead5a4",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5bb6-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "582b11ecc4a4968d5b0eafe15e966f4ed6eedcbbe931eaf68955ddba656b1445",
+    "key": "pronunciation/sha256/582b11ecc4a4968d5b0eafe15e966f4ed6eedcbbe931eaf68955ddba656b1445.mp3",
+    "bytes": 10075,
+    "mimeType": "audio/mpeg",
+    "durationMs": 800,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/shi4_是.flac",
+    "originalSha256": "c8da35cd6e5cb217b86ba757e05f67cd58ce16018ba373342416f3459262b9d8",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "是",
+    "numbered": "shi4",
+    "prompt": "是",
+    "inputFingerprint": "ffd46f3afdc66052fe1caa53b165486343dd69225c8e70599cb6bddb6ee95fcb",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-662f-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "a3c8f10bb292376580e30df4d6617c07609c0a5625b412f404048033eeda035a",
+    "key": "pronunciation/sha256/a3c8f10bb292376580e30df4d6617c07609c0a5625b412f404048033eeda035a.mp3",
+    "bytes": 9448,
+    "mimeType": "audio/mpeg",
+    "durationMs": 750,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/jiu4_就.flac",
+    "originalSha256": "7b745fc60339cd2998f36ae49ad1186f1d73b43421c85f17e5041209c30b74cb",
+    "processing": "highpass=f=60,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "就",
+    "numbered": "jiu4",
+    "prompt": "就",
+    "inputFingerprint": "6fd6ebbda32ba43c1a392553db11d8e8e0877b29c2d27e065960a1efc9598b05",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-5c31-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "0db395058fd6abcb3b1deb493c8da23dafdc95ee8afe0c1eb2b49221024352dd",
+    "key": "pronunciation/sha256/0db395058fd6abcb3b1deb493c8da23dafdc95ee8afe0c1eb2b49221024352dd.mp3",
+    "bytes": 13837,
+    "mimeType": "audio/mpeg",
+    "durationMs": 1100,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/li3_里.flac",
+    "originalSha256": "8ec82c4d7d305c9961adf87a101037000638a07423c9e8360db357249582c254",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "裡",
+    "numbered": "li3",
+    "prompt": "里",
+    "inputFingerprint": "9fa9d46773030c378d21469750347a5896bd095f0a9eaa8d9833364c11eca5ed",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-88e1-primary"
+        }
+      ]
+    }
+  },
+  {
+    "id": "596f9659569e5ab7da5cdc4d21492d8c4109c790f2af42136a496225ae0e7868",
+    "key": "pronunciation/sha256/596f9659569e5ab7da5cdc4d21492d8c4109c790f2af42136a496225ae0e7868.mp3",
+    "bytes": 11956,
+    "mimeType": "audio/mpeg",
+    "durationMs": 950,
+    "source": "licensed-recording",
+    "originUrl": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "originLocator": "audio/shtooka_balm_hsk1/xing2_行.flac",
+    "originalSha256": "b73025f971717496b26f88c672e8e680f0d73c52ba329842a52c70a09722f538",
+    "processing": "highpass=f=60,afftdn=nr=5:nf=-51,volume=-6dB; MP3 mono 44.1 kHz at 96 kbps; original timing",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "providerOrSpeaker": "wei-gao",
+    "voiceVersion": "shtooka-balm-hsk1-2006",
+    "modelVersion": "human-recording",
+    "locale": "cmn",
+    "targetText": "行",
+    "numbered": "xing2",
+    "prompt": "行",
+    "inputFingerprint": "dfdee57b5eb55a585723e9b15fa32c40239deee54f4bfca374bcceb174eb23fb",
+    "sourceId": "wei-gao-shtooka-hsk1",
+    "review": {
+      "status": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-24T22:58:02.938Z",
+      "uses": [
+        {
+          "kind": "reading",
+          "id": "han-884c-xing"
+        }
+      ]
+    }
+  }
+]

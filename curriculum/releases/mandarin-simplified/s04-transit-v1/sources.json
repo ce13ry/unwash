@@ -1,0 +1,126 @@
+[
+  {
+    "id": "unwash-s04-original-draft",
+    "title": "Unwash S04 lesson examples and sequence",
+    "publisher": "Unwash",
+    "version": "s04-transit-v1",
+    "accessedOn": "2026-12-24",
+    "rights": {
+      "status": "cleared",
+      "permittedUse": "Project owner approved publication of the original curriculum contributions in the repository and app.",
+      "evidenceRef": "s04-owner-content-rights-approval",
+      "channels": ["repository", "app"]
+    }
+  },
+  {
+    "id": "hsk-3-2025-11",
+    "title": "HSK 3.0 exam syllabus",
+    "publisher": "Center for Language Education and Cooperation",
+    "version": "2025-11",
+    "url": "https://download.chinesetest.cn/newhsk-site/Syllabus/H_DG_1110.pdf#page=1",
+    "locator": "Cover. Exact match to the current portal download remains unverified.",
+    "accessedOn": "2026-12-24",
+    "rights": {
+      "status": "reference-only",
+      "permittedUse": "Coverage reference. Reproduction or redistribution requires rights clearance."
+    }
+  },
+  {
+    "id": "hsk-legacy-outline",
+    "title": "Hanban six-level HSK introduction and Level 1 outline",
+    "publisher": "Hanban",
+    "version": "Legacy six-level outline; PDF undated",
+    "url": "https://www.chinesetest.cn/userfiles/file/dagang/hsk1.pdf",
+    "locator": "Printed pages 1–4.",
+    "accessedOn": "2026-12-24",
+    "rights": {
+      "status": "reference-only",
+      "permittedUse": "Reading scope reference for provisional comparison."
+    }
+  },
+  {
+    "id": "hsk-3-reading-1",
+    "title": "HSK 3.0 reading-character list, Level 1",
+    "publisher": "Center for Language Education and Cooperation; syllabus extract hosted by Institut Confuci Barcelona",
+    "version": "November 2025 syllabus",
+    "url": "https://www.confuciobarcelona.cat/sites/default/files/2026-09/caracteres-para-reconocer-hsk-1.pdf",
+    "locator": "Printed pp. 353–354",
+    "accessedOn": "2026-12-24",
+    "rights": {
+      "status": "reference-only",
+      "permittedUse": "Verify individual character coverage and cite the syllabus. No syllabus pages or full lists included."
+    }
+  },
+  {
+    "id": "hsk-3-reading-2",
+    "title": "HSK 3.0 reading-character list, Level 2",
+    "publisher": "Center for Language Education and Cooperation; syllabus extract hosted by Institut Confuci Barcelona",
+    "version": "November 2025 syllabus",
+    "url": "https://www.confuciobarcelona.cat/sites/default/files/2026-09/caracteres-para-reconocer-hsk-2.pdf",
+    "locator": "Printed p. 355",
+    "accessedOn": "2026-12-24",
+    "rights": {
+      "status": "reference-only",
+      "permittedUse": "Verify individual character coverage and cite the syllabus. No syllabus pages or full lists included."
+    }
+  },
+  {
+    "id": "hsk-3-reading-3",
+    "title": "HSK 3.0 reading-character list, Level 3",
+    "publisher": "Center for Language Education and Cooperation; syllabus extract hosted by Institut Confuci Barcelona",
+    "version": "November 2025 syllabus",
+    "url": "https://www.confuciobarcelona.cat/sites/default/files/2026-09/caracteres-para-reconocer-hsk-3.pdf",
+    "locator": "Printed pp. 356–357",
+    "accessedOn": "2026-12-24",
+    "rights": {
+      "status": "reference-only",
+      "permittedUse": "Verify individual character coverage and cite the syllabus. No syllabus pages or full lists included."
+    }
+  },
+  {
+    "id": "audio-cmn-syllables",
+    "title": "Audio-CMN Mandarin recordings",
+    "publisher": "Chen Wang and Hugo Pierre Lopez",
+    "version": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "url": "https://github.com/hugolpz/audio-cmn/tree/3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "accessedOn": "2026-12-24",
+    "attribution": "Chen Wang and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "rights": {
+      "status": "cleared",
+      "permittedUse": "Redistribution with attribution and the applicable ShareAlike terms.",
+      "evidenceRef": "audio-cmn-license",
+      "channels": ["repository", "public-media"]
+    }
+  },
+  {
+    "id": "audio-cmn-context",
+    "title": "Audio-CMN Mandarin recordings",
+    "publisher": "Yue Tan, Nicolas Vion and Hugo Pierre Lopez",
+    "version": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "url": "https://github.com/hugolpz/audio-cmn/tree/3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+    "accessedOn": "2026-12-24",
+    "attribution": "Yue Tan, Nicolas Vion and Hugo Pierre Lopez, Audio-CMN (2015), CC BY-SA 4.0",
+    "rights": {
+      "status": "cleared",
+      "permittedUse": "Redistribution with attribution and the applicable ShareAlike terms.",
+      "evidenceRef": "audio-cmn-license",
+      "channels": ["repository", "public-media"]
+    }
+  },
+  {
+    "id": "wei-gao-shtooka-hsk1",
+    "title": "Base Audio Libre de Mots Chinois",
+    "publisher": "Wei Gao and Nicolas Vion, Shtooka",
+    "version": "2006-10-29",
+    "url": "https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst#base-audo-libre-de-mots-chinois-shtooka-balm-hsk1",
+    "locator": "audio/shtooka_balm_hsk1 in the free cultural works archive",
+    "accessedOn": "2026-12-24",
+    "attribution": "Wei Gao and Nicolas Vion, Shtooka (2006) / CC BY 2.0 France",
+    "rights": {
+      "status": "cleared",
+      "permittedUse": "CC BY 2.0 France with attribution, license notice, and disclosure of changes.",
+      "evidenceRef": "shtooka-cc-by-fr",
+      "channels": ["repository", "public-media"]
+    }
+  }
+]

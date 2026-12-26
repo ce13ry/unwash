@@ -1,0 +1,652 @@
+[
+  {
+    "id": "han-8eca-primary",
+    "characterId": "han-8eca",
+    "sense": "vehicle",
+    "numbered": "che1",
+    "pinyin": "chē",
+    "zhuyin": "ㄔㄜ",
+    "audioId": "df08b447c5aabd065570a0f84266b9701d2f27000fc2482c78228344e06aa5f6",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5230-primary",
+    "characterId": "han-5230",
+    "sense": "arrive",
+    "numbered": "dao4",
+    "pinyin": "dào",
+    "zhuyin": "ㄉㄠˋ",
+    "audioId": "e92e6f9fab375667a178ae8235a93fd69e9d6da0f6abd0008b3c2c84212597e2",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4e0a-primary",
+    "characterId": "han-4e0a",
+    "sense": "get on",
+    "numbered": "shang4",
+    "pinyin": "shàng",
+    "zhuyin": "ㄕㄤˋ",
+    "audioId": "45698266f704cb0c416078973ff96474bc649a37bfdd4ffb3fecb239bfb3ed91",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-9580-primary",
+    "characterId": "han-9580",
+    "sense": "door",
+    "numbered": "men2",
+    "pinyin": "mén",
+    "zhuyin": "ㄇㄣˊ",
+    "audioId": "3648d8da6767bff39e0676b0e1ef929e293c364df526c6a046fc83007169fcfd",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-958b-primary",
+    "characterId": "han-958b",
+    "sense": "open",
+    "numbered": "kai1",
+    "pinyin": "kāi",
+    "zhuyin": "ㄎㄞ",
+    "audioId": "f2ce4dd7b442e02f45150362b4efa3712c78acb094c4ddbe546c0963e8bd28ec",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4e0b-primary",
+    "characterId": "han-4e0b",
+    "sense": "get off",
+    "numbered": "xia4",
+    "pinyin": "xià",
+    "zhuyin": "ㄒㄧㄚˋ",
+    "audioId": "a8be79e1caf2dd734eafebfeefb575c67005b2df070cc7a2b53ebcef7fe7dc16",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-51fa-primary",
+    "characterId": "han-51fa",
+    "sense": "go out",
+    "numbered": "chu1",
+    "pinyin": "chū",
+    "zhuyin": "ㄔㄨ",
+    "audioId": "8c4d3edfcbd6f5c6d6db010ae681fe2a6e08230f2ba63bddb4fff68d1cd1b132",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-53e3-primary",
+    "characterId": "han-53e3",
+    "sense": "opening",
+    "numbered": "kou3",
+    "pinyin": "kǒu",
+    "zhuyin": "ㄎㄡˇ",
+    "audioId": "08c2690e87d7a873e3ce46d458d185d61406cedb76b943ace5a51955488f8b0f",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-9032-primary",
+    "characterId": "han-9032",
+    "sense": "enter",
+    "numbered": "jin4",
+    "pinyin": "jìn",
+    "zhuyin": "ㄐㄧㄣˋ",
+    "audioId": "57432fdab88a8c800028d72d58d0ccd6495a9e74b624f027a5334cac56dfb93a",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5f8c-primary",
+    "characterId": "han-5f8c",
+    "sense": "behind; after",
+    "numbered": "hou4",
+    "pinyin": "hòu",
+    "zhuyin": "ㄏㄡˋ",
+    "audioId": "05df8fccad2f6cfa95ae1cdc507276d919ffba8d6aec9a527080fdffb52ddb56",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5de6-primary",
+    "characterId": "han-5de6",
+    "sense": "left",
+    "numbered": "zuo3",
+    "pinyin": "zuǒ",
+    "zhuyin": "ㄗㄨㄛˇ",
+    "audioId": "6b743ad422ae7e6f5960a37a0afd180b196d345455bd615a0c4f9037bf85f1bd",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-53f3-primary",
+    "characterId": "han-53f3",
+    "sense": "right",
+    "numbered": "you4",
+    "pinyin": "yòu",
+    "zhuyin": "ㄧㄡˋ",
+    "audioId": "30b342eb3f386e2f9b78ee866a4a41006ff8bd8a13ab480d35b79cc2bd715f31",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-908a-primary",
+    "characterId": "han-908a",
+    "sense": "side",
+    "numbered": "bian1",
+    "pinyin": "biān",
+    "zhuyin": "ㄅㄧㄢ",
+    "audioId": "e3af79cf09fb35989d1d1f4c9adafab4421b8d4863508c537b3a1f45fd47e411",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-8d70-primary",
+    "characterId": "han-8d70",
+    "sense": "walk",
+    "numbered": "zou3",
+    "pinyin": "zǒu",
+    "zhuyin": "ㄗㄡˇ",
+    "audioId": "0b0b2d809769f7db535a957084e7fe1c2c950296d9512fd2ca8ed6eb6ef945f7",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-8def-primary",
+    "characterId": "han-8def",
+    "sense": "road",
+    "numbered": "lu4",
+    "pinyin": "lù",
+    "zhuyin": "ㄌㄨˋ",
+    "audioId": "67b080b4f98ba4fcbf4e3685072fc8d5b71af57460f92e6b454431a3d3776b7e",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5730-primary",
+    "characterId": "han-5730",
+    "sense": "ground",
+    "numbered": "di4",
+    "pinyin": "dì",
+    "zhuyin": "ㄉㄧˋ",
+    "audioId": "c0cb5538672d8e7534067a34c831e55fbd92ba025e6f78cb15fbbb83e1c497d9",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-9435-primary",
+    "characterId": "han-9435",
+    "sense": "iron",
+    "numbered": "tie3",
+    "pinyin": "tiě",
+    "zhuyin": "ㄊㄧㄝˇ",
+    "audioId": "8838d1b026a5507b417eb6bd0ad48bc8cb73c49c8332f3b01502114961420226",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-7ad9-primary",
+    "characterId": "han-7ad9",
+    "sense": "station",
+    "numbered": "zhan4",
+    "pinyin": "zhàn",
+    "zhuyin": "ㄓㄢˋ",
+    "audioId": "7408e9bc782137609f1de6ca00faa8765aa79a1c5ec697ea3dd075d94d76a6c3",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-6b21-primary",
+    "characterId": "han-6b21",
+    "sense": "occurrence",
+    "numbered": "ci4",
+    "pinyin": "cì",
+    "zhuyin": "ㄘˋ",
+    "audioId": "6221adca543ab1210738dddf039ebf3037efc631fc5979bad7ccccbb1393600d",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-7b49-primary",
+    "characterId": "han-7b49",
+    "sense": "wait",
+    "numbered": "deng3",
+    "pinyin": "děng",
+    "zhuyin": "ㄉㄥˇ",
+    "audioId": "2233e59d2d960c4760290113a9b126a4a066485f8d098cd838dbb533d26ec504",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-8cb7-primary",
+    "characterId": "han-8cb7",
+    "sense": "buy",
+    "numbered": "mai3",
+    "pinyin": "mǎi",
+    "zhuyin": "ㄇㄞˇ",
+    "audioId": "c2490e91f2c01dc162b3275974d0847b15512f1f80224224f4b6c4304ea50843",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-7968-primary",
+    "characterId": "han-7968",
+    "sense": "ticket",
+    "numbered": "piao4",
+    "pinyin": "piào",
+    "zhuyin": "ㄆㄧㄠˋ",
+    "audioId": "cf96ca572433eeb2207f4d94553139a052c3bf0d6d672450146d0e586650d2d9",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-9322-primary",
+    "characterId": "han-9322",
+    "sense": "money",
+    "numbered": "qian2",
+    "pinyin": "qián",
+    "zhuyin": "ㄑㄧㄢˊ",
+    "audioId": "4dba3d948beb7eaa8b00a6eb2d63ffa4d302102fa6f525277f973392dabcc01b",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-591a-primary",
+    "characterId": "han-591a",
+    "sense": "many; much",
+    "numbered": "duo1",
+    "pinyin": "duō",
+    "zhuyin": "ㄉㄨㄛ",
+    "audioId": "e30420fca601999b5f7af543ac0e463c2e9d879dacb87b8c3ce0aa552fdab51d",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5c11-primary",
+    "characterId": "han-5c11",
+    "sense": "few; little",
+    "numbered": "shao3",
+    "pinyin": "shǎo",
+    "zhuyin": "ㄕㄠˇ",
+    "audioId": "272e6b8b9fd38f666673d3082005d2351d5cda6a79d082998d962ce4ad78737e",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-9019-primary",
+    "characterId": "han-9019",
+    "sense": "this",
+    "numbered": "zhe4",
+    "pinyin": "zhè",
+    "zhuyin": "ㄓㄜˋ",
+    "audioId": "650a4134f9604a60cf8f3ebaccb1bb1a2ee40fa85b2903a9c48f4ff13ac5f793",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-90a3-primary",
+    "characterId": "han-90a3",
+    "sense": "that",
+    "numbered": "na4",
+    "pinyin": "nà",
+    "zhuyin": "ㄋㄚˋ",
+    "audioId": "1b041615974eaef45f176a2646c8aaade68c107e5760a251e7d6c8d9160a765c",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-54ea-primary",
+    "characterId": "han-54ea",
+    "sense": "which",
+    "numbered": "na3",
+    "pinyin": "nǎ",
+    "zhuyin": "ㄋㄚˇ",
+    "audioId": "6979cb8882ed13c487ce4e54f3462a28f0d75df3cd383db2fd7282c06c7db912",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-53bb-primary",
+    "characterId": "han-53bb",
+    "sense": "go",
+    "numbered": "qu4",
+    "pinyin": "qù",
+    "zhuyin": "ㄑㄩˋ",
+    "audioId": "5214d424d2727ccf1292426db2b3bc66e2f292e54aa5d30b0095be525d17ff54",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-56de-primary",
+    "characterId": "han-56de",
+    "sense": "return",
+    "numbered": "hui2",
+    "pinyin": "huí",
+    "zhuyin": "ㄏㄨㄟˊ",
+    "audioId": "ac470308dc6408508ad9a7e728629a8f587d54327de0ab7bcf65e1068c6ef81e",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4e86-primary",
+    "characterId": "han-4e86",
+    "sense": "change-of-state particle",
+    "numbered": "le5",
+    "pinyin": "le",
+    "zhuyin": "˙ㄌㄜ",
+    "audioId": "cd9ed070cd3b5e5794e936eb952e815dedaa2935394291508d9552674c8d35d6",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-8acb-primary",
+    "characterId": "han-8acb",
+    "sense": "please",
+    "numbered": "qing3",
+    "pinyin": "qǐng",
+    "zhuyin": "ㄑㄧㄥˇ",
+    "audioId": "16bd165000fc194fc6a74001703b31b896ba04c7bfad08c4266f3f6d838c0283",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5f9e-primary",
+    "characterId": "han-5f9e",
+    "sense": "from",
+    "numbered": "cong2",
+    "pinyin": "cóng",
+    "zhuyin": "ㄘㄨㄥˊ",
+    "audioId": "11c45027cdd3c514c48cc270e1687b598e42ace4035bf4f8ea3e2112413207a9",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-524d-primary",
+    "characterId": "han-524d",
+    "sense": "front",
+    "numbered": "qian2",
+    "pinyin": "qián",
+    "zhuyin": "ㄑㄧㄢˊ",
+    "audioId": "8351eb011e5cf63e9dfdace90cf436f8123b3b9d2186ba967ea75e4cc1c6f3f3",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-9762-primary",
+    "characterId": "han-9762",
+    "sense": "side; surface",
+    "numbered": "mian4",
+    "pinyin": "miàn",
+    "zhuyin": "ㄇㄧㄢˋ",
+    "audioId": "9a2c654ce3f824ede94ee026d6b59538c0e5c1fbbc195e176685b4f0cae76d11",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5f80-primary",
+    "characterId": "han-5f80",
+    "sense": "toward",
+    "numbered": "wang3",
+    "pinyin": "wǎng",
+    "zhuyin": "ㄨㄤˇ",
+    "audioId": "59cbf02d513a10c7f95c157ea611aad311c8639e53d847dcfdef8a5dba67b108",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-6709-primary",
+    "characterId": "han-6709",
+    "sense": "have; there is",
+    "numbered": "you3",
+    "pinyin": "yǒu",
+    "zhuyin": "ㄧㄡˇ",
+    "audioId": "4313479a3cd68a44ce53cc786abe82bed799332818b557a6a3b2586144081843",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4e00-primary",
+    "characterId": "han-4e00",
+    "sense": "one",
+    "numbered": "yi1",
+    "pinyin": "yī",
+    "zhuyin": "ㄧ",
+    "audioId": "f6298987c872e690a0be395f740ee0e1548af4b48931b2d5945369a7ca0510ab",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-689d-primary",
+    "characterId": "han-689d",
+    "sense": "classifier for long things",
+    "numbered": "tiao2",
+    "pinyin": "tiáo",
+    "zhuyin": "ㄊㄧㄠˊ",
+    "audioId": "0c61f15366d251ef2ce05fd3716bf8c803390f85581be2ab171ee671d6eb7770",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4f60-primary",
+    "characterId": "han-4f60",
+    "sense": "you",
+    "numbered": "ni3",
+    "pinyin": "nǐ",
+    "zhuyin": "ㄋㄧˇ",
+    "audioId": "a16e1f9b494575681e50abdae1296b9b44f6c5e637dc8177a3f254acac2993fa",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-55ce-primary",
+    "characterId": "han-55ce",
+    "sense": "question particle",
+    "numbered": "ma5",
+    "pinyin": "ma",
+    "zhuyin": "˙ㄇㄚ",
+    "audioId": "5c6c75b4d92d88be3f82afd4d1377a4051c35e9aeb49dee0e8bd51f551d92ee6",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-6211-primary",
+    "characterId": "han-6211",
+    "sense": "I; me",
+    "numbered": "wo3",
+    "pinyin": "wǒ",
+    "zhuyin": "ㄨㄛˇ",
+    "audioId": "999d7e6ef267025de7f0a86899676f2adcee67856231eafa2be3820a431df772",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5728-primary",
+    "characterId": "han-5728",
+    "sense": "be at",
+    "numbered": "zai4",
+    "pinyin": "zài",
+    "zhuyin": "ㄗㄞˋ",
+    "audioId": "1f762d167b6c017e174da9f77513a7380d9a03afb10fcba60bc4a4ef67841bea",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-6bcf-primary",
+    "characterId": "han-6bcf",
+    "sense": "every",
+    "numbered": "mei3",
+    "pinyin": "měi",
+    "zhuyin": "ㄇㄟˇ",
+    "audioId": "e9866f298ed82adee4ba9ac83aa8560981931a8eeb9e13dfb81d3e94d610c95f",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5929-primary",
+    "characterId": "han-5929",
+    "sense": "day",
+    "numbered": "tian1",
+    "pinyin": "tiān",
+    "zhuyin": "ㄊㄧㄢ",
+    "audioId": "569d07ef2c9129a482404d6c00d83c90530d34eb5201138ba6673723eff862bd",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5750-primary",
+    "characterId": "han-5750",
+    "sense": "ride; sit",
+    "numbered": "zuo4",
+    "pinyin": "zuò",
+    "zhuyin": "ㄗㄨㄛˋ",
+    "audioId": "f81106a7d317d306cabfc2136b60ff50aefd5d6efd7b7470a1a89bac2532a68a",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5169-primary",
+    "characterId": "han-5169",
+    "sense": "two",
+    "numbered": "liang3",
+    "pinyin": "liǎng",
+    "zhuyin": "ㄌㄧㄤˇ",
+    "audioId": "fdfb50dfd675264929f4ab47830e566366ea09b1cb2533e57ff5be300b622aa6",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-500b-primary",
+    "characterId": "han-500b",
+    "sense": "general classifier",
+    "numbered": "ge4",
+    "pinyin": "gè",
+    "zhuyin": "ㄍㄜˋ",
+    "audioId": "cba062ce06d1db3389b80d80f49e5986141f0f3ce427bcb45f04d0754d3ba7fb",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4eba-primary",
+    "characterId": "han-4eba",
+    "sense": "person",
+    "numbered": "ren2",
+    "pinyin": "rén",
+    "zhuyin": "ㄖㄣˊ",
+    "audioId": "da760032391c1374f96ff93462b5526b8a6041988d417bd24b16e9cf83dee523",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-7684-primary",
+    "characterId": "han-7684",
+    "sense": "possessive particle",
+    "numbered": "de5",
+    "pinyin": "de",
+    "zhuyin": "˙ㄉㄜ",
+    "audioId": "83fff81b912fd0bbaeaa64a85cdaea07d877d929289eb4eb98dd9b656b48d50e",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4e0d-primary",
+    "characterId": "han-4e0d",
+    "sense": "not",
+    "numbered": "bu4",
+    "pinyin": "bù",
+    "zhuyin": "ㄅㄨˋ",
+    "audioId": "b376b3109a69b58cc2f209e9fba8b21c963cc9cb5c132428530ad01ca3d8bf81",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5bb6-primary",
+    "characterId": "han-5bb6",
+    "sense": "home",
+    "numbered": "jia1",
+    "pinyin": "jiā",
+    "zhuyin": "ㄐㄧㄚ",
+    "audioId": "046436c56b45809af6c660dc6be545c62c3354acbb56a61eb8f925611f9b45b0",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5152-primary",
+    "characterId": "han-5152",
+    "sense": "child",
+    "numbered": "er2",
+    "pinyin": "ér",
+    "zhuyin": "ㄦˊ",
+    "audioId": "36d14eb9a4587f566b5a6b89db01e27200267b14688ec66c158d88b1c0744bec",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-4eca-primary",
+    "characterId": "han-4eca",
+    "sense": "current day",
+    "numbered": "jin1",
+    "pinyin": "jīn",
+    "zhuyin": "ㄐㄧㄣ",
+    "audioId": "8eec7f0c73332a6f47456d93dd0869c1c5a022f09e72a0a2df95e63e2ddb6117",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-662f-primary",
+    "characterId": "han-662f",
+    "sense": "be",
+    "numbered": "shi4",
+    "pinyin": "shì",
+    "zhuyin": "ㄕˋ",
+    "audioId": "582b11ecc4a4968d5b0eafe15e966f4ed6eedcbbe931eaf68955ddba656b1445",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5c31-primary",
+    "characterId": "han-5c31",
+    "sense": "right at",
+    "numbered": "jiu4",
+    "pinyin": "jiù",
+    "zhuyin": "ㄐㄧㄡˋ",
+    "audioId": "a3c8f10bb292376580e30df4d6617c07609c0a5625b412f404048033eeda035a",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-516c-primary",
+    "characterId": "han-516c",
+    "sense": "public",
+    "numbered": "gong1",
+    "pinyin": "gōng",
+    "zhuyin": "ㄍㄨㄥ",
+    "audioId": "a53868781fd6b1a0b5daf79e11de1177ff37b8ea1872553da8ad6d10e8596cdf",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-5171-primary",
+    "characterId": "han-5171",
+    "sense": "shared",
+    "numbered": "gong4",
+    "pinyin": "gòng",
+    "zhuyin": "ㄍㄨㄥˋ",
+    "audioId": "54b6ff4ea4fe8f83dd5cf8e84788490d0729be514df24c4067bab6dfe157f229",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-6c7d-primary",
+    "characterId": "han-6c7d",
+    "sense": "steam",
+    "numbered": "qi4",
+    "pinyin": "qì",
+    "zhuyin": "ㄑㄧˋ",
+    "audioId": "a82bd28b7ebcb8d2eaf5f39a75c94ba38e83e0f143922f4a5cddcea390db189b",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-884c-primary",
+    "characterId": "han-884c",
+    "sense": "trade",
+    "numbered": "hang2",
+    "pinyin": "háng",
+    "zhuyin": "ㄏㄤˊ",
+    "audioId": "3c9fbc3a7e7caecb595f80150a19d7be19f3e21060b28c97c438f853449bb170",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-9280-primary",
+    "characterId": "han-9280",
+    "sense": "silver",
+    "numbered": "yin2",
+    "pinyin": "yín",
+    "zhuyin": "ㄧㄣˊ",
+    "audioId": "07871948802383acf64b718afef207a760a9b6f8b056562c1878220c17d7740d",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-674e-primary",
+    "characterId": "han-674e",
+    "sense": "plum",
+    "numbered": "li3",
+    "pinyin": "lǐ",
+    "zhuyin": "ㄌㄧˇ",
+    "audioId": "d4c9af22af657fe004f0e58903f5b81d985a89a99e27500c0d67d12c0489e92c",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-88e1-primary",
+    "characterId": "han-88e1",
+    "sense": "inside; location suffix",
+    "numbered": "li3",
+    "pinyin": "lǐ",
+    "zhuyin": "ㄌㄧˇ",
+    "audioId": "0db395058fd6abcb3b1deb493c8da23dafdc95ee8afe0c1eb2b49221024352dd",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-884c-xing",
+    "characterId": "han-884c",
+    "sense": "go; pronunciation in luggage",
+    "numbered": "xing2",
+    "pinyin": "xíng",
+    "zhuyin": "ㄒㄧㄥˊ",
+    "audioId": "596f9659569e5ab7da5cdc4d21492d8c4109c790f2af42136a496225ae0e7868",
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "han-674e-luggage",
+    "characterId": "han-674e",
+    "sense": "light final syllable in luggage",
+    "numbered": "li5",
+    "pinyin": "li",
+    "zhuyin": "˙ㄌㄧ",
+    "audioId": "91b945d50bd3aead8c329835076d4b3c382ec89ec46097093b10a1f27247448c",
+    "sourceId": "unwash-s04-original-draft"
+  }
+]

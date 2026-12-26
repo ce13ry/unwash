@@ -1,0 +1,1262 @@
+[
+  {
+    "id": "han-8eca",
+    "glyph": "车",
+    "level": "hsk-1",
+    "gloss": "vehicle",
+    "rank": 1,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-8eca-primary",
+    "counterpartId": "han-8eca",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 车",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5230",
+    "glyph": "到",
+    "level": "hsk-1",
+    "gloss": "arrive",
+    "rank": 2,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5230-primary",
+    "counterpartId": "han-5230",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 到",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4e0a",
+    "glyph": "上",
+    "level": "hsk-1",
+    "gloss": "get on",
+    "rank": 3,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4e0a-primary",
+    "counterpartId": "han-4e0a",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 上",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-9580",
+    "glyph": "门",
+    "level": "hsk-2",
+    "gloss": "door",
+    "rank": 4,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-9580-primary",
+    "counterpartId": "han-9580",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 门",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-958b",
+    "glyph": "开",
+    "level": "hsk-1",
+    "gloss": "open",
+    "rank": 5,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-958b-primary",
+    "counterpartId": "han-958b",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 开",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4e0b",
+    "glyph": "下",
+    "level": "hsk-1",
+    "gloss": "get off",
+    "rank": 6,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4e0b-primary",
+    "counterpartId": "han-4e0b",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 下",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-51fa",
+    "glyph": "出",
+    "level": "hsk-1",
+    "gloss": "go out",
+    "rank": 7,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-51fa-primary",
+    "counterpartId": "han-51fa",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 出",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-53e3",
+    "glyph": "口",
+    "level": "hsk-1",
+    "gloss": "opening",
+    "rank": 8,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-53e3-primary",
+    "counterpartId": "han-53e3",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 口",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-9032",
+    "glyph": "进",
+    "level": "hsk-2",
+    "gloss": "enter",
+    "rank": 9,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-9032-primary",
+    "counterpartId": "han-9032",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 进",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5f8c",
+    "glyph": "后",
+    "level": "hsk-1",
+    "gloss": "behind; after",
+    "rank": 10,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5f8c-primary",
+    "counterpartId": "han-5f8c",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 后",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5de6",
+    "glyph": "左",
+    "level": "hsk-2",
+    "gloss": "left",
+    "rank": 11,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5de6-primary",
+    "counterpartId": "han-5de6",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 左",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-53f3",
+    "glyph": "右",
+    "level": "hsk-2",
+    "gloss": "right",
+    "rank": 12,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-53f3-primary",
+    "counterpartId": "han-53f3",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 右",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-908a",
+    "glyph": "边",
+    "level": "hsk-1",
+    "gloss": "side",
+    "rank": 13,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-908a-primary",
+    "counterpartId": "han-908a",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 边",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-8d70",
+    "glyph": "走",
+    "level": "hsk-2",
+    "gloss": "walk",
+    "rank": 14,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-8d70-primary",
+    "counterpartId": "han-8d70",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 走",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-8def",
+    "glyph": "路",
+    "level": "hsk-2",
+    "gloss": "road",
+    "rank": 15,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-8def-primary",
+    "counterpartId": "han-8def",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 路",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5730",
+    "glyph": "地",
+    "level": "hsk-2",
+    "gloss": "ground",
+    "rank": 16,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5730-primary",
+    "counterpartId": "han-5730",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 地",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-9435",
+    "glyph": "铁",
+    "level": "hsk-2",
+    "gloss": "iron",
+    "rank": 17,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-9435-primary",
+    "counterpartId": "han-9435",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 铁",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-7ad9",
+    "glyph": "站",
+    "level": "hsk-2",
+    "gloss": "station",
+    "rank": 18,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-7ad9-primary",
+    "counterpartId": "han-7ad9",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 站",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-6b21",
+    "glyph": "次",
+    "level": "hsk-2",
+    "gloss": "occurrence",
+    "rank": 19,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-6b21-primary",
+    "counterpartId": "han-6b21",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 次",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-7b49",
+    "glyph": "等",
+    "level": "hsk-2",
+    "gloss": "wait",
+    "rank": 20,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-7b49-primary",
+    "counterpartId": "han-7b49",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 等",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-8cb7",
+    "glyph": "买",
+    "level": "hsk-1",
+    "gloss": "buy",
+    "rank": 21,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-8cb7-primary",
+    "counterpartId": "han-8cb7",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 买",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-7968",
+    "glyph": "票",
+    "level": "hsk-2",
+    "gloss": "ticket",
+    "rank": 22,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-7968-primary",
+    "counterpartId": "han-7968",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 票",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-9322",
+    "glyph": "钱",
+    "level": "hsk-1",
+    "gloss": "money",
+    "rank": 23,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-9322-primary",
+    "counterpartId": "han-9322",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 钱",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-591a",
+    "glyph": "多",
+    "level": "hsk-1",
+    "gloss": "many; much",
+    "rank": 24,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-591a-primary",
+    "counterpartId": "han-591a",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 多",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5c11",
+    "glyph": "少",
+    "level": "hsk-1",
+    "gloss": "few; little",
+    "rank": 25,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5c11-primary",
+    "counterpartId": "han-5c11",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 少",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-9019",
+    "glyph": "这",
+    "level": "hsk-1",
+    "gloss": "this",
+    "rank": 26,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-9019-primary",
+    "counterpartId": "han-9019",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 这",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-90a3",
+    "glyph": "那",
+    "level": "hsk-1",
+    "gloss": "that",
+    "rank": 27,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-90a3-primary",
+    "counterpartId": "han-90a3",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 那",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-54ea",
+    "glyph": "哪",
+    "level": "hsk-1",
+    "gloss": "which",
+    "rank": 28,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-54ea-primary",
+    "counterpartId": "han-54ea",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 哪",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-53bb",
+    "glyph": "去",
+    "level": "hsk-1",
+    "gloss": "go",
+    "rank": 29,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-53bb-primary",
+    "counterpartId": "han-53bb",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 去",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-56de",
+    "glyph": "回",
+    "level": "hsk-1",
+    "gloss": "return",
+    "rank": 30,
+    "rationale": "Supports everyday travel and useful directions.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-56de-primary",
+    "counterpartId": "han-56de",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 回",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4e86",
+    "glyph": "了",
+    "level": "hsk-1",
+    "gloss": "change-of-state particle",
+    "rank": 31,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4e86-primary",
+    "counterpartId": "han-4e86",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 了",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-8acb",
+    "glyph": "请",
+    "level": "hsk-1",
+    "gloss": "please",
+    "rank": 32,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-8acb-primary",
+    "counterpartId": "han-8acb",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 请",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5f9e",
+    "glyph": "从",
+    "level": "hsk-2",
+    "gloss": "from",
+    "rank": 33,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5f9e-primary",
+    "counterpartId": "han-5f9e",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 从",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-524d",
+    "glyph": "前",
+    "level": "hsk-1",
+    "gloss": "front",
+    "rank": 34,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-524d-primary",
+    "counterpartId": "han-524d",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 前",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-9762",
+    "glyph": "面",
+    "level": "hsk-1",
+    "gloss": "side; surface",
+    "rank": 35,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-9762-primary",
+    "counterpartId": "han-9762",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 面",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5f80",
+    "glyph": "往",
+    "level": "hsk-2",
+    "gloss": "toward",
+    "rank": 36,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5f80-primary",
+    "counterpartId": "han-5f80",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 往",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-6709",
+    "glyph": "有",
+    "level": "hsk-1",
+    "gloss": "have; there is",
+    "rank": 37,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-6709-primary",
+    "counterpartId": "han-6709",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 有",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4e00",
+    "glyph": "一",
+    "level": "hsk-1",
+    "gloss": "one",
+    "rank": 38,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4e00-primary",
+    "counterpartId": "han-4e00",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 一",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-689d",
+    "glyph": "条",
+    "level": "hsk-1",
+    "gloss": "classifier for long things",
+    "rank": 39,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-689d-primary",
+    "counterpartId": "han-689d",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 条",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4f60",
+    "glyph": "你",
+    "level": "hsk-1",
+    "gloss": "you",
+    "rank": 40,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4f60-primary",
+    "counterpartId": "han-4f60",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 你",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-55ce",
+    "glyph": "吗",
+    "level": "hsk-1",
+    "gloss": "question particle",
+    "rank": 41,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-55ce-primary",
+    "counterpartId": "han-55ce",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 吗",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-6211",
+    "glyph": "我",
+    "level": "hsk-1",
+    "gloss": "I; me",
+    "rank": 42,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-6211-primary",
+    "counterpartId": "han-6211",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 我",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5728",
+    "glyph": "在",
+    "level": "hsk-1",
+    "gloss": "be at",
+    "rank": 43,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5728-primary",
+    "counterpartId": "han-5728",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 在",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-6bcf",
+    "glyph": "每",
+    "level": "hsk-2",
+    "gloss": "every",
+    "rank": 44,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-6bcf-primary",
+    "counterpartId": "han-6bcf",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 每",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5929",
+    "glyph": "天",
+    "level": "hsk-1",
+    "gloss": "day",
+    "rank": 45,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5929-primary",
+    "counterpartId": "han-5929",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 天",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5750",
+    "glyph": "坐",
+    "level": "hsk-1",
+    "gloss": "ride; sit",
+    "rank": 46,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5750-primary",
+    "counterpartId": "han-5750",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 坐",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5169",
+    "glyph": "两",
+    "level": "hsk-1",
+    "gloss": "two",
+    "rank": 47,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5169-primary",
+    "counterpartId": "han-5169",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 两",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-500b",
+    "glyph": "个",
+    "level": "hsk-1",
+    "gloss": "general classifier",
+    "rank": 48,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-500b-primary",
+    "counterpartId": "han-500b",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 个",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4eba",
+    "glyph": "人",
+    "level": "hsk-1",
+    "gloss": "person",
+    "rank": 49,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4eba-primary",
+    "counterpartId": "han-4eba",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 人",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-7684",
+    "glyph": "的",
+    "level": "hsk-1",
+    "gloss": "possessive particle",
+    "rank": 50,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-7684-primary",
+    "counterpartId": "han-7684",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 的",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4e0d",
+    "glyph": "不",
+    "level": "hsk-1",
+    "gloss": "not",
+    "rank": 51,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4e0d-primary",
+    "counterpartId": "han-4e0d",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 不",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5bb6",
+    "glyph": "家",
+    "level": "hsk-1",
+    "gloss": "home",
+    "rank": 52,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5bb6-primary",
+    "counterpartId": "han-5bb6",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 家",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5152",
+    "glyph": "儿",
+    "level": "hsk-1",
+    "gloss": "child",
+    "rank": 53,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5152-primary",
+    "counterpartId": "han-5152",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 儿",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-4eca",
+    "glyph": "今",
+    "level": "hsk-1",
+    "gloss": "current day",
+    "rank": 54,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-4eca-primary",
+    "counterpartId": "han-4eca",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 今",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-662f",
+    "glyph": "是",
+    "level": "hsk-1",
+    "gloss": "be",
+    "rank": 55,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-662f-primary",
+    "counterpartId": "han-662f",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 是",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5c31",
+    "glyph": "就",
+    "level": "hsk-2",
+    "gloss": "right at",
+    "rank": 56,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5c31-primary",
+    "counterpartId": "han-5c31",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-2",
+      "locator": "Reading characters, Level 2; entry 就",
+      "type": "character",
+      "hskBand": "2",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-516c",
+    "glyph": "公",
+    "level": "hsk-1",
+    "gloss": "public",
+    "rank": 57,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-516c-primary",
+    "counterpartId": "han-516c",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 公",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-5171",
+    "glyph": "共",
+    "level": "hsk-3",
+    "gloss": "shared",
+    "rank": 58,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-5171-primary",
+    "counterpartId": "han-5171",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-3",
+      "locator": "Reading characters, Level 3; entry 共",
+      "type": "character",
+      "hskBand": "3",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-6c7d",
+    "glyph": "汽",
+    "level": "hsk-3",
+    "gloss": "steam",
+    "rank": 59,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-6c7d-primary",
+    "counterpartId": "han-6c7d",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-3",
+      "locator": "Reading characters, Level 3; entry 汽",
+      "type": "character",
+      "hskBand": "3",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-884c",
+    "glyph": "行",
+    "level": "hsk-3",
+    "gloss": "trade",
+    "rank": 60,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-884c-primary",
+    "counterpartId": "han-884c",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-3",
+      "locator": "Reading characters, Level 3; entry 行",
+      "type": "character",
+      "hskBand": "3",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-9280",
+    "glyph": "银",
+    "level": "hsk-3",
+    "gloss": "silver",
+    "rank": 61,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-9280-primary",
+    "counterpartId": "han-9280",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-3",
+      "locator": "Reading characters, Level 3; entry 银",
+      "type": "character",
+      "hskBand": "3",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-674e",
+    "glyph": "李",
+    "level": "hsk-3",
+    "gloss": "plum",
+    "rank": 62,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-674e-primary",
+    "counterpartId": "han-674e",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-3",
+      "locator": "Reading characters, Level 3; entry 李",
+      "type": "character",
+      "hskBand": "3",
+      "correspondence": "source-form"
+    }
+  },
+  {
+    "id": "han-88e1",
+    "glyph": "里",
+    "level": "hsk-1",
+    "gloss": "inside; location suffix",
+    "rank": 63,
+    "rationale": "Supporting character for a reading line or a separate pronunciation example.",
+    "prerequisiteIds": [],
+    "primaryReadingId": "han-88e1-primary",
+    "counterpartId": "han-88e1",
+    "sourceId": "unwash-s04-original-draft",
+    "coverage": {
+      "status": "verified",
+      "sourceId": "hsk-3-reading-1",
+      "locator": "Reading characters, Level 1; entry 里",
+      "type": "character",
+      "hskBand": "1",
+      "correspondence": "source-form"
+    }
+  }
+]

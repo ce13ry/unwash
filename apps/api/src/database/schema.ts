@@ -204,6 +204,11 @@ export const curriculumReleases = unwash
       trackId: uuid('track_id').notNull(),
       version: text('version').notNull(),
       publishedAt: instant('published_at').notNull().defaultNow(),
+      snapshot: jsonb('snapshot').$type<Record<string, unknown>>(),
+      contentHash: text('content_hash'),
+      publicationEvidence: jsonb('publication_evidence').$type<
+        Record<string, unknown>
+      >(),
     },
     (t) => [
       foreignKey({
@@ -212,6 +217,7 @@ export const curriculumReleases = unwash
         foreignColumns: [tracks.id],
       }).onDelete('restrict'),
       unique('curriculum_releases_track_version_key').on(t.trackId, t.version),
+      unique('curriculum_releases_track_id_id_key').on(t.trackId, t.id),
       index('curriculum_releases_track_publication_idx').on(
         t.trackId,
         t.publishedAt.desc(),
@@ -221,6 +227,38 @@ export const curriculumReleases = unwash
         'curriculum_releases_version_check',
         sql`${t.version} ~ '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$'`,
       ),
+      check(
+        'curriculum_releases_snapshot_check',
+        sql`(${t.snapshot} is null and ${t.contentHash} is null and ${t.publicationEvidence} is null) or (
+          ${t.snapshot} is not null and ${t.contentHash} is not null and ${t.publicationEvidence} is not null
+          and jsonb_typeof(${t.snapshot}) = 'object'
+          and (${t.snapshot} #>> '{release,schemaVersion}' = '1') is true
+          and (${t.snapshot} #>> '{release,releaseId}' = ${t.id}::text) is true
+          and (${t.snapshot} #>> '{release,version}' = ${t.version}) is true
+          and ${t.contentHash} ~ '^[0-9a-f]{64}$'
+          and jsonb_typeof(${t.publicationEvidence}) = 'object'
+          and (${t.publicationEvidence} ->> 'candidateHash' = ${t.contentHash}) is true
+          and (${t.publicationEvidence} ->> 'reportHash' ~ '^[0-9a-f]{64}$') is true
+          and (length(${t.publicationEvidence} ->> 'reviewer') > 0) is true
+        )`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const activeCurriculumReleases = unwash
+  .table(
+    'active_curriculum_releases',
+    {
+      trackId: uuid('track_id').primaryKey(),
+      releaseId: uuid('release_id').notNull(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'active_curriculum_releases_release_fkey',
+        columns: [t.trackId, t.releaseId],
+        foreignColumns: [curriculumReleases.trackId, curriculumReleases.id],
+      }).onDelete('restrict'),
     ],
   )
   .enableRLS();

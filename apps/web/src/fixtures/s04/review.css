@@ -1,0 +1,134 @@
+@import '../../design/tokens.css';
+@import '../../design/primitives.css';
+
+@font-face {
+  font-family: 'Unwash Review Inter';
+  src: url('./fonts/review-latin.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Unwash Review SC';
+  src: url('./fonts/review-sc.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Unwash Review TC';
+  src: url('./fonts/review-tc.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Unwash Review Zhuyin';
+  src: url('./fonts/review-zhuyin.woff2') format('woff2');
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-paper);
+  color: var(--text-charcoal);
+  font-family: 'Unwash Review Inter', system-ui, sans-serif;
+}
+
+.review-shell {
+  --font-ui: 'Unwash Review Inter', system-ui, sans-serif;
+  margin-inline: auto;
+  max-width: 44rem;
+  padding: 1rem;
+}
+
+.review-controls,
+.review-character,
+.review-reading,
+.review-sunday {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.review-controls label {
+  flex: 1 1 8rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: 0.25rem;
+}
+
+.review-controls select,
+.review-sunday button,
+.review-span {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.review-card {
+  margin-top: 1rem;
+}
+.audio-comparison-card audio {
+  display: block;
+  width: min(100%, 22rem);
+  margin-bottom: 0.5rem;
+}
+.review-character h2 {
+  margin-block: 0 0.3rem;
+  overflow-wrap: anywhere;
+}
+.review-level {
+  margin-block: 0 0.4rem;
+}
+.review-character > div:last-child {
+  min-width: 0;
+  max-width: 100%;
+}
+.review-audio {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  gap: 0.25rem;
+}
+.review-compounds,
+.review-lines {
+  line-height: 1.75;
+}
+.review-recordings > li + li {
+  margin-block-start: 1rem;
+}
+.review-sunday {
+  list-style: none;
+  padding: 0;
+}
+.review-span {
+  background: transparent;
+  border: 1px solid transparent;
+  min-width: 44px;
+}
+.review-span[aria-pressed='true'] {
+  color: var(--feedback-missed);
+  text-decoration: underline;
+  border-color: currentColor;
+}
+.review-shell [lang='zh-Hans'] {
+  font-family: 'Unwash Review SC', 'Songti SC', SimSun, serif;
+}
+.review-shell [lang='zh-Hant'] {
+  font-family: 'Unwash Review TC', 'Songti TC', 'Microsoft JhengHei', serif;
+}
+.review-shell [lang='zh-Hant-TW'] {
+  font-family: 'Unwash Review TC', 'Songti TC', 'Microsoft JhengHei', serif;
+}
+.review-shell [lang='zh-Bopo'] {
+  font-family: 'Unwash Review Zhuyin', 'Microsoft JhengHei', sans-serif;
+}
+
+@media (max-width: 390px) {
+  .review-shell {
+    padding: 0.75rem;
+  }
+  .review-character {
+    align-items: flex-start;
+  }
+}

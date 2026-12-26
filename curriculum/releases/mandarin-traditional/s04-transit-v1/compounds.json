@@ -1,0 +1,776 @@
+[
+  {
+    "id": "door",
+    "text": "車門",
+    "numbered": "che1 men2",
+    "pinyin": "chē mén",
+    "zhuyin": "ㄔㄜ ㄇㄣˊ",
+    "gloss": "vehicle door",
+    "uses": [
+      {
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-8eca",
+        "order": 1
+      },
+      {
+        "characterId": "han-9580",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "home-arrival",
+    "text": "到家",
+    "numbered": "dao4 jia1",
+    "pinyin": "dào jiā",
+    "zhuyin": "ㄉㄠˋ ㄐㄧㄚ",
+    "gloss": "get home",
+    "uses": [
+      {
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "characterId": "han-5bb6",
+        "readingId": "han-5bb6-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-5230",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "board",
+    "text": "上車",
+    "numbered": "shang4 che1",
+    "pinyin": "shàng chē",
+    "zhuyin": "ㄕㄤˋ ㄔㄜ",
+    "gloss": "get on",
+    "uses": [
+      {
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-4e0a",
+        "order": 1
+      },
+      {
+        "characterId": "han-8eca",
+        "order": 2
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "front-door",
+    "text": "前門",
+    "numbered": "qian2 men2",
+    "pinyin": "qián mén",
+    "zhuyin": "ㄑㄧㄢˊ ㄇㄣˊ",
+    "gloss": "front door",
+    "uses": [
+      {
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-9580",
+        "order": 2
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "open",
+    "text": "開門",
+    "numbered": "kai1 men2",
+    "pinyin": "kāi mén",
+    "zhuyin": "ㄎㄞ ㄇㄣˊ",
+    "gloss": "open the door",
+    "uses": [
+      {
+        "characterId": "han-958b",
+        "readingId": "han-958b-primary"
+      },
+      {
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-958b",
+        "order": 1
+      },
+      {
+        "characterId": "han-9580",
+        "order": 3
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "get-off",
+    "text": "下車",
+    "numbered": "xia4 che1",
+    "pinyin": "xià chē",
+    "zhuyin": "ㄒㄧㄚˋ ㄔㄜ",
+    "gloss": "get off",
+    "uses": [
+      {
+        "characterId": "han-4e0b",
+        "readingId": "han-4e0b-primary"
+      },
+      {
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-4e0b",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "exit",
+    "text": "出口",
+    "numbered": "chu1 kou3",
+    "pinyin": "chū kǒu",
+    "zhuyin": "ㄔㄨ ㄎㄡˇ",
+    "gloss": "exit",
+    "uses": [
+      {
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-51fa",
+        "order": 1
+      },
+      {
+        "characterId": "han-53e3",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "enter",
+    "text": "進門",
+    "numbered": "jin4 men2",
+    "pinyin": "jìn mén",
+    "zhuyin": "ㄐㄧㄣˋ ㄇㄣˊ",
+    "gloss": "enter through the door",
+    "uses": [
+      {
+        "characterId": "han-9032",
+        "readingId": "han-9032-primary"
+      },
+      {
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-9032",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "behind",
+    "text": "後面",
+    "numbered": "hou4 mian4",
+    "pinyin": "hòu miàn",
+    "zhuyin": "ㄏㄡˋ ㄇㄧㄢˋ",
+    "gloss": "behind",
+    "uses": [
+      {
+        "characterId": "han-5f8c",
+        "readingId": "han-5f8c-primary"
+      },
+      {
+        "characterId": "han-9762",
+        "readingId": "han-9762-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-5f8c",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "left",
+    "text": "左邊",
+    "numbered": "zuo3 bian1",
+    "pinyin": "zuǒ biān",
+    "zhuyin": "ㄗㄨㄛˇ ㄅㄧㄢ",
+    "gloss": "left side",
+    "uses": [
+      {
+        "characterId": "han-5de6",
+        "readingId": "han-5de6-primary"
+      },
+      {
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-5de6",
+        "order": 1
+      },
+      {
+        "characterId": "han-908a",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "right",
+    "text": "右邊",
+    "numbered": "you4 bian1",
+    "pinyin": "yòu biān",
+    "zhuyin": "ㄧㄡˋ ㄅㄧㄢ",
+    "gloss": "right side",
+    "uses": [
+      {
+        "characterId": "han-53f3",
+        "readingId": "han-53f3-primary"
+      },
+      {
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-53f3",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "walk",
+    "text": "走路",
+    "numbered": "zou3 lu4",
+    "pinyin": "zǒu lù",
+    "zhuyin": "ㄗㄡˇ ㄌㄨˋ",
+    "gloss": "walk",
+    "uses": [
+      {
+        "characterId": "han-8d70",
+        "readingId": "han-8d70-primary"
+      },
+      {
+        "characterId": "han-8def",
+        "readingId": "han-8def-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-8d70",
+        "order": 1
+      },
+      {
+        "characterId": "han-8def",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "subway",
+    "text": "地鐵",
+    "numbered": "di4 tie3",
+    "pinyin": "dì tiě",
+    "zhuyin": "ㄉㄧˋ ㄊㄧㄝˇ",
+    "gloss": "subway",
+    "uses": [
+      {
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-5730",
+        "order": 1
+      },
+      {
+        "characterId": "han-9435",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "stop",
+    "text": "到站",
+    "numbered": "dao4 zhan4",
+    "pinyin": "dào zhàn",
+    "zhuyin": "ㄉㄠˋ ㄓㄢˋ",
+    "gloss": "arrive at a station",
+    "uses": [
+      {
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "characterId": "han-7ad9",
+        "readingId": "han-7ad9-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-7ad9",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "next-time",
+    "text": "下次",
+    "numbered": "xia4 ci4",
+    "pinyin": "xià cì",
+    "zhuyin": "ㄒㄧㄚˋ ㄘˋ",
+    "gloss": "next time",
+    "uses": [
+      {
+        "characterId": "han-4e0b",
+        "readingId": "han-4e0b-primary"
+      },
+      {
+        "characterId": "han-6b21",
+        "readingId": "han-6b21-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-6b21",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "wait",
+    "text": "等車",
+    "numbered": "deng3 che1",
+    "pinyin": "děng chē",
+    "zhuyin": "ㄉㄥˇ ㄔㄜ",
+    "gloss": "wait for the vehicle",
+    "uses": [
+      {
+        "characterId": "han-7b49",
+        "readingId": "han-7b49-primary"
+      },
+      {
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-7b49",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "buy-ticket",
+    "text": "買票",
+    "numbered": "mai3 piao4",
+    "pinyin": "mǎi piào",
+    "zhuyin": "ㄇㄞˇ ㄆㄧㄠˋ",
+    "gloss": "buy tickets",
+    "uses": [
+      {
+        "characterId": "han-8cb7",
+        "readingId": "han-8cb7-primary"
+      },
+      {
+        "characterId": "han-7968",
+        "readingId": "han-7968-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-8cb7",
+        "order": 1
+      },
+      {
+        "characterId": "han-7968",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "how-much",
+    "text": "多少錢",
+    "numbered": "duo1 shao3 qian2",
+    "pinyin": "duō shǎo qián",
+    "zhuyin": "ㄉㄨㄛ ㄕㄠˇ ㄑㄧㄢˊ",
+    "gloss": "how much money",
+    "uses": [
+      {
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      },
+      {
+        "characterId": "han-5c11",
+        "readingId": "han-5c11-primary"
+      },
+      {
+        "characterId": "han-9322",
+        "readingId": "han-9322-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-9322",
+        "order": 1
+      },
+      {
+        "characterId": "han-591a",
+        "order": 1
+      },
+      {
+        "characterId": "han-5c11",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "this-way",
+    "text": "這邊",
+    "numbered": "zhe4 bian1",
+    "pinyin": "zhè biān",
+    "zhuyin": "ㄓㄜˋ ㄅㄧㄢ",
+    "gloss": "over here",
+    "uses": [
+      {
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-9019",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "that-way",
+    "text": "那邊",
+    "numbered": "na4 bian1",
+    "pinyin": "nà biān",
+    "zhuyin": "ㄋㄚˋ ㄅㄧㄢ",
+    "gloss": "over there",
+    "uses": [
+      {
+        "characterId": "han-90a3",
+        "readingId": "han-90a3-primary"
+      },
+      {
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-90a3",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "where",
+    "text": "哪裡",
+    "numbered": "na3 li3",
+    "pinyin": "nǎ lǐ",
+    "zhuyin": "ㄋㄚˇ ㄌㄧˇ",
+    "gloss": "where",
+    "uses": [
+      {
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      },
+      {
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-54ea",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "go-home",
+    "text": "回家",
+    "numbered": "hui2 jia1",
+    "pinyin": "huí jiā",
+    "zhuyin": "ㄏㄨㄟˊ ㄐㄧㄚ",
+    "gloss": "go home",
+    "uses": [
+      {
+        "characterId": "han-56de",
+        "readingId": "han-56de-primary"
+      },
+      {
+        "characterId": "han-5bb6",
+        "readingId": "han-5bb6-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-56de",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "go-there",
+    "text": "去那邊",
+    "numbered": "qu4 na4 bian1",
+    "pinyin": "qù nà biān",
+    "zhuyin": "ㄑㄩˋ ㄋㄚˋ ㄅㄧㄢ",
+    "gloss": "go over there",
+    "uses": [
+      {
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "characterId": "han-90a3",
+        "readingId": "han-90a3-primary"
+      },
+      {
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-53bb",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "bus-stop",
+    "text": "公共汽車站",
+    "numbered": "gong1 gong4 qi4 che1 zhan4",
+    "pinyin": "gōng gòng qì chē zhàn",
+    "zhuyin": "ㄍㄨㄥ ㄍㄨㄥˋ ㄑㄧˋ ㄔㄜ ㄓㄢˋ",
+    "gloss": "bus stop",
+    "uses": [
+      {
+        "characterId": "han-516c",
+        "readingId": "han-516c-primary"
+      },
+      {
+        "characterId": "han-5171",
+        "readingId": "han-5171-primary"
+      },
+      {
+        "characterId": "han-6c7d",
+        "readingId": "han-6c7d-primary"
+      },
+      {
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "characterId": "han-7ad9",
+        "readingId": "han-7ad9-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-8eca",
+        "order": 3
+      },
+      {
+        "characterId": "han-7ad9",
+        "order": 2
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "bank",
+    "text": "銀行",
+    "numbered": "yin2 hang2",
+    "pinyin": "yín háng",
+    "zhuyin": "ㄧㄣˊ ㄏㄤˊ",
+    "gloss": "bank",
+    "uses": [
+      {
+        "characterId": "han-9280",
+        "readingId": "han-9280-primary"
+      },
+      {
+        "characterId": "han-884c",
+        "readingId": "han-884c-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-884c",
+        "order": 1
+      },
+      {
+        "characterId": "han-9280",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "luggage",
+    "text": "行李",
+    "numbered": "xing2 li5",
+    "pinyin": "xíng li",
+    "zhuyin": "ㄒㄧㄥˊ ˙ㄌㄧ",
+    "gloss": "luggage",
+    "uses": [
+      {
+        "characterId": "han-884c",
+        "readingId": "han-884c-xing"
+      },
+      {
+        "characterId": "han-674e",
+        "readingId": "han-674e-luggage"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-884c",
+        "order": 2
+      },
+      {
+        "characterId": "han-674e",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  },
+  {
+    "id": "mine",
+    "text": "我的",
+    "numbered": "wo3 de5",
+    "pinyin": "wǒ de",
+    "zhuyin": "ㄨㄛˇ ˙ㄉㄜ",
+    "gloss": "mine; my",
+    "uses": [
+      {
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "characterId": "han-7684",
+        "readingId": "han-7684-primary"
+      }
+    ],
+    "cards": [
+      {
+        "characterId": "han-7684",
+        "order": 1
+      }
+    ],
+    "audioId": null,
+    "sourceId": "unwash-s04-original-draft"
+  }
+]

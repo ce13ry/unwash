@@ -121,9 +121,11 @@ const audioStatusText = {
 export function AudioControl({
   onPlay,
   status = 'ready',
+  label = 'Play pronunciation',
 }: {
   onPlay: () => void;
   status?: keyof typeof audioStatusText;
+  label?: string;
 }) {
   const statusId = useId();
   const ready = status === 'ready';
@@ -132,6 +134,7 @@ export function AudioControl({
     <div className="design-audio">
       <Button
         variant="secondary"
+        aria-label={label}
         aria-disabled={!ready || undefined}
         aria-describedby={ready ? undefined : statusId}
         onClick={ready ? onPlay : undefined}

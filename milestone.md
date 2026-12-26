@@ -442,7 +442,7 @@ Occurs after S22. Requires all v1 flows, launch policies, operational checks, an
 - Explicit HSK 3.0 provenance and rights-review record.
 - Original Unwash ordering fields separate from HSK scope.
 - A small representative dataset sufficient for diagnosis samples and at least one lesson week.
-- Offline TTS generation script with hard input budget, explicit numbered-Pinyin pronunciation control, content-hashed output names, and no runtime credentials.
+- Pre-release selection of openly licensed human recordings with explicit numbered Pinyin, attribution, content-hashed filenames and no runtime source credentials.
 - Human pronunciation review workflow and approval metadata.
 - Transactional immutable-release import and diff/validation report.
 
@@ -450,7 +450,7 @@ Occurs after S22. Requires all v1 flows, launch policies, operational checks, an
 
 - Full HSK curriculum production.
 - Runtime content generation.
-- Publishing unreviewed TTS.
+- Publishing unreviewed audio.
 - Assuming the Traditional dataset is complete merely because the schema supports it.
 
 **Acceptance criteria**
@@ -460,7 +460,7 @@ Occurs after S22. Requires all v1 flows, launch policies, operational checks, an
 - Published releases cannot be mutated in place.
 - The fixture covers polyphonic, neutral-tone, long-compound, Traditional, and Zhuyin examples.
 - A reviewer can reproduce the content diff and audio approval trail.
-- The generation script cannot exceed its configured free-quota budget or run from production.
+- Recording selection and approval stay outside production. Any future synthesis needs separate approval and hard free-quota enforcement.
 
 **Tests/evidence:** Schema fixtures, import transaction test, audio manifest report, reviewer sign-off, Gate B decision.
 
