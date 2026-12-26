@@ -71,7 +71,9 @@ export async function requestAccountProcedure<Result>(
     | 'moveCheckpoint'
     | 'completeContextReading'
     | 'claimAchievement'
-    | 'markAlreadyKnown',
+    | 'markAlreadyKnown'
+    | 'getTodayDeck'
+    | 'recordPass',
   command?: object,
   signal?: AbortSignal,
 ): Promise<Result> {
@@ -89,7 +91,9 @@ export async function requestAccountProcedure<Result>(
     ? 'lesson'
     : ['getReadiness', 'getDashboard', 'setInitialTimezone'].includes(procedure)
       ? 'home'
-      : 'onboarding';
+      : ['getTodayDeck', 'recordPass'].includes(procedure)
+        ? 'practice'
+        : 'onboarding';
   const query = procedure === 'getSession';
   const path = '/api/trpc/' + router + '.' + procedure;
   const response = await fetch(

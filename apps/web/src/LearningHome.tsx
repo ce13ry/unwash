@@ -10,6 +10,7 @@ import {
 } from './api';
 import { Button, ProgressIndicator } from './design/primitives';
 import { LessonSession, type LessonSessionData } from './LessonSession';
+import { TodayPractice } from './TodayPractice';
 
 type Profile = {
   track: Track;
@@ -106,6 +107,7 @@ export function LearningHome({
     Today,
     { action: 'lesson' }
   > | null>(null);
+  const [practicing, setPracticing] = useState(false);
   const [issue, setIssue] = useState('');
   const [busy, setBusy] = useState(false);
   const [zone, setZone] = useState('');
@@ -191,7 +193,7 @@ export function LearningHome({
 
   useEffect(() => {
     if (dashboardLoaded) heading.current?.focus();
-  }, [dashboardLoaded, lesson]);
+  }, [dashboardLoaded, lesson, practicing]);
 
   useEffect(() => {
     if (!dashboard || dashboard.action === 'timezone_required') return;
@@ -295,6 +297,18 @@ export function LearningHome({
           setLesson(null);
           setDashboard(null);
           refresh();
+        }}
+      />
+    );
+
+  if (practicing)
+    return (
+      <TodayPractice
+        getToken={getToken}
+        onExit={() => setPracticing(false)}
+        onOpenLesson={() => {
+          setPracticing(false);
+          void start();
         }}
       />
     );
@@ -477,7 +491,14 @@ export function LearningHome({
               )}
           </section>
           <div className="home-feature-links">
-            <Button variant="secondary" disabled>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                setIssue('');
+                setPracticing(true);
+              }}
+            >
               Today’s Flashcards
             </Button>
             <Button variant="secondary" disabled>

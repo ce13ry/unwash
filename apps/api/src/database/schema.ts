@@ -182,6 +182,47 @@ export const userCharacters = unwash
   )
   .enableRLS();
 
+export const practiceAttempts = unwash
+  .table(
+    'practice_attempts',
+    {
+      userId: uuid('user_id').notNull(),
+      passId: uuid('pass_id').notNull(),
+      position: integer('position').notNull(),
+      trackId: uuid('track_id').notNull(),
+      characterId: text('character_id').notNull(),
+      mode: text('mode', { enum: ['today'] }).notNull(),
+      result: text('result', { enum: ['missed', 'got_it'] }).notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.passId, t.position] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'practice_attempts_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+        name: 'practice_attempts_track_id_fkey',
+      }),
+      index('practice_attempts_recent_idx').on(
+        t.userId,
+        t.trackId,
+        t.characterId,
+        t.occurredAt.desc(),
+      ),
+      check('practice_attempts_position_check', sql`${t.position} >= 1`),
+      check('practice_attempts_mode_check', sql`${t.mode} in ('today')`),
+      check(
+        'practice_attempts_result_check',
+        sql`${t.result} in ('missed', 'got_it')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
 export const learningEvents = unwash
   .table(
     'learning_events',

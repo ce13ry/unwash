@@ -1,19 +1,8 @@
-import { useEffect, useId, useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import type { PronunciationSystem, Track } from './api';
-import {
-  Button,
-  CharacterDisplay,
-  Pronunciation,
-  WritingGrid,
-} from './design/primitives';
-import type { TeachingCard } from './Learn';
+import { Button } from './design/primitives';
 import { requiredPasses, reviewReducer, startReview } from './lock-in-review';
-import { ReadingAudio } from './ReadingAudio';
-
-export type ReviewCard = Pick<
-  TeachingCard,
-  'characterId' | 'glyph' | 'gloss' | 'pinyin' | 'zhuyin' | 'audioKey'
->;
+import { RevealCard, type ReviewCard } from './RevealCard';
 
 export function LockInReview({
   cards,
@@ -35,10 +24,7 @@ export function LockInReview({
     cards.length,
     startReview,
   );
-  const revealButton = useRef<HTMLButtonElement>(null);
-  const answer = useRef<HTMLDivElement>(null);
   const complete = useRef<HTMLButtonElement>(null);
-  const answerHeading = useId();
   const item = queue[0];
   const card = item && cards[item.index];
   const dirty = revealed || turn > 0;
@@ -49,9 +35,8 @@ export function LockInReview({
   }, [dirty, onDirty]);
 
   useEffect(() => {
-    if (revealed) answer.current?.focus();
-    else if (turn > 0) (revealButton.current ?? complete.current)?.focus();
-  }, [revealed, turn]);
+    if (!card && turn > 0) complete.current?.focus();
+  }, [card, turn]);
 
   if (!card) {
     return (
@@ -68,15 +53,6 @@ export function LockInReview({
     );
   }
 
-  const grid = (
-    <WritingGrid>
-      <CharacterDisplay
-        text={card.glyph}
-        script={track === 'mandarin-traditional' ? 'traditional' : 'simplified'}
-        size="display"
-      />
-    </WritingGrid>
-  );
   const passes =
     (cards.length - queue.length) * requiredPasses +
     queue.reduce((total, item) => total + item.passes, 0);
@@ -86,54 +62,16 @@ export function LockInReview({
       <p className="review-progress" role="status">
         {passes} of {cards.length * requiredPasses} correct passes
       </p>
-      {revealed ? (
-        <div
-          className="review-answer"
-          ref={answer}
-          tabIndex={-1}
-          aria-labelledby={answerHeading}
-          role="group"
-        >
-          <div className="study-reading">
-            <ReadingAudio
-              audioKey={card.audioKey}
-              reading={
-                <Pronunciation
-                  system={pronunciation}
-                  text={card[pronunciation]}
-                />
-              }
-            />
-          </div>
-          {grid}
-          <h4 id={answerHeading}>{card.gloss}</h4>
-          <Button
-            variant="missed"
-            disabled={busy}
-            onClick={() => dispatch('missed')}
-          >
-            Missed
-          </Button>
-          <Button
-            variant="positive"
-            disabled={busy}
-            onClick={() => dispatch('got_it')}
-          >
-            Got it
-          </Button>
-        </div>
-      ) : (
-        <Button
-          className="review-reveal"
-          variant="secondary"
-          ref={revealButton}
-          disabled={busy}
-          onClick={() => dispatch('reveal')}
-        >
-          {grid}
-          <span>Tap to Reveal</span>
-        </Button>
-      )}
+      <RevealCard
+        card={card}
+        track={track}
+        pronunciation={pronunciation}
+        revealed={revealed}
+        turn={turn}
+        busy={busy}
+        onReveal={() => dispatch('reveal')}
+        onAnswer={dispatch}
+      />
     </div>
   );
 }

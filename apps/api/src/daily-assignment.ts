@@ -62,7 +62,7 @@ export async function setInitialTimezone(
   });
 }
 
-function getAction(
+export function getAction(
   day: { weekday: number },
   lesson: Lesson | undefined,
   queue: Awaited<ReturnType<typeof selectQueue>>,

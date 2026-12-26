@@ -142,7 +142,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Done |
 | P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Done |
 | P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Done |
-| P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Not started |
+| P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Awaiting owner review |
 | P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Not started |
 | P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Not started |
 | P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C | Not started |
@@ -935,6 +935,21 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Tests/evidence:** Deck-order unit tests and start/exit/retry browser flow.
 
 **Stop gate:** Confirm casual-session pacing and request count against capacity budget.
+
+#### P4-A implementation contract
+
+- **Scope.** Today's Flashcards from Home for a completed lesson. The difficulty prompt, attempt retention, and manual send back belong to P4-C. All Flashcards belongs to P4-B.
+- **Deck.** Every character in today's completed lesson once, in lesson order, from the lesson's pinned release. This includes Already Know characters and characters marked unknown in reading. Try Again restarts the same deck without a request.
+- **Unavailable states.** An unfinished or unopened lesson shows "Finish today's lesson first" and links to it. Sunday, an empty queue, and an unavailable curriculum each show a short explanation. P4-B adds the All Flashcards link.
+- **API.** `practice.getTodayDeck` is read-only. `practice.recordPass` takes a UUIDv7 operation ID, the lesson ID, and one to all of the deck's characters with their results. It rejects unfinished lessons, other learners' lessons, duplicates, and characters outside the lesson. A pass finished after midnight is still accepted.
+- **Persistence.** `practice_attempts` holds one immutable row per answered card. Recording never changes `user_characters` or `learning_events`.
+- **Saving.** The client submits one batch when a pass ends or the learner leaves partway through. A failed save at the end of a pass can be retried with the same operation ID. Closing the browser mid-pass loses that pass. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
+
+**P4-A verification (2026-12-26).** PostgreSQL 17.12 verified the deck before and after completion, on Sunday, and on the next day; the presence of an Already Know character and its replacement; authentication and ownership; rejected duplicates and outside characters; concurrent and conflicting retries; and unchanged learned state and events after recording. Reducer tests covered decks of one, five, and ten cards. In Chrome, a real lesson was completed and practiced by keyboard at 320 px with axe checks, a lost save reply, Try Again, and a partial exit. All 123 repository tests and 25 browser checks passed, along with typecheck, lint, format, and the Vercel smoke build. [Before the lesson](docs/evidence/p4-a/lesson-first.png), [card front](docs/evidence/p4-a/today-front.png), and [revealed card](docs/evidence/p4-a/today-revealed.png).
+
+**Request count.** Opening the deck and completing two passes uses three practice requests at any bundle size, against a daily budget of 23. Each further pass adds one.
+
+**Open items.** Casual pacing needs the project owner's review. Native screen-reader verification is not done. Practice rows have no 35-day cleanup until P4-C, so shared rollout should wait for it.
 
 ---
 

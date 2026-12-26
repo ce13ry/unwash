@@ -15,6 +15,7 @@ import {
 } from '../src/daily-assignment';
 import { isNamedTimezone, readLearningDay } from '../src/learning-day';
 import type { getLessonSession } from '../src/lesson-session';
+import { getTodayDeck } from '../src/practice';
 import {
   disposableDatabase,
   fixture,
@@ -1743,5 +1744,153 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect(await getDashboard(database, learner, saturday)).toMatchObject({
       pendingAchievementLessonId: lessonId,
     });
+  });
+
+  it('opens today’s deck only after the lesson and records passes without changing learned state', async () => {
+    const subject = 'user_practice_fixture';
+    const learner = await seedCompletedLearner(subject);
+    await activate(reviewed.snapshot.release.releaseId);
+    const request = (procedure: string, input?: object) =>
+      call(procedure, input, subject);
+    const deckAt = (clock: () => Date) =>
+      getTodayDeck(database, learner, clock);
+    const attempts = async () =>
+      (
+        await db.pool.query(
+          'select pass_id, position, character_id, mode, result from unwash.practice_attempts where user_id = $1 order by occurred_at, position',
+          [learner],
+        )
+      ).rows;
+    const learning = async () =>
+      (
+        await db.pool.query(
+          `select (select jsonb_agg(c order by character_id) from unwash.user_characters c where user_id = $1) as characters,
+            (select count(*)::int from unwash.learning_events e join unwash.lesson_instances l on l.id = e.lesson_id where l.user_id = $1) as events`,
+          [learner],
+        )
+      ).rows[0];
+
+    expect(await deckAt(saturday)).toEqual({ action: 'lesson_first' });
+    expect(await deckAt(sunday)).toEqual({ action: 'sunday' });
+    const today = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (today.action !== 'lesson')
+      throw new Error('Expected an assigned lesson.');
+    const { id: lessonId } = today.lesson;
+    expect(await deckAt(saturday)).toEqual({ action: 'lesson_first' });
+
+    const warmup = v7();
+    await request('lesson.moveCheckpoint', {
+      lessonId,
+      revision: null,
+      operationId: warmup,
+      action: 'complete_warmup',
+    });
+    const known = today.items[1]!.characterId;
+    expect(
+      (
+        await request('lesson.markAlreadyKnown', {
+          lessonId,
+          revision: warmup,
+          operationId: v7(),
+          characterId: known,
+        })
+      ).status,
+    ).toBe(200);
+    const pass = {
+      operationId: v7(),
+      lessonId,
+      attempts: [{ characterId: known, result: 'missed' }],
+    };
+    expect((await request('practice.recordPass', pass)).status).toBe(409);
+    await db.pool.query(
+      'update unwash.lesson_instances set completed_at = now() where id = $1',
+      [lessonId],
+    );
+
+    const { rows: assigned } = await db.pool.query<{ character_id: string }>(
+      'select character_id from unwash.lesson_items where lesson_id = $1 order by position',
+      [lessonId],
+    );
+    const ids = assigned.map(({ character_id }) => character_id);
+    const deck = await deckAt(saturday);
+    if (deck.action !== 'deck') throw new Error('Expected a practice deck.');
+    expect(deck.lessonId).toBe(lessonId);
+    expect(deck.cards.map(({ characterId }) => characterId)).toEqual(ids);
+    expect(ids).toHaveLength(6);
+    expect(ids).toContain(known);
+    expect(await deckAt(sunday)).toEqual({ action: 'sunday' });
+    expect(await deckAt(monday)).toEqual({ action: 'lesson_first' });
+
+    const before = await learning();
+    const full = {
+      operationId: v7(),
+      lessonId,
+      attempts: ids.map((characterId, index) => ({
+        characterId,
+        result: index % 2 ? 'missed' : 'got_it',
+      })),
+    };
+    expect((await call('practice.getTodayDeck', undefined, '')).status).toBe(
+      401,
+    );
+    expect((await call('practice.recordPass', full, '')).status).toBe(401);
+    expect((await call('practice.recordPass', full)).status).toBe(404);
+    for (const invalid of [
+      [],
+      [full.attempts[0], full.attempts[0]],
+      [{ characterId: 'han-ffff', result: 'missed' }],
+      [{ characterId: known, result: 'skipped' }],
+    ])
+      expect(
+        (
+          await request('practice.recordPass', {
+            ...full,
+            operationId: v7(),
+            attempts: invalid,
+          })
+        ).status,
+      ).toBe(400);
+    expect(await attempts()).toEqual([]);
+
+    const replies = await Promise.all([
+      request('practice.recordPass', full),
+      request('practice.recordPass', full),
+    ]);
+    for (const reply of replies)
+      expect(await reply.json()).toEqual({ result: { data: { recorded: 6 } } });
+    expect(
+      (
+        await request('practice.recordPass', {
+          ...full,
+          attempts: full.attempts.slice(1),
+        })
+      ).status,
+    ).toBe(409);
+    expect((await request('practice.recordPass', pass)).status).toBe(200);
+    expect(await attempts()).toEqual([
+      ...full.attempts.map(({ characterId, result }, index) => ({
+        pass_id: full.operationId,
+        position: index + 1,
+        character_id: characterId,
+        mode: 'today',
+        result,
+      })),
+      {
+        pass_id: pass.operationId,
+        position: 1,
+        character_id: known,
+        mode: 'today',
+        result: 'missed',
+      },
+    ]);
+    expect(await learning()).toEqual(before);
+    await expect(
+      runtime.query("update unwash.practice_attempts set result = 'got_it'"),
+    ).rejects.toMatchObject({ code: '42501' });
   });
 });

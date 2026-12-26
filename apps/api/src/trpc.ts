@@ -35,6 +35,7 @@ import {
   confirmOnboardingInput,
   getLearningReadiness,
 } from './onboarding-completion';
+import { getTodayDeck, recordPass, recordPassInput } from './practice';
 import {
   confirmPlacementInput,
   getDiagnosis,
@@ -230,6 +231,16 @@ export const appRouter = t.router({
       .input(firstOpenInput)
       .mutation(({ ctx, input }) =>
         handleOperation(getToday(ctx.database, ctx.userId, input)),
+      ),
+  }),
+  practice: t.router({
+    getTodayDeck: learningProcedure.query(({ ctx }) =>
+      getTodayDeck(ctx.database, ctx.userId),
+    ),
+    recordPass: learningProcedure
+      .input(recordPassInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(recordPass(ctx.database, ctx.userId, input)),
       ),
   }),
   auth: t.router({

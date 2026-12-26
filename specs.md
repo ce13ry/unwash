@@ -244,7 +244,7 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 **`practice_attempts`**
 
-- Bounded recent attempts for Today's and All Flashcards: character, result, mode, timestamp, and session/cycle identifiers.
+- Bounded recent attempts for Today's and All Flashcards: character, result, mode, timestamp, and pass identifier. The client submits one batch when a pass ends or the learner leaves it. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
 - The service evaluates the most recent attempts since the last difficulty decision and opens the popup immediately on the third miss within a five-appearance window.
 - Keep only the detail needed for the rolling window and the current weekly report. Aggregate counts into the report and remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
 
@@ -344,7 +344,7 @@ lesson.navigateBack
 lesson.complete
 practice.getTodayDeck
 practice.startAllCycle
-practice.recordAttempt
+practice.recordPass
 practice.resolveDifficultyPrompt
 library.listCharacters
 library.sendBackToLearn
@@ -559,7 +559,7 @@ These are engineering budgets, not a promise that every provider will sustain ex
 - Prefer hard usage caps/drop behavior over automatic overage for analytics and monitoring.
 - Make TTS generation an offline, manual release command with no production credentials in the runtime application.
 - Cache immutable audio publicly with long-lived content-hash URLs so repeat playback does not reach application code.
-- Submit lesson work once per completed section, not once per card. Practice attempts remain per card because the rolling difficulty rule requires an immediate decision.
+- Submit lesson work once per completed section, not once per card. Submit practice attempts once per pass, or once on exit. The client counts misses during a pass so the difficulty prompt can appear immediately, and the server confirms the decision ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
 - Review storage growth monthly. Detailed practice rows expire after 35 days and high-volume operational events after 90 days once weekly snapshots exist.
 - Review sustained usage at 70% of a hard quota and reduce load or pause expansion to keep the project within its free-plan limits. Any paid upgrade requires the project owner's approval.
 

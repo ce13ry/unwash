@@ -64,7 +64,7 @@ async function seed() {
     const traditional = track === 'mandarin-traditional';
     for (const subject of traditional
       ? ['traditional', 'exhausted', 'review-ten']
-      : ['simplified', 'review-five', 'context', 'achievement']) {
+      : ['simplified', 'review-five', 'context', 'achievement', 'practice']) {
       subjects.add(subject);
       const learner = v7();
       await db.pool.query(
@@ -96,7 +96,7 @@ async function seed() {
           ],
         );
       }
-      if (subject === 'context' || subject === 'achievement') {
+      if (['context', 'achievement', 'practice'].includes(subject)) {
         const known = release.snapshot.week?.knownCharacterIds ?? [];
         const milestone = release.snapshot.milestones[0]!;
         const starting =
