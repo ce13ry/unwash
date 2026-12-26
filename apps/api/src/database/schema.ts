@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  boolean,
   customType,
   foreignKey,
   index,
@@ -39,6 +40,8 @@ export const users = unwash
       createdAt: instant('created_at').notNull().defaultNow(),
       updatedAt: instant('updated_at').notNull().defaultNow(),
       deletedAt: instant('deleted_at'),
+      onboardingTrackId: uuid('onboarding_track_id'),
+      preferenceRevision: uuid('preference_revision'),
     },
     (t) => [
       unique('users_clerk_user_id_key').on(t.clerkUserId),
@@ -57,6 +60,11 @@ export const users = unwash
       ),
       check('users_updated_at_check', sql`${t.updatedAt} >= ${t.createdAt}`),
       check('users_deleted_at_check', sql`${t.deletedAt} >= ${t.createdAt}`),
+      foreignKey({
+        name: 'users_onboarding_track_fkey',
+        columns: [t.onboardingTrackId],
+        foreignColumns: [tracks.id],
+      }).onDelete('restrict'),
     ],
   )
   .enableRLS();
@@ -259,6 +267,114 @@ export const activeCurriculumReleases = unwash
         columns: [t.trackId, t.releaseId],
         foreignColumns: [curriculumReleases.trackId, curriculumReleases.id],
       }).onDelete('restrict'),
+    ],
+  )
+  .enableRLS();
+
+export const diagnosisSessions = unwash
+  .table(
+    'diagnosis_sessions',
+    {
+      userId: uuid('user_id').notNull(),
+      trackId: uuid('track_id').notNull(),
+      releaseId: uuid('release_id').notNull(),
+      contentVersion: text('content_version').notNull(),
+      algorithmVersion: text('algorithm_version').notNull(),
+      revision: uuid('revision').notNull(),
+      answers: jsonb('answers')
+        .$type<Record<string, string | number[]>>()
+        .notNull(),
+      recommendedLevel: smallint('recommended_level'),
+      confirmedAt: instant('confirmed_at'),
+    },
+    (t) => [
+      primaryKey({
+        name: 'diagnosis_sessions_pkey',
+        columns: [t.userId, t.trackId],
+      }),
+      foreignKey({
+        name: 'diagnosis_sessions_user_fkey',
+        columns: [t.userId],
+        foreignColumns: [users.id],
+      }).onDelete('cascade'),
+      foreignKey({
+        name: 'diagnosis_sessions_release_fkey',
+        columns: [t.trackId, t.releaseId],
+        foreignColumns: [curriculumReleases.trackId, curriculumReleases.id],
+      }).onDelete('restrict'),
+      foreignKey({
+        name: 'diagnosis_sessions_level_fkey',
+        columns: [t.trackId, t.recommendedLevel],
+        foreignColumns: [levels.trackId, levels.ordinal],
+      }).onDelete('restrict'),
+      check(
+        'diagnosis_sessions_versions_check',
+        sql`length(${t.contentVersion}) between 1 and 64 and length(${t.algorithmVersion}) between 1 and 64`,
+      ),
+      check(
+        'diagnosis_sessions_answers_check',
+        sql`jsonb_typeof(${t.answers}) = 'object' and octet_length(${t.answers}::text) <= 2048`,
+      ),
+      check(
+        'diagnosis_sessions_confirmation_check',
+        sql`${t.confirmedAt} is null or ${t.recommendedLevel} is not null`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const learningPlans = unwash
+  .table(
+    'learning_plans',
+    {
+      userId: uuid('user_id').primaryKey(),
+      trackId: uuid('track_id').notNull(),
+      releaseId: uuid('release_id').notNull(),
+      revision: uuid('revision').notNull(),
+      rankingSaved: boolean('ranking_saved').notNull(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'learning_plans_profile_fkey',
+        columns: [t.userId],
+        foreignColumns: [learningProfiles.userId],
+      }).onDelete('cascade'),
+      foreignKey({
+        name: 'learning_plans_release_fkey',
+        columns: [t.trackId, t.releaseId],
+        foreignColumns: [curriculumReleases.trackId, curriculumReleases.id],
+      }).onDelete('restrict'),
+    ],
+  )
+  .enableRLS();
+
+export const milestonePriorities = unwash
+  .table(
+    'user_milestone_priorities',
+    {
+      userId: uuid('user_id').notNull(),
+      milestoneId: text('milestone_id').notNull(),
+      rank: smallint('rank').notNull(),
+    },
+    (t) => [
+      primaryKey({
+        name: 'user_milestone_priorities_pkey',
+        columns: [t.userId, t.milestoneId],
+      }),
+      foreignKey({
+        name: 'user_milestone_priorities_plan_fkey',
+        columns: [t.userId],
+        foreignColumns: [learningPlans.userId],
+      }).onDelete('cascade'),
+      unique('user_milestone_priorities_rank_key').on(t.userId, t.rank),
+      check(
+        'user_milestone_priorities_rank_check',
+        sql`${t.rank} between 1 and 100`,
+      ),
+      check(
+        'user_milestone_priorities_id_check',
+        sql`length(${t.milestoneId}) between 1 and 64 and ${t.milestoneId} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`,
+      ),
     ],
   )
   .enableRLS();

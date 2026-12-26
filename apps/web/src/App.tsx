@@ -1,83 +1,474 @@
-import { useEffect, useState } from 'react';
-import { getHealth, type HealthResult } from './api';
+import {
+  ClerkFailed,
+  ClerkLoaded,
+  ClerkLoading,
+  ClerkProvider,
+  SignIn,
+  useAuth,
+  useClerk,
+} from '@clerk/react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { v7 } from 'uuid';
+import {
+  AccountRequestError,
+  requestOnboarding,
+  pronunciationNames,
+  trackNames,
+  type OnboardingState,
+  type PreferenceChoice,
+  type PreferenceCommand,
+  type PronunciationSystem,
+  type Track,
+} from './api';
+import {
+  Button,
+  Card,
+  CharacterDisplay,
+  PageShell,
+  ProgressIndicator,
+  Pronunciation,
+} from './design/primitives';
 import { validatePublicEnvironment } from './environment';
+import { Diagnosis } from './Diagnosis';
+import { LearningPlan } from './LearningPlan';
+import { LearningHome } from './LearningHome';
 import './styles.css';
 
-type HealthState =
-  | { kind: 'checking' }
-  | { kind: 'healthy'; result: HealthResult }
-  | { kind: 'unavailable' };
+const environment = validatePublicEnvironment(import.meta.env);
+const paths = {
+  track: '/onboarding/track',
+  pronunciation: '/onboarding/pronunciation',
+  placement: '/onboarding',
+  diagnosis: '/onboarding/placement',
+  plan: '/onboarding',
+  locked: '/onboarding',
+  home: '/home',
+};
 
-const publicEnvironment = validatePublicEnvironment(import.meta.env);
+function SignedInAccount() {
+  const { getToken } = useAuth();
+  const clerk = useClerk();
+  const [account, setAccount] = useState<OnboardingState | null>(null);
+  const [path, setPath] = useState(window.location.pathname);
+  const [reload, setReload] = useState(0);
+  const [issue, setIssue] = useState<
+    'load' | 'save' | 'stale' | 'expired' | null
+  >(null);
+  const [saving, setSaving] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
+  const pending = useRef<PreferenceCommand | null>(null);
+  const submitting = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const completionChannel = useRef<BroadcastChannel | null>(null);
 
-function StatusMark({ state }: { state: 'ready' | 'checking' | 'pending' }) {
-  return (
-    <span className={`status-mark status-mark--${state}`} aria-hidden="true" />
-  );
-}
+  const refresh = useCallback(() => {
+    setAccount(null);
+    setReload((count) => count + 1);
+  }, []);
 
-export function App() {
-  const [health, setHealth] = useState<HealthState>({ kind: 'checking' });
+  useEffect(() => {
+    if (!window.BroadcastChannel) return;
+    const channel = new BroadcastChannel('unwash-onboarding');
+    completionChannel.current = channel;
+    channel.onmessage = ({ data }) => {
+      if (data === 'completed') refresh();
+    };
+    return () => {
+      completionChannel.current = null;
+      channel.close();
+    };
+  }, [refresh]);
 
   useEffect(() => {
     const controller = new AbortController();
-
-    void getHealth(controller.signal)
-      .then((result) => setHealth({ kind: 'healthy', result }))
-      .catch(() => {
-        if (!controller.signal.aborted) setHealth({ kind: 'unavailable' });
+    void requestOnboarding(getToken, undefined, controller.signal)
+      .then((state) => {
+        if (!controller.signal.aborted) setAccount(state);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setIssue(
+            error instanceof AccountRequestError && error.status === 401
+              ? 'expired'
+              : 'load',
+          );
+        }
       });
-
     return () => controller.abort();
+  }, [getToken, reload]);
+
+  useEffect(() => {
+    const onBackOrForward = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', onBackOrForward);
+    return () => window.removeEventListener('popstate', onBackOrForward);
   }, []);
 
+  let step = account?.nextStep;
+  if (step && step !== 'locked' && step !== 'home') {
+    if (path === paths.track) step = 'track';
+    if (
+      path === paths.pronunciation &&
+      (step === 'placement' || step === 'diagnosis' || step === 'plan')
+    )
+      step = 'pronunciation';
+    if (path === paths.diagnosis && (step === 'placement' || step === 'plan'))
+      step = 'diagnosis';
+  }
+
+  useEffect(() => {
+    if (!step) return;
+    if (window.location.pathname !== paths[step])
+      window.history.replaceState(null, '', paths[step]);
+    heading.current?.focus();
+  }, [path, step]);
+
+  function navigate(next: keyof typeof paths) {
+    if (window.location.pathname !== paths[next])
+      window.history.pushState(null, '', paths[next]);
+    setPath(paths[next]);
+  }
+
+  async function signOut() {
+    setSignOutFailed(false);
+    try {
+      await clerk.signOut({ redirectUrl: '/' });
+    } catch {
+      setSignOutFailed(true);
+    }
+  }
+
+  async function save(choice: PreferenceChoice) {
+    if (!account || submitting.current) return;
+    submitting.current = true;
+    setSaving(true);
+    setIssue(null);
+
+    const previous = pending.current;
+    const sameChoice =
+      choice.step === 'track'
+        ? previous?.step === 'track' && previous.track === choice.track
+        : previous?.step === 'pronunciation' &&
+          previous.pronunciation === choice.pronunciation;
+    const command =
+      previous && sameChoice && previous.revision === account.revision
+        ? previous
+        : { ...choice, revision: account.revision, operationId: v7() };
+    pending.current = command;
+
+    try {
+      const state = await requestOnboarding(getToken, command);
+      pending.current = null;
+      setAccount(state);
+      navigate(state.nextStep);
+    } catch (error) {
+      const status = error instanceof AccountRequestError ? error.status : null;
+      if (status === 401) {
+        setAccount(null);
+        setIssue('expired');
+      } else if (status === 409 || status === 400) {
+        pending.current = null;
+        setIssue('stale');
+        refresh();
+      } else {
+        setIssue('save');
+      }
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+    }
+  }
+
+  const actions = (
+    <div className="account-bar">
+      <span>Unwash</span>
+      <Button variant="secondary" onClick={() => void signOut()}>
+        Sign out
+      </Button>
+    </div>
+  );
+
   return (
-    <main className="page-shell">
-      <section className="diagnostic" aria-labelledby="diagnostic-title">
-        <p className="eyebrow">Sprint S01 · Platform diagnostic</p>
-        <h1 id="diagnostic-title">Unwash</h1>
-        <p className="lede">
-          The technical walking skeleton checks the web, API, identity boundary,
-          and database path without exposing product features.
-        </p>
-
-        <dl className="status-list">
-          <div className="status-row">
-            <dt>
-              <StatusMark
-                state={health.kind === 'healthy' ? 'ready' : 'checking'}
+    <PageShell
+      title={step === 'home' ? 'Home' : 'Set up your account'}
+      header={actions}
+    >
+      {signOutFailed && <p role="alert">Sign-out failed. Try again.</p>}
+      {issue === 'expired' ? (
+        <Card>
+          <p role="alert">Your session ended or this account is unavailable.</p>
+          <Button onClick={() => void signOut()}>Return to sign in</Button>
+        </Card>
+      ) : !account ? (
+        <Card>
+          {issue === 'load' ? (
+            <>
+              <p role="alert">Your account could not be loaded.</p>
+              <Button
+                onClick={() => {
+                  setIssue(null);
+                  refresh();
+                }}
+              >
+                Try again
+              </Button>
+            </>
+          ) : (
+            <p role="status">Loading your account…</p>
+          )}
+        </Card>
+      ) : (
+        <>
+          {issue === 'stale' && (
+            <p role="alert">
+              Your saved choices may have changed. Review the latest choices
+              below.
+            </p>
+          )}
+          {issue === 'save' && (
+            <p role="alert">Saving failed. Select Continue to try again.</p>
+          )}
+          <Card>
+            {(step === 'track' || step === 'pronunciation') && (
+              <ProgressIndicator
+                value={step === 'track' ? 1 : 2}
+                max={2}
+                label="Account preferences"
               />
-              API
-            </dt>
-            <dd aria-live="polite">
-              {health.kind === 'checking' && 'Checking…'}
-              {health.kind === 'healthy' && 'Healthy'}
-              {health.kind === 'unavailable' && 'Unavailable'}
-            </dd>
-          </div>
-          <div className="status-row">
-            <dt>
-              <StatusMark state="pending" />
-              Identity boundary
-            </dt>
-            <dd>Credential required</dd>
-          </div>
-          <div className="status-row">
-            <dt>
-              <StatusMark state="pending" />
-              Database probe
-            </dt>
-            <dd>Authenticated test only</dd>
-          </div>
-        </dl>
+            )}
+            {step === 'track' && (
+              <>
+                <h2 ref={heading} tabIndex={-1}>
+                  Choose your Mandarin track
+                </h2>
+                {account.availableTracks.length ? (
+                  <ChoiceForm<Track>
+                    key={account.revision ?? 'new'}
+                    label="Mandarin track"
+                    choice={account.track}
+                    saving={saving}
+                    options={account.availableTracks.map((track) => ({
+                      value: track,
+                      label: trackNames[track],
+                      example:
+                        track === 'mandarin-simplified' ? (
+                          <CharacterDisplay script="simplified" text="汉字" />
+                        ) : (
+                          <CharacterDisplay script="traditional" text="漢字" />
+                        ),
+                    }))}
+                    onSubmit={(track) => save({ step: 'track', track })}
+                  />
+                ) : (
+                  <p>No Mandarin track is available right now.</p>
+                )}
+              </>
+            )}
+            {step === 'pronunciation' && (
+              <>
+                <h2 ref={heading} tabIndex={-1}>
+                  Choose how pronunciation is shown
+                </h2>
+                <ChoiceForm<PronunciationSystem>
+                  key={account.revision ?? 'new'}
+                  label="Pronunciation display"
+                  choice={account.pronunciation}
+                  saving={saving}
+                  options={[
+                    {
+                      value: 'pinyin',
+                      label: 'Pinyin',
+                      example: <Pronunciation system="pinyin" text="hàn zì" />,
+                    },
+                    {
+                      value: 'zhuyin',
+                      label: 'Zhuyin',
+                      example: (
+                        <Pronunciation system="zhuyin" text="ㄏㄢˋ ㄗˋ" />
+                      ),
+                    },
+                  ]}
+                  onSubmit={(pronunciation) =>
+                    save({ step: 'pronunciation', pronunciation })
+                  }
+                />
+                <Button
+                  variant="secondary"
+                  disabled={saving}
+                  onClick={() => navigate('track')}
+                >
+                  Back to track
+                </Button>
+              </>
+            )}
+            {step === 'placement' && account.track && account.pronunciation && (
+              <>
+                <h2 ref={heading} tabIndex={-1}>
+                  Preferences saved
+                </h2>
+                <p>
+                  {trackNames[account.track]} ·{' '}
+                  {pronunciationNames[account.pronunciation]}
+                </p>
+                <p>Placement is the next step in setup.</p>
+                <Button onClick={() => navigate('diagnosis')}>
+                  Start placement
+                </Button>{' '}
+                <Button
+                  variant="secondary"
+                  onClick={() => navigate('pronunciation')}
+                >
+                  Edit preferences
+                </Button>
+              </>
+            )}
+            {step === 'diagnosis' && (
+              <Diagnosis
+                getToken={getToken}
+                onConfirmed={() => {
+                  navigate('plan');
+                  refresh();
+                }}
+                onPreferences={() => navigate('pronunciation')}
+              />
+            )}
+            {step === 'plan' && (
+              <LearningPlan
+                getToken={getToken}
+                onPlacement={() => navigate('diagnosis')}
+                onCompleted={() => {
+                  completionChannel.current?.postMessage('completed');
+                  navigate('home');
+                  refresh();
+                }}
+              />
+            )}
+            {step === 'home' && (
+              <LearningHome getToken={getToken} onAccountChange={refresh} />
+            )}
+            {step === 'locked' && (
+              <h2 ref={heading} tabIndex={-1}>
+                Your preferences are saved
+              </h2>
+            )}
+          </Card>
+        </>
+      )}
+    </PageShell>
+  );
+}
 
-        <footer>
-          <span>Environment: {publicEnvironment.appEnvironment}</span>
-          {health.kind === 'healthy' && health.result.requestId ? (
-            <span>Request: {health.result.requestId}</span>
-          ) : null}
-        </footer>
-      </section>
-    </main>
+function ChoiceForm<Value extends string>({
+  choice,
+  options,
+  label,
+  saving,
+  onSubmit,
+}: {
+  choice: Value | null;
+  options: { value: Value; label: string; example: ReactNode }[];
+  label: string;
+  saving: boolean;
+  onSubmit: (value: Value) => Promise<void>;
+}) {
+  const [selected, setSelected] = useState(choice);
+  const validChoice =
+    selected && options.some(({ value }) => value === selected);
+  return (
+    <form
+      className="preference-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (validChoice) void onSubmit(selected);
+      }}
+    >
+      <fieldset disabled={saving}>
+        <legend>{label}</legend>
+        {options.map(({ value, label, example }) => (
+          <label className="preference-option" key={value}>
+            <input
+              type="radio"
+              name="preference"
+              checked={selected === value}
+              onChange={() => setSelected(value)}
+            />
+            <span>{label}</span>
+            <span aria-hidden="true">{example}</span>
+          </label>
+        ))}
+      </fieldset>
+      <Button type="submit" disabled={!validChoice || saving}>
+        {saving ? 'Saving…' : 'Continue'}
+      </Button>
+    </form>
+  );
+}
+
+function AccountEntry() {
+  const { isLoaded, isSignedIn, sessionId, userId } = useAuth();
+  if (!isLoaded) return null;
+  if (!isSignedIn) {
+    return (
+      <PageShell
+        title="Unwash"
+        afterTitle={
+          <p>You already speak Chinese. Unwash helps you learn to read it.</p>
+        }
+      >
+        <div className="account-sign-in">
+          <SignIn
+            routing="hash"
+            withSignUp
+            appearance={{
+              variables: {
+                colorPrimary: '#345b46',
+                colorBackground: '#fffdf5',
+              },
+              elements: {
+                rootBox: { width: '100%', maxWidth: '26rem' },
+                cardBox: { width: '100%' },
+                card: { paddingInline: 'clamp(1rem, 5vw, 2rem)' },
+              },
+            }}
+          />
+        </div>
+      </PageShell>
+    );
+  }
+  return <SignedInAccount key={String(userId) + ':' + String(sessionId)} />;
+}
+
+export function App() {
+  return (
+    <ClerkProvider
+      publishableKey={environment.clerkPublishableKey}
+      signInUrl="/"
+      signInForceRedirectUrl="/onboarding"
+      signUpForceRedirectUrl="/onboarding"
+    >
+      <ClerkFailed>
+        <PageShell title="Unwash">
+          <Card>
+            <p role="alert">Sign-in could not load.</p>
+            <Button onClick={() => window.location.reload()}>Try again</Button>
+          </Card>
+        </PageShell>
+      </ClerkFailed>
+      <ClerkLoading>
+        <PageShell title="Unwash">
+          <Card>
+            <p role="status">Connecting to sign-in…</p>
+          </Card>
+        </PageShell>
+      </ClerkLoading>
+      <ClerkLoaded>
+        <AccountEntry />
+      </ClerkLoaded>
+    </ClerkProvider>
   );
 }

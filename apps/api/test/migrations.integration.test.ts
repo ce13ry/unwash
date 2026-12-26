@@ -265,7 +265,7 @@ describe.runIf(Boolean(testDatabaseUrl))(
       }
     });
 
-    it('closes Supabase defaults and limits the API to curriculum reads', async () => {
+    it('closes Supabase defaults and limits the API to its explicit grants', async () => {
       const db = await disposableDatabase();
       const created: string[] = [];
       try {
@@ -346,7 +346,9 @@ describe.runIf(Boolean(testDatabaseUrl))(
             ),
           ).resolves.toMatchObject({ rows: [{ active: true }] });
           for (const forbidden of [
-            'select * from unwash.users',
+            "update unwash.users set clerk_user_id = 'user_changed'",
+            'delete from unwash.users',
+            'update unwash.learning_profiles set user_id = gen_random_uuid()',
             'select * from unwash.migration_ledger',
             'truncate unwash.tracks',
             'create table unwash.denied (id int)',

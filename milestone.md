@@ -1,26 +1,34 @@
 # Unwash Feature-Based Implementation Roadmap
 
-Status: Working draft v0.1  
-Planning model: Feature-based sprints; no calendar estimates  
+Status: Working draft v0.2\
+Planning model: Phase-based vertical slices with lightweight internal checkpoints\
 Product authority: `features.md`  
 Technical authority: `specs.md`  
 
-This roadmap converts the product and technical specifications into small, independently verifiable increments. It is intentionally structured to prevent a single prompt, branch, or implementation pass from attempting the entire application.
+This roadmap is designed for a solo developer using AI agents. Completed foundation work is recorded as sprints, but future implementation is organized into a small number of end-to-end phases. The phase is the planning unit; its checkpoints are implementation milestones, not separate documentation-heavy sprints. The goal is to keep control of product behavior and data invariants while reaching a usable MVP quickly.
 
 ## AI agent usage contract
 
 **Primary audience:** AI agents planning, implementing, reviewing, and verifying the project. This file is the operational control document for implementation scope.
 
-- Read `features.md`, `specs.md`, this roadmap, and relevant accepted decision records before starting a sprint pass.
-- Work on exactly one active sprint and one named bounded pass. Do not begin a later pass or sprint because the current work finished early.
+- Read `features.md`, `specs.md`, this roadmap, and relevant accepted decision records before starting a phase checkpoint.
+- Work on exactly one active phase and one named checkpoint at a time. Do not begin a later phase because the current checkpoint finished early.
 - Treat dependencies, exclusions, acceptance criteria, stop gates, and the global definitions of ready/done as enforceable constraints.
-- Do not mark work complete from code inspection alone when the sprint requires tests, browser verification, human content review, capacity evidence, or a decision record.
-- Update sprint status and evidence only during an authorized closeout pass. Never mark a sprint `Done` while required evidence or acceptance criteria remain incomplete.
+- Do not mark work complete from code inspection alone when the phase requires tests, browser verification, human content review, capacity evidence, or a decision record.
+- Update phase status and evidence only at a checkpoint or phase closeout. Never mark a phase `Done` while required acceptance criteria remain incomplete.
 - Preserve unrelated user work and avoid speculative refactors outside the active sprint.
 - If required information is missing, distinguish a genuine blocker from a decision that is explicitly scheduled for a later sprint. Do not resolve either by silently expanding scope.
-- The prompt-boundary templates in Section 10 are the default execution format for future implementation sessions.
+- The prompt-boundary templates in Section 10 are the default execution format for future implementation sessions. A phase may span multiple sessions; each session must leave a runnable, tested checkpoint.
 
 ## 1. How to use this roadmap
+
+### Solo-developer operating rules
+
+- Optimize for a working end-to-end slice, not maximum parallel task count.
+- Keep only one active implementation phase and one short-lived working branch at a time.
+- A session may complete one checkpoint or part of a checkpoint; it must leave tests, a runnable flow, or a clearly recorded blocker.
+- The developer reviews the product behavior and any material data/schema decision. Routine implementation and test-writing may be delegated to an agent.
+- Prefer one concise phase closeout over repeated status documents. Preserve detailed acceptance criteria only where they protect security, data integrity, idempotency, accessibility, or user-visible behavior.
 
 ### Authority and change control
 
@@ -29,7 +37,7 @@ Use the following precedence when requirements conflict:
 1. The user's current explicit decision.
 2. Accepted product behavior in `features.md`.
 3. Accepted technical decisions in `specs.md`.
-4. The active sprint's acceptance criteria.
+4. The active phase's acceptance criteria.
 5. Proposed technical mechanisms and examples.
 
 Preserve product invariants, but question mechanisms when implementation evidence shows a better option. Material deviations must update the relevant document before implementation continues.
@@ -42,18 +50,18 @@ A material deviation includes:
 - Removing authorization, idempotency, transactional, accessibility, or retention protections.
 - Expanding v1 scope into an item explicitly deferred by `features.md` or `specs.md`.
 
-### Sprint execution protocol
+### Phase execution protocol
 
-Only one sprint may be active at a time. Within a sprint, execute only one bounded pass at a time:
+Only one phase may be active at a time. Within a phase, execute only one bounded checkpoint at a time:
 
 1. **Contract pass:** Confirm assumptions, finalize relevant data/API/UI contracts, fixtures, and acceptance tests.
 2. **Domain pass:** Implement and test framework-neutral rules and state transitions.
 3. **Persistence/API pass:** Implement migrations, queries, transactions, authorization, validation, and API procedures.
-4. **UI pass:** Implement the smallest complete user experience for the sprint.
+4. **UI pass:** Implement the smallest complete user experience for the checkpoint.
 5. **Verification pass:** Run automated tests, manually exercise the user flow, inspect responsive/accessibility behavior, and collect evidence.
-6. **Closeout pass:** Update documentation, record decisions, mark checklist items, and stop.
+6. **Checkpoint/closeout pass:** Update only the concise phase log, record decisions that materially affect the product, and stop.
 
-Not every sprint needs all six passes. Discovery sprints may stop after contract/evidence review. A prompt should name the sprint and pass it is allowed to perform. It must not begin a later pass or sprint without a new instruction.
+Not every checkpoint needs all six passes. A prompt should name the phase and checkpoint it is allowed to perform. Detailed acceptance criteria below remain the source of truth, but agents should not create a separate closeout package for every checkpoint.
 
 ### Status vocabulary
 
@@ -62,23 +70,23 @@ Not every sprint needs all six passes. Discovery sprints may stop after contract
 - `Implementing`: Approved implementation is in progress.
 - `Verifying`: Scope is implemented and being tested/reviewed.
 - `Blocked`: A named external decision or dependency prevents progress.
-- `Done`: Acceptance criteria and the sprint gate have passed.
+- `Done`: Acceptance criteria and the phase gate have passed.
 
 ### Global definition of ready
 
-A sprint may enter `Implementing` only when:
+A phase may enter `Implementing` only when:
 
-- Its user-visible or evidence-producing outcome is clear.
+- Its user-visible end-to-end outcome is clear.
 - Dependencies are `Done`.
 - Included and excluded scope are understood.
 - Relevant product rules are linked.
-- Required schema/API decisions for that sprint are recorded.
+- Required schema/API decisions for that phase are recorded.
 - Test fixtures and acceptance criteria are concrete.
 - No unresolved decision could materially change the implementation.
 
 ### Global definition of done
 
-A sprint is `Done` only when:
+A phase is `Done` only when:
 
 - Every acceptance criterion passes.
 - Required automated tests pass locally and in CI where available.
@@ -86,9 +94,9 @@ A sprint is `Done` only when:
 - New user-owned data is authorized and validated server-side.
 - Responsive and keyboard behavior is checked for new UI.
 - Free-tier/storage/request impact is reviewed when applicable.
-- Documentation and the decision register reflect the implementation.
+- The concise phase log and decision register reflect the implementation.
 - No known critical or high-severity defect remains.
-- The closeout explicitly states that the next sprint has not begun.
+- The closeout explicitly states that the next phase has not begun.
 
 ## 2. Product-wide guardrails
 
@@ -112,7 +120,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 
 ## 3. Roadmap overview
 
-| ID | Sprint | Outcome | Depends on | Status |
+| ID | Work unit | Outcome | Depends on | Status |
 | --- | --- | --- | --- | --- |
 | S00 | Planning baseline | Decisions, references, and sprint protocol are versioned | — | Done |
 | S01 | Technical walking skeleton | Web → auth-ready API → database path runs and is deployable | S00 | Done |
@@ -121,26 +129,27 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A, S01B | Done |
 | S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Done |
 | S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Done |
-| S05 | Account entry | User can sign in with email code or Google and reach a protected shell | S01, S03 | Not started |
-| S06 | Track and pronunciation preferences | User can choose a track and Pinyin/Zhuyin during onboarding | S02, S05 | Not started |
-| S07 | Placement diagnosis | User completes a versioned diagnosis and confirms a recommendation | S04, S06 | Not started |
-| S08 | Learning plan and milestone ranking | User selects target, pace, and ranked eligible milestones | S07 | Not started |
-| S09 | Onboarding completion | Learning profile locks correctly and returns to the correct step on interruption | S08 | Not started |
-| S10 | Home and local learning day | Home shows canonical progress/activity and the correct daily action | S04, S09 | Not started |
-| S11 | Lesson assignment and checkpoints | A stable daily lesson can start, exit, resume, and navigate backward correctly | S10 | Not started |
-| S12 | Two-day warmup | Previous two days' characters appear once and may be re-queued | S11 | Not started |
-| S13 | Learn new characters | Teaching cards, audio, examples, and Already Know replacement work | S12 | Not started |
-| S14 | Lock-In Review | Round rotation enforces three correct passes locally and commits one checkpoint | S13 | Not started |
-| S15 | In-context reading and completion | Unknown selection updates lifecycle and completes the ordinary lesson | S14 | Not started |
-| S16 | Milestone achievement | Newly completed milestones produce one idempotent achievement moment | S15 | Not started |
-| S17 | Today's Flashcards | User can run repeatable single-pass practice for today's characters | S13 | Not started |
-| S18 | All Flashcards and library | User can practice endless cycles and browse/filter learned characters | S15 | Not started |
-| S19 | Difficulty detection and manual correction | Three misses in five trigger a controlled, non-automatic decision | S17, S18 | Not started |
-| S20 | Sunday review and weekly report | Weekly characters can be reviewed and a stable report is saved | S15, S19 | Not started |
-| S21 | Activity history and settings | User can inspect history and safely change permitted preferences | S10, S20 | Not started |
+| P1 | Account and onboarding | Sign in, choose preferences, complete placement and learning plan, then lock the profile | S01-S04 | Done |
+| P1-A | Account entry and preferences | Sign in and choose track/pronunciation | P1 | Done |
+| P1-B | Placement diagnosis | Complete the versioned diagnosis and confirm a recommendation | P1-A | Done |
+| P1-C | Learning plan | Select target, pace, and eligible milestone ranking | P1-B | Done |
+| P1-D | Onboarding lock | Commit the profile atomically and route the user into learning | P1-C | Done |
+| P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Not started |
+| P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Not started |
+| P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Not started |
+| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Not started |
+| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Not started |
+| P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Not started |
+| P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Not started |
+| P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Not started |
+| P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Not started |
+| P4-C | Difficulty correction | Detect repeated misses and present a controlled manual decision | P4-B | Not started |
+| P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C | Not started |
+| P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Not started |
+| P5 | Release readiness | Complete accessibility, security, observability, recovery, capacity, content, and full-story verification | P4-E | Not started |
 | S22 | Production readiness | The complete MVP is accessible, secure, observable, recoverable, and capacity-tested | S16–S21 | Not started |
 
-The IDs describe dependency order, not calendar duration. S17 may proceed before S16 only if its dependencies are satisfied and only one sprint remains active at a time.
+The phase IDs describe dependency order, not calendar duration. Each phase may span multiple agent sessions. The detailed S05-S22 specifications below are retained as acceptance references and grouped into the phases above; they are not separate mandatory documentation or branch boundaries.
 
 ## 4. Decision and ambiguity register
 
@@ -192,7 +201,7 @@ No large-scale content authoring begins before Gate B passes.
 
 ### Gate C — Onboarding accepted
 
-Occurs after S09. Requires a new account to complete the full flow, resume interruptions, receive deterministic placement, rank only eligible milestones, and enter learning with locked fields.
+Occurs after P1. Requires a new account to complete the full flow, resume interruptions, receive deterministic placement, rank only eligible milestones, and enter learning with locked fields.
 
 ### Gate D — Core learning loop accepted
 
@@ -200,9 +209,11 @@ Occurs after S16. Requires one complete Monday–Saturday vertical slice, includ
 
 ### Gate E — MVP release candidate accepted
 
-Occurs after S22. Requires all v1 flows, launch policies, operational checks, and full-story browser verification.
+Occurs after P5. Requires all v1 flows, launch policies, operational checks, and full-story browser verification.
 
-## 6. Sprint specifications
+## 6. Phase checkpoints and acceptance references
+
+The five phases in the overview are the only active planning units for the remaining MVP. Each phase has a short execution brief below; the former S05-S22 sections remain detailed acceptance references for agents when they reach the corresponding checkpoint. Do not create a separate branch, closeout review, or planning session for every reference item unless a decision or risk genuinely requires it.
 
 ### S00 — Planning baseline
 
@@ -1101,9 +1112,9 @@ Every product story must have passing evidence before Gate E. This matrix is tra
 
 ## 9. Progress and evidence log
 
-Update this table only during sprint closeout.
+This table preserves the historical S00-S04 closeouts. Track future progress in the phase overview above and add one concise phase entry at phase closeout; do not add a row for every checkpoint.
 
-| Sprint | Status | Decision/evidence links | Known follow-ups |
+| Work unit | Status | Decision/evidence links | Known follow-ups |
 | --- | --- | --- | --- |
 | S00 | Done | [Closeout review](docs/reviews/s00-closeout.md); [UI reference](docs/references/ui-reference.md); [decision register](docs/decisions/README.md) | Next permitted action: S01 contract pass only |
 | S01 | Done | [Closeout review](docs/reviews/s01-closeout.md); [Gate A review](docs/evidence/s01/gate-a-review.md); [test report](docs/evidence/s01/test-report.md) | Next permitted action: S01A contract pass only |
@@ -1112,6 +1123,7 @@ Update this table only during sprint closeout.
 | S02 | Done | [Closeout review](docs/reviews/s02-closeout.md); [test report](docs/evidence/s02/test-report.md); [database runbook](docs/runbooks/s02-database.md) | Next permitted action: S03 contract pass only, when authorized |
 | S03 | Done | [Closeout review](docs/reviews/s03-closeout.md); [verification](docs/evidence/s03/verification.md); [ADR-015](docs/decisions/015-s03-font-delivery.md) | Next permitted action is the S04 contract pass with separate authorization |
 | S04 | Done | [Closeout review](docs/reviews/s04-closeout.md); [verification](docs/evidence/s04/verification.md); [ADR-016](docs/decisions/016-s04-curriculum-publication.md); [ADR-017](docs/decisions/017-s04-pronunciation-delivery.md) | Next permitted action is the S05 contract pass with separate authorization. Wider curriculum production needs its own decision |
+| P1 | Done | Gate C passed on local Clerk and disposable PostgreSQL for both reviewed tracks. The flow covered interrupted setup, deterministic placement, eligible ranking, lost-response confirmation retry, second-tab routing, and protected Home. Database tests verified atomic rollback and immutable track and placement. | Shared rollout needs migrations 0007–0010, an active reviewed release, and signed webhook configuration with rate limiting. Traditional launch readiness is pending. |
 | S05 | Not started | — | — |
 | S06 | Not started | — | — |
 | S07 | Not started | — | — |
@@ -1136,24 +1148,24 @@ Update this table only during sprint closeout.
 Use a prompt shaped like this for implementation work:
 
 ```text
-Work only on Sprint Sxx, <named pass> from milestone.md.
+Work only on Phase Pn, checkpoint <name> from milestone.md.
 
 Read features.md, specs.md, milestone.md, and relevant accepted decision records.
 State the assumptions and exact files/contracts in scope before editing.
-Do not begin another pass or sprint.
+Do not begin another checkpoint or phase.
 Preserve unrelated user changes.
 Run the tests required by this pass.
 Report acceptance criteria addressed, evidence, remaining criteria, and blockers.
-Do not mark the sprint Done unless its full definition of done and stop gate pass.
+Do not mark the phase Done unless its full definition of done and phase gate pass.
 ```
 
 For a closeout prompt:
 
 ```text
-Audit Sprint Sxx only against its acceptance criteria and global definition of done.
+Audit Phase Pn only against its acceptance criteria and global definition of done.
 Fix only in-scope defects required for those criteria.
 Run the required verification, update the evidence log and relevant docs, then stop.
-Do not start Sprint Sxx+1.
+Do not start the next phase.
 ```
 
 ## 11. Future roadmap boundary
