@@ -386,9 +386,9 @@ describe.runIf(Boolean(testDatabaseUrl))('P1-C learning plan API', () => {
     expect((await call('home.getReadiness', undefined, subject)).status).toBe(
       409,
     );
-    expect((await call('lesson.getToday', undefined, subject)).status).toBe(
-      404,
-    );
+    expect(
+      (await call('lesson.getToday', { operationId: v7() }, subject)).status,
+    ).toBe(409);
     const {
       rows: [local],
     } = await db.pool.query<{ id: string }>(

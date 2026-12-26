@@ -1,6 +1,13 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { ensureUser } from './accounts';
+import { ensureUser, findUser } from './accounts';
+import {
+  firstOpenInput,
+  getDashboard,
+  getToday,
+  initialTimezoneInput,
+  setInitialTimezone,
+} from './daily-assignment';
 import type { getDatabase } from './database/client';
 import { OperationError } from './database/idempotency';
 import type { AppEnvironment } from './environment';
@@ -90,6 +97,15 @@ const productProcedure = protectedProcedure.use(async ({ ctx, next }) => {
   return next({ ctx: { database, userId } });
 });
 
+const learningProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  const database = ctx.database();
+  const user = await findUser(database, ctx.subject);
+  if (user?.deletedAt) throw new TRPCError({ code: 'UNAUTHORIZED' });
+  if (!user)
+    throw new TRPCError({ code: 'CONFLICT', message: 'ONBOARDING_REQUIRED' });
+  return next({ ctx: { database, userId: user.id } });
+});
+
 async function handleOperation<T>(promise: Promise<T>) {
   try {
     return await promise;
@@ -165,6 +181,21 @@ export const appRouter = t.router({
     getReadiness: productProcedure.query(({ ctx }) =>
       getLearningReadiness(ctx.database, ctx.userId),
     ),
+    getDashboard: learningProcedure.query(({ ctx }) =>
+      getDashboard(ctx.database, ctx.userId),
+    ),
+    setInitialTimezone: learningProcedure
+      .input(initialTimezoneInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(setInitialTimezone(ctx.database, ctx.userId, input)),
+      ),
+  }),
+  lesson: t.router({
+    getToday: learningProcedure
+      .input(firstOpenInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(getToday(ctx.database, ctx.userId, input)),
+      ),
   }),
   auth: t.router({
     me: protectedProcedure

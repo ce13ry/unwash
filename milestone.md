@@ -134,7 +134,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P1-B | Placement diagnosis | Complete the versioned diagnosis and confirm a recommendation | P1-A | Done |
 | P1-C | Learning plan | Select target, pace, and eligible milestone ranking | P1-B | Done |
 | P1-D | Onboarding lock | Commit the profile atomically and route the user into learning | P1-C | Done |
-| P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Not started |
+| P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Done |
 | P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Not started |
 | P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Not started |
 | P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Not started |
@@ -682,6 +682,8 @@ The five phases in the overview are the only active planning units for the remai
 - **Empty states.** Sunday offers the review state without assigning new characters. A missing active release returns curriculum unavailable. An empty eligible queue returns no new characters without creating a completed day. A short queue can yield a smaller bundle. Home reports completed activity from persisted state.
 - **Fixtures.** Exercise an HSK 1–2 learner at pace five and a separate test ranking with multiple milestones. Cover a missing or invalid timezone, Saturday-to-Sunday midnight, stale or untrusted client input, simultaneous starts, a lost-response retry across midnight, a release switch, and empty or short queues. Use `America/Los_Angeles` for a 23-hour day from `2026-03-08T08:00Z` to `2026-03-09T07:00Z` and a 25-hour day from `2026-11-01T07:00Z` to `2026-11-02T08:00Z`. Check signed-out and incomplete accounts, rollback, keyboard operation, and narrow mobile layout.
 - **Readiness.** P1 is merged with green CI. P2-A development uses disposable PostgreSQL and locally activated reviewed releases. Shared rollout and Traditional launch readiness remain separate release work.
+
+**P2-A verification (2026-12-25).** Both owner-reviewed transit releases were activated on disposable PostgreSQL 17.12. The restricted-role integration suite verified readiness, read-only Home, timezone write races, DST and midnight, assignment concurrency and replay, release switches, ranked selection, short and empty queues, and rollback. The seven Chromium checks included keyboard start, 320 px layout, axe, refresh, lost-response retry, a second tab, and the server countdown. Formatting, lint, typecheck, 93 repository tests, and the Vercel build smoke test passed. The build ran outside the Windows sandbox because esbuild could not read a workspace ancestor inside it.
 
 ---
 

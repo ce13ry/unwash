@@ -52,7 +52,7 @@ const paths = {
 };
 
 function SignedInAccount() {
-  const { getToken } = useAuth();
+  const { getToken, userId } = useAuth();
   const clerk = useClerk();
   const [account, setAccount] = useState<OnboardingState | null>(null);
   const [path, setPath] = useState(window.location.pathname);
@@ -349,7 +349,11 @@ function SignedInAccount() {
               />
             )}
             {step === 'home' && (
-              <LearningHome getToken={getToken} onAccountChange={refresh} />
+              <LearningHome
+                getToken={getToken}
+                onAccountChange={refresh}
+                accountId={String(userId)}
+              />
             )}
             {step === 'locked' && (
               <h2 ref={heading} tabIndex={-1}>

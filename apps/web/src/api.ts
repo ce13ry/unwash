@@ -30,7 +30,10 @@ export type PreferenceCommand = PreferenceChoice & {
 };
 
 export class AccountRequestError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly appCode?: string,
+  ) {
     super('The account request failed.');
   }
 }
@@ -60,14 +63,24 @@ export async function requestAccountProcedure<Result>(
     | 'savePlan'
     | 'rankMilestones'
     | 'confirmOnboarding'
-    | 'getReadiness',
+    | 'getReadiness'
+    | 'getDashboard'
+    | 'setInitialTimezone'
+    | 'getToday',
   command?: object,
   signal?: AbortSignal,
 ): Promise<Result> {
   const token = await getToken();
   if (!token) throw new AccountRequestError(401);
 
-  const router = procedure === 'getReadiness' ? 'home' : 'onboarding';
+  const router =
+    procedure === 'getToday'
+      ? 'lesson'
+      : ['getReadiness', 'getDashboard', 'setInitialTimezone'].includes(
+            procedure,
+          )
+        ? 'home'
+        : 'onboarding';
   const response = await fetch('/api/trpc/' + router + '.' + procedure, {
     headers: {
       authorization: 'Bearer ' + token,
@@ -77,7 +90,12 @@ export async function requestAccountProcedure<Result>(
     ...(signal ? { signal } : {}),
     cache: 'no-store',
   });
-  if (!response.ok) throw new AccountRequestError(response.status);
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as {
+      error?: { data?: { appCode?: string } };
+    } | null;
+    throw new AccountRequestError(response.status, body?.error?.data?.appCode);
+  }
   const body = (await response.json()) as { result: { data: Result } };
   return body.result.data;
 }

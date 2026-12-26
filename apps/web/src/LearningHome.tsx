@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { v7 } from 'uuid';
 import {
+  AccountRequestError,
   requestAccountProcedure,
   trackNames,
   pronunciationNames,
@@ -8,7 +10,7 @@ import {
 } from './api';
 import { Button } from './design/primitives';
 
-type Readiness = {
+type Profile = {
   track: Track;
   pronunciation: PronunciationSystem;
   start: string;
@@ -16,56 +18,425 @@ type Readiness = {
   pace: number;
 };
 
+type Dashboard = { profile: Profile } & (
+  | { action: 'timezone_required' }
+  | {
+      action:
+        'start' | 'resume' | 'completed' | 'sunday' | 'unavailable' | 'empty';
+      timezone: string;
+      localDate: string;
+      serverNow: string;
+      nextUnlock: string;
+      week: {
+        date: string;
+        weekday: number;
+        current: boolean;
+        state: 'completed' | 'review' | 'missed' | 'open';
+      }[];
+      progress: {
+        learned: number;
+        target: number;
+        milestones: { id: string; goal: string; remaining: number }[];
+      } | null;
+    }
+);
+
+type Today =
+  | { action: 'timezone_required' | 'sunday' | 'unavailable' | 'empty' }
+  | {
+      action: 'lesson';
+      lesson: { id: string; localDate: string; completed: boolean };
+      items: { characterId: string; position: number }[];
+    };
+
+const weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+const activity = {
+  completed: 'Completed',
+  missed: 'Missed',
+  review: 'Review day',
+  open: 'No completed lesson',
+};
+const icons = { completed: '✓', missed: '×', review: '★', open: '·' };
+const actionText = {
+  completed: 'Completed',
+  sunday: 'Sunday Review',
+  unavailable: 'Curriculum is temporarily unavailable.',
+  empty: 'No new characters are waiting in your queue.',
+};
+
+function detectTimezone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
+}
+
+function unlockCountdown(seconds: number) {
+  return (
+    Math.floor(seconds / 3600) +
+    'h ' +
+    (Math.floor(seconds / 60) % 60) +
+    'm ' +
+    (seconds % 60) +
+    's'
+  );
+}
+
 export function LearningHome({
   getToken,
   onAccountChange,
+  accountId,
 }: {
   getToken: () => Promise<string | null>;
   onAccountChange: () => void;
+  accountId: string;
 }) {
-  const [state, setState] = useState<Readiness | null>(null);
-  const [issue, setIssue] = useState(false);
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [lesson, setLesson] = useState<Extract<
+    Today,
+    { action: 'lesson' }
+  > | null>(null);
+  const [issue, setIssue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [zone, setZone] = useState('');
+  const [remaining, setRemaining] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision((value) => value + 1), []);
   const heading = useRef<HTMLHeadingElement>(null);
+  const zoneOperation = useRef<{
+    timezone: string;
+    operationId: string;
+  } | null>(null);
+  const storageKey = 'unwash.daily-start.' + accountId;
+  const [pendingStart, setPendingStart] = useState(() =>
+    Boolean(sessionStorage.getItem(storageKey)),
+  );
+  const operation = useRef<string | null>(null);
+  const activeRequest = useRef(false);
+  const dashboardLoaded = dashboard !== null;
+
+  const saveTimezone = useCallback(
+    async (timezone: string, signal?: AbortSignal) => {
+      if (zoneOperation.current?.timezone !== timezone) {
+        zoneOperation.current = { timezone, operationId: v7() };
+      }
+      await requestAccountProcedure(
+        getToken,
+        'setInitialTimezone',
+        zoneOperation.current,
+        signal,
+      );
+      zoneOperation.current = null;
+    },
+    [getToken],
+  );
+
   useEffect(() => {
     const controller = new AbortController();
-    void requestAccountProcedure<Readiness>(
-      getToken,
-      'getReadiness',
-      undefined,
-      controller.signal,
-    )
-      .then((data) => {
-        if (!controller.signal.aborted) setState(data);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setIssue(true);
-      });
+    const { signal } = controller;
+    async function load() {
+      let next = await requestAccountProcedure<Dashboard>(
+        getToken,
+        'getDashboard',
+        undefined,
+        signal,
+      );
+      if (next.action === 'timezone_required') {
+        const detected = detectTimezone();
+        if (detected) {
+          try {
+            await saveTimezone(detected, signal);
+            next = await requestAccountProcedure<Dashboard>(
+              getToken,
+              'getDashboard',
+              undefined,
+              signal,
+            );
+          } catch (error) {
+            if (!(error instanceof AccountRequestError) || error.status !== 400)
+              throw error;
+          }
+        }
+      }
+      if (!signal.aborted) setDashboard(next);
+    }
+    void load().catch(() => {
+      if (!signal.aborted)
+        setIssue('Home could not load. Try again to continue.');
+    });
     return () => controller.abort();
-  }, [getToken]);
+  }, [getToken, revision, saveTimezone]);
 
   useEffect(() => {
-    if (state) heading.current?.focus();
-  }, [state]);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('focus', refreshWhenVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.removeEventListener('focus', refreshWhenVisible);
+    };
+  }, [refresh]);
 
-  if (issue)
-    return (
+  useEffect(() => {
+    if (dashboardLoaded) heading.current?.focus();
+  }, [dashboardLoaded, lesson]);
+
+  useEffect(() => {
+    if (!dashboard || dashboard.action === 'timezone_required') return;
+    const deadline =
+      performance.now() +
+      Date.parse(dashboard.nextUnlock) -
+      Date.parse(dashboard.serverNow);
+    const update = () =>
+      setRemaining(
+        Math.max(0, Math.ceil((deadline - performance.now()) / 1000)),
+      );
+    const initial = window.setTimeout(update, 0);
+    const tick = window.setInterval(update, 1000);
+    const unlock = window.setTimeout(
+      refresh,
+      Math.max(0, deadline - performance.now()),
+    );
+    return () => {
+      window.clearInterval(tick);
+      window.clearTimeout(initial);
+      window.clearTimeout(unlock);
+    };
+  }, [dashboard, refresh]);
+
+  async function start() {
+    if (activeRequest.current) return;
+    activeRequest.current = true;
+    setBusy(true);
+    setIssue('');
+    try {
+      operation.current ??= sessionStorage.getItem(storageKey) ?? v7();
+      sessionStorage.setItem(storageKey, operation.current);
+      setPendingStart(true);
+      const result = await requestAccountProcedure<Today>(
+        getToken,
+        'getToday',
+        { operationId: operation.current },
+      );
+      operation.current = null;
+      sessionStorage.removeItem(storageKey);
+      setPendingStart(false);
+      if (result.action === 'lesson' && !result.lesson.completed)
+        setLesson(result);
+      refresh();
+    } catch (error) {
+      if (
+        error instanceof AccountRequestError &&
+        ['OPERATION_ID_EXPIRED', 'OPERATION_ID_CONFLICT'].includes(
+          error.appCode ?? '',
+        )
+      ) {
+        operation.current = null;
+        sessionStorage.removeItem(storageKey);
+        setPendingStart(false);
+        refresh();
+      }
+      setIssue('The lesson could not open. Try again.');
+    } finally {
+      activeRequest.current = false;
+      setBusy(false);
+    }
+  }
+
+  if (!dashboard)
+    return issue ? (
       <>
-        <p role="alert">Home could not load. Try again to continue.</p>
+        <p role="alert">{issue}</p>
         <Button onClick={onAccountChange}>Try again</Button>
       </>
+    ) : (
+      <p role="status">Loading Home…</p>
     );
-  if (!state) return <p role="status">Loading Home…</p>;
+
+  if (lesson)
+    return (
+      <>
+        <h2 ref={heading} tabIndex={-1}>
+          Today’s Lesson
+        </h2>
+        <p>
+          {lesson.items.length} new characters assigned for{' '}
+          <time dateTime={lesson.lesson.localDate}>
+            {lesson.lesson.localDate}
+          </time>
+          .
+        </p>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setLesson(null);
+            refresh();
+          }}
+        >
+          Back to Home
+        </Button>
+      </>
+    );
+
+  const { profile } = dashboard;
   return (
-    <>
-      <h2 ref={heading} tabIndex={-1}>
-        Your learning profile is ready
-      </h2>
-      <p>
-        {trackNames[state.track]} · {pronunciationNames[state.pronunciation]}
-      </p>
-      <p>
-        {state.start} to {state.target} · {state.pace} new characters per day
-      </p>
-    </>
+    <div className="learning-home">
+      <div className="home-title">
+        <h2 ref={heading} tabIndex={-1}>
+          Your learning profile is ready
+        </h2>
+        <Button variant="secondary" disabled aria-label="Settings">
+          ⚙
+        </Button>
+      </div>
+      <section aria-labelledby="home-progress">
+        <h3 id="home-progress">Progress</h3>
+        <p>
+          {profile.start} to {profile.target} · {profile.pace} new characters
+          per day
+        </p>
+        <p>
+          {trackNames[profile.track]} ·{' '}
+          {pronunciationNames[profile.pronunciation]}
+        </p>
+        {dashboard.action !== 'timezone_required' && dashboard.progress && (
+          <>
+            <p>
+              {dashboard.progress.learned} / {dashboard.progress.target}{' '}
+              characters learned
+            </p>
+            {dashboard.progress.milestones.length > 0 && (
+              <ol
+                className="home-milestones"
+                aria-label="Prioritized milestones"
+              >
+                {dashboard.progress.milestones.map(
+                  ({ id, goal, remaining }) => (
+                    <li key={id}>
+                      {goal}
+                      {remaining === 0 && ' ✓'}
+                    </li>
+                  ),
+                )}
+              </ol>
+            )}
+            {dashboard.progress.milestones.find(
+              ({ remaining }) => remaining > 0,
+            )?.remaining ? (
+              <p>
+                {
+                  dashboard.progress.milestones.find(
+                    ({ remaining }) => remaining > 0,
+                  )?.remaining
+                }{' '}
+                characters to the next milestone
+              </p>
+            ) : null}
+          </>
+        )}
+      </section>
+      {dashboard.action === 'timezone_required' ? (
+        <form
+          className="preference-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setBusy(true);
+            setIssue('');
+            void saveTimezone(zone.trim())
+              .then(refresh)
+              .catch((error: unknown) => {
+                setIssue(
+                  error instanceof AccountRequestError && error.status === 400
+                    ? 'Choose a valid time zone such as America/Vancouver.'
+                    : 'The time zone could not be saved. Try again.',
+                );
+              })
+              .finally(() => setBusy(false));
+          }}
+        >
+          <label htmlFor="learning-timezone">Time zone</label>
+          <input
+            id="learning-timezone"
+            name="timezone"
+            list="learning-timezones"
+            placeholder="America/Vancouver"
+            required
+            maxLength={100}
+            value={zone}
+            onChange={(event) => setZone(event.target.value)}
+          />
+          <datalist id="learning-timezones">
+            {['UTC', ...Intl.supportedValuesOf('timeZone')].map((value) => (
+              <option key={value} value={value} />
+            ))}
+          </datalist>
+          <Button type="submit" disabled={busy}>
+            Save time zone
+          </Button>
+        </form>
+      ) : (
+        <>
+          <section aria-labelledby="home-activity">
+            <h3 id="home-activity">This week</h3>
+            <ul className="home-week">
+              {dashboard.week.map(({ date, weekday, state, current }) => (
+                <li key={date}>
+                  <time
+                    dateTime={date}
+                    aria-current={current ? 'date' : undefined}
+                    aria-label={weekdays[weekday - 1] + ', ' + activity[state]}
+                    data-state={state}
+                  >
+                    {weekdays[weekday - 1]?.slice(0, 3)}{' '}
+                    <span aria-hidden="true">{icons[state]}</span>
+                  </time>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="home-today">
+            <h3 id="home-today">Today’s Lesson</h3>
+            {dashboard.action === 'start' ||
+            dashboard.action === 'resume' ||
+            pendingStart ? (
+              <Button onClick={() => void start()} disabled={busy}>
+                {busy
+                  ? 'Opening…'
+                  : dashboard.action === 'start'
+                    ? 'Start'
+                    : dashboard.action === 'resume'
+                      ? 'Resume Lesson'
+                      : 'Retry opening lesson'}
+              </Button>
+            ) : (
+              <p>{actionText[dashboard.action]}</p>
+            )}
+            {dashboard.action === 'completed' && (
+              <p>Next lesson unlocks in {unlockCountdown(remaining)}.</p>
+            )}
+          </section>
+          <div className="home-feature-links">
+            <Button variant="secondary" disabled>
+              Today’s Flashcards
+            </Button>
+            <Button variant="secondary" disabled>
+              All Flashcards
+            </Button>
+          </div>
+        </>
+      )}
+      {issue && <p role="alert">{issue}</p>}
+    </div>
   );
 }

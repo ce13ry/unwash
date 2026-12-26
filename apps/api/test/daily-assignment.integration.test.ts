@@ -1,0 +1,408 @@
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import { v7 } from 'uuid';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { compileRelease } from '../scripts/curriculum/compile';
+import { loadMigrations, runMigrations } from '../scripts/migration-runner';
+import { createApp } from '../src/app';
+import type { getDatabase } from '../src/database/client';
+import {
+  getDashboard,
+  getToday,
+  setInitialTimezone,
+} from '../src/daily-assignment';
+import { isNamedTimezone, readLearningDay } from '../src/learning-day';
+import {
+  disposableDatabase,
+  fixture,
+  seedFoundation,
+  testDatabaseUrl,
+} from './database-fixtures';
+
+const root = fileURLToPath(new URL('../../../curriculum/', import.meta.url));
+const at = (instant: string) => () => new Date(instant);
+const saturday = at('2026-03-08T07:59:59Z');
+const sunday = at('2026-03-08T08:00:00Z');
+const monday = at('2026-03-09T07:00:00Z');
+const userId = fixture.learner;
+const subject = 'user_fixture_one';
+const zone = 'America/Los_Angeles';
+
+it.each(['UTC', 'America/Los_Angeles', 'Asia/Kathmandu', 'Etc/GMT+8'])(
+  'recognizes named time zone %s',
+  (value) => {
+    expect(isNamedTimezone(value)).toBe(true);
+  },
+);
+
+it.each(['+05:45', '-0800', 'Mars/Base', '', ' UTC '])(
+  'rejects invalid time zone %s',
+  (value) => {
+    expect(isNamedTimezone(value)).toBe(false);
+  },
+);
+
+describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
+  let db: Awaited<ReturnType<typeof disposableDatabase>>;
+  let runtime: Pool;
+  let database: ReturnType<typeof getDatabase>;
+  let app: ReturnType<typeof createApp>;
+  let reviewed: Awaited<ReturnType<typeof compileRelease>>;
+  const bindings = {
+    APP_ENV: 'local',
+    CLERK_AUTHORIZED_PARTIES: 'http://localhost:5173',
+    CLERK_PUBLISHABLE_KEY: 'pk_test_fixture',
+    CLERK_SECRET_KEY: 'sk_test_fixture',
+    DATABASE_URL: 'postgresql://fixture.invalid/unwash',
+  };
+  function call(procedure: string, input?: object, auth = subject) {
+    return app.request(
+      '/api/trpc/' + procedure,
+      {
+        headers: {
+          authorization: auth,
+          ...(input ? { 'content-type': 'application/json' } : {}),
+        },
+        ...(input ? { method: 'POST', body: JSON.stringify(input) } : {}),
+      },
+      bindings,
+    );
+  }
+
+  async function insertRelease(
+    snapshot: typeof reviewed.snapshot,
+    hash: string,
+  ) {
+    const { releaseId, version } = snapshot.release;
+    await db.pool.query(
+      `insert into unwash.curriculum_releases (id, track_id, version, snapshot, content_hash, publication_evidence)
+       values ($1, $2, $3, $4, $5, jsonb_build_object('candidateHash', $5::text, 'reportHash', repeat('b', 64), 'reviewer', 'local-test-fixture'))`,
+      [releaseId, fixture.simplified, version, snapshot, hash],
+    );
+    return releaseId;
+  }
+
+  async function activate(releaseId: string) {
+    await db.pool.query(
+      `insert into unwash.active_curriculum_releases (track_id, release_id) values ($1, $2)
+       on conflict (track_id) do update set release_id = excluded.release_id`,
+      [fixture.simplified, releaseId],
+    );
+  }
+
+  beforeAll(async () => {
+    db = await disposableDatabase();
+    await runMigrations(db.connection, await loadMigrations());
+    await seedFoundation(db.pool);
+    reviewed = await compileRelease(
+      root,
+      join(root, 'releases', 'mandarin-simplified', 's04-transit-v1'),
+    );
+    for (const level of reviewed.snapshot.levels) {
+      await db.pool.query(
+        `insert into unwash.levels (track_id, ordinal, code, label) values ($1, $2, $3, $4)
+         on conflict (track_id, ordinal) do update set code = excluded.code, label = excluded.label`,
+        [fixture.simplified, level.ordinal, level.code, level.label],
+      );
+    }
+    await db.pool.query(
+      `update unwash.learning_profiles set start_level_ordinal = 1, target_level_ordinal = 2,
+        placement_algorithm_version = 'test', placement_locked_at = '2026-03-02T08:00Z',
+        learning_started_at = '2026-03-02T08:00Z' where user_id = $1`,
+      [userId],
+    );
+    await db.pool.query(
+      "update unwash.users set onboarding_status = 'completed' where id = $1",
+      [userId],
+    );
+    runtime = new Pool({ ...db.connection, options: '-c role=unwash_api' });
+    database = drizzle(runtime);
+    app = createApp({
+      database: () => database,
+      verifyAuth: async (request) => {
+        const auth = request.headers.get('authorization');
+        return auth ? { subject: auth } : null;
+      },
+    });
+  });
+
+  afterAll(async () => {
+    await runtime?.end();
+    await db?.close();
+  });
+
+  it('uses the local date and actual next midnight through both DST changes', async () => {
+    const dates = [
+      ['2026-03-08T07:59:59Z', '2026-03-07', 6, '2026-03-08T08:00:00.000Z'],
+      ['2026-03-08T08:00:00Z', '2026-03-08', 7, '2026-03-09T07:00:00.000Z'],
+      ['2026-11-01T07:00:00Z', '2026-11-01', 7, '2026-11-02T08:00:00.000Z'],
+      ['2026-11-01T09:30:00Z', '2026-11-01', 7, '2026-11-02T08:00:00.000Z'],
+      ['2026-11-01T03:59:59Z', '2026-10-31', 6, '2026-11-01T04:00:00.000Z'],
+    ] as const;
+    for (const [instant, localDate, weekday, nextUnlock] of dates) {
+      const timezone = instant.endsWith('03:59:59Z') ? 'America/Havana' : zone;
+      const day = await readLearningDay(
+        database,
+        timezone,
+        at('2026-03-02T08:00Z')(),
+        at(instant)(),
+      );
+      expect(day).toMatchObject({ localDate, weekday, nextUnlock });
+      expect(day.week).toHaveLength(7);
+      expect(day.week[weekday - 1]?.date).toBe(localDate);
+    }
+  });
+
+  it('keeps the query read-only and gates assignment and timezone initialization', async () => {
+    for (const procedure of [
+      'home.getDashboard',
+      'lesson.getToday',
+      'home.setInitialTimezone',
+    ]) {
+      const input =
+        procedure === 'home.getDashboard'
+          ? undefined
+          : procedure === 'lesson.getToday'
+            ? { operationId: v7() }
+            : { timezone: zone, operationId: v7() };
+      expect((await call(procedure, input, '')).status).toBe(401);
+      expect(
+        (await call(procedure, input, 'user_fixture_deleted')).status,
+      ).toBe(401);
+      expect((await call(procedure, input, 'user_fixture_two')).status).toBe(
+        409,
+      );
+      expect(
+        (await call(procedure, input, 'user_missing_p2_account')).status,
+      ).toBe(409);
+    }
+    const response = await call('home.getDashboard');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toMatchObject({
+      result: { data: { action: 'timezone_required' } },
+    });
+    expect((await call('lesson.getToday')).status).toBe(405);
+    expect(
+      (
+        await call('lesson.getToday', {
+          operationId: v7(),
+          date: '2026-03-08',
+          userId,
+          timezone: 'UTC',
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call('lesson.getToday', { operationId: 'arbitrary-key' })).status,
+    ).toBe(400);
+    expect(
+      (
+        await call('home.setInitialTimezone', {
+          operationId: v7(),
+          timezone: '+04:00',
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await db.pool.query('select timezone from unwash.users where id = $1', [
+          userId,
+        ])
+      ).rows,
+    ).toEqual([{ timezone: null }]);
+    expect(
+      (
+        await db.pool.query(
+          "select * from unwash.users where clerk_user_id = 'user_missing_p2_account'",
+        )
+      ).rowCount,
+    ).toBe(0);
+    expect(
+      await getToday(database, userId, { operationId: v7() }, saturday),
+    ).toEqual({ action: 'timezone_required' });
+    const zones = await Promise.all([
+      setInitialTimezone(database, userId, {
+        operationId: v7(),
+        timezone: zone,
+      }),
+      setInitialTimezone(database, userId, {
+        operationId: v7(),
+        timezone: 'Asia/Tokyo',
+      }),
+    ]);
+    expect(zones[1]).toEqual(zones[0]);
+    const confirmed = await setInitialTimezone(database, userId, {
+      operationId: v7(),
+      timezone: 'UTC',
+    });
+    expect(confirmed).toEqual(zones[0]);
+    await db.pool.query('update unwash.users set timezone = $1 where id = $2', [
+      zone,
+      userId,
+    ]);
+    expect((await getDashboard(database, userId, saturday)).action).toBe(
+      'unavailable',
+    );
+    expect(
+      await getToday(database, userId, { operationId: v7() }, saturday),
+    ).toEqual({ action: 'unavailable' });
+    expect(
+      (await db.pool.query('select * from unwash.lesson_instances')).rowCount,
+    ).toBe(0);
+  });
+
+  it('pins the reviewed fixture, serializes tabs, and replays the original assignment across midnight', async () => {
+    const releaseId = await insertRelease(reviewed.snapshot, reviewed.hash);
+    await activate(releaseId);
+    expect(await getDashboard(database, userId, saturday)).toMatchObject({
+      action: 'start',
+      progress: { learned: 0 },
+    });
+    const request = { operationId: v7() };
+    const open = () => getToday(database, userId, request, saturday);
+    const concurrent = await Promise.all([
+      open(),
+      open(),
+      getToday(database, userId, { operationId: v7() }, saturday),
+    ]);
+    const lesson = concurrent[0];
+    expect(lesson).toMatchObject({
+      action: 'lesson',
+      lesson: { releaseId, localDate: '2026-03-07', timezone: zone },
+    });
+    if (lesson?.action !== 'lesson')
+      throw new Error('Expected Saturday assignment.');
+    expect(concurrent).toEqual([lesson, lesson, lesson]);
+    expect(lesson.items).toHaveLength(5);
+    const inRange = new Set(
+      reviewed.snapshot.characters
+        .filter(({ level }) => ['hsk-1', 'hsk-2'].includes(level))
+        .map(({ id }) => id),
+    );
+    expect(
+      lesson.items.every(({ characterId }) => inRange.has(characterId)),
+    ).toBe(true);
+    expect(
+      (await db.pool.query('select * from unwash.learning_events')).rowCount,
+    ).toBe(5);
+    expect(
+      (await db.pool.query('select * from unwash.lesson_instances')).rowCount,
+    ).toBe(1);
+    await expect(
+      runtime.query('update unwash.lesson_items set position = 10'),
+    ).rejects.toMatchObject({ code: '42501' });
+    expect((await getDashboard(database, userId, saturday)).action).toBe(
+      'resume',
+    );
+    expect((await getDashboard(database, userId, sunday)).action).toBe(
+      'sunday',
+    );
+    expect(await getToday(database, userId, request, sunday)).toEqual(lesson);
+    expect(
+      await getToday(database, userId, { operationId: v7() }, sunday),
+    ).toEqual({ action: 'sunday' });
+
+    const later = structuredClone(reviewed.snapshot);
+    later.release = {
+      ...later.release,
+      releaseId: v7(),
+      version: 'test-switch.1',
+    };
+    const chosen = [...inRange].filter(
+      (id) => !lesson.items.some(({ characterId }) => id === characterId),
+    );
+    expect(chosen.length).toBeGreaterThanOrEqual(2);
+    const [lowerRank, higherRank] = chosen.slice(-2) as [string, string];
+    const original = later.milestones[0]!;
+    later.milestones = [
+      { ...original, id: 'first', characterIds: [higherRank] },
+      { ...original, id: 'second', characterIds: [lowerRank] },
+    ];
+    const laterRelease = await insertRelease(later, 'c'.repeat(64));
+    await activate(laterRelease);
+    await db.pool.query(
+      'insert into unwash.learning_plans (user_id, track_id, release_id, revision, ranking_saved) values ($1, $2, $3, $4, true)',
+      [userId, fixture.simplified, releaseId, v7()],
+    );
+    await db.pool.query(
+      "insert into unwash.user_milestone_priorities values ($1, 'first', 1), ($1, 'second', 2)",
+      [userId],
+    );
+    await db.pool.query(
+      `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+       select $1, $2, id, case when id = $3 then 'queued' else 'learned' end, case when id = $3 then 1 else 0 end
+       from unnest($4::text[]) as id`,
+      [
+        userId,
+        fixture.simplified,
+        lowerRank,
+        chosen.filter((id) => id !== higherRank),
+      ],
+    );
+    expect(await getToday(database, userId, request, monday)).toEqual(lesson);
+
+    await db.pool.query(
+      `create function unwash.fail_p2_assignment() returns trigger language plpgsql as $$
+       begin raise exception 'test rollback'; end $$;
+       create trigger fail_p2_assignment before insert on unwash.learning_events for each row execute function unwash.fail_p2_assignment()`,
+    );
+    const next = { operationId: v7() };
+    try {
+      await expect(getToday(database, userId, next, monday)).rejects.toThrow(
+        /insert into unwash.learning_events/,
+      );
+      expect(
+        (await db.pool.query('select * from unwash.lesson_instances')).rowCount,
+      ).toBe(1);
+      expect(
+        (
+          await db.pool.query(
+            'select * from unwash.operation_idempotency where operation_id = $1',
+            [next.operationId],
+          )
+        ).rowCount,
+      ).toBe(0);
+    } finally {
+      await db.pool.query(
+        'drop trigger fail_p2_assignment on unwash.learning_events',
+      );
+    }
+    const short = await getToday(database, userId, next, monday);
+    expect(short).toMatchObject({
+      action: 'lesson',
+      lesson: { releaseId: laterRelease, localDate: '2026-03-09' },
+      items: [
+        { characterId: higherRank, position: 1 },
+        { characterId: lowerRank, position: 2 },
+      ],
+    });
+    await db.pool.query(
+      "update unwash.lesson_instances set completed_at = assigned_at + interval '1 minute' where local_date = '2026-03-09'",
+    );
+    expect(await getDashboard(database, userId, monday)).toMatchObject({
+      action: 'completed',
+      week: expect.arrayContaining([
+        { date: '2026-03-09', weekday: 1, current: true, state: 'completed' },
+      ]),
+    });
+    expect(
+      await getToday(database, userId, { operationId: v7() }, monday),
+    ).toMatchObject({
+      action: 'lesson',
+      lesson: { completed: true },
+    });
+    const tuesday = at('2026-03-10T07:00:00Z');
+    expect((await getDashboard(database, userId, tuesday)).action).toBe(
+      'empty',
+    );
+    expect(
+      await getToday(database, userId, { operationId: v7() }, tuesday),
+    ).toEqual({ action: 'empty' });
+    expect(
+      (await db.pool.query('select * from unwash.lesson_instances')).rowCount,
+    ).toBe(2);
+  });
+});

@@ -2,6 +2,75 @@ body {
   margin: 0;
 }
 
+.learning-home {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.home-title,
+.home-feature-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.home-title {
+  justify-content: space-between;
+}
+
+.learning-home h2,
+.learning-home h3 {
+  margin-block: 0 var(--space-4);
+}
+
+.home-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-week time {
+  display: grid;
+  justify-items: center;
+  padding-block: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: 0.75rem;
+}
+
+.home-week [data-state='completed'] {
+  background: var(--surface-positive);
+}
+
+.home-week [data-state='missed'] {
+  border: 1px dashed var(--border-control);
+}
+
+.home-week [aria-current='date'] {
+  border-color: var(--action-jade);
+  font-weight: 700;
+}
+
+.home-milestones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  padding-inline-start: 1.5em;
+}
+
+.learning-home input {
+  min-block-size: var(--touch-target);
+  max-inline-size: 100%;
+  padding: var(--space-8);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
 .account-bar {
   display: flex;
   align-items: center;
