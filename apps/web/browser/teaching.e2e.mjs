@@ -150,17 +150,24 @@ for (const { subject, glyph, pronunciation, reading, sentence } of [
           'Lesson progress could not be saved. Try again.',
         );
         await already(page).press('Enter');
-        await expect(
-          page.getByText(
-            'Marked as learned. A replacement was added to this lesson.',
-          ),
-        ).toBeVisible();
+        const replacementNotice = page.getByText(
+          'Marked as learned. A replacement was added to this lesson.',
+        );
+        await expect(replacementNotice).toBeVisible();
         expect(operations).toHaveLength(2);
         expect(operations[1]).toBe(operations[0]);
         await expect(page.getByRole('progressbar')).toHaveAttribute(
           'aria-valuetext',
           'Card 1 of 5',
         );
+        await page
+          .getByRole('button', { name: 'Next', exact: true })
+          .press('Enter');
+        await expect(page.getByRole('progressbar')).toHaveAttribute(
+          'aria-valuetext',
+          'Card 2 of 5',
+        );
+        await expect(replacementNotice).toHaveCount(0);
       } else {
         const other = await context.newPage();
         await resume(other);

@@ -274,6 +274,7 @@ export function LessonSession({
           onAlreadyKnow={(characterId) =>
             void move({ action: 'already_know', characterId })
           }
+          onAdvance={() => setNotice('')}
           onComplete={() => void move({ action: 'complete_learn' })}
         />
       ) : lesson.section === 'review' ? (

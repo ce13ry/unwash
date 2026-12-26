@@ -27,6 +27,7 @@ export function Learn({
   busy,
   onDirty,
   onAlreadyKnow,
+  onAdvance,
   onComplete,
 }: {
   cards: TeachingCard[];
@@ -35,6 +36,7 @@ export function Learn({
   busy: boolean;
   onDirty: (dirty: boolean) => void;
   onAlreadyKnow: (characterId: string) => void;
+  onAdvance: () => void;
   onComplete: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -120,7 +122,13 @@ export function Learn({
       <div className="learn-actions">
         <Button
           disabled={busy}
-          onClick={() => (last ? onComplete() : setIndex(index + 1))}
+          onClick={() => {
+            if (last) onComplete();
+            else {
+              setIndex(index + 1);
+              onAdvance();
+            }
+          }}
         >
           {last ? 'Continue to Review' : 'Next'}
         </Button>
