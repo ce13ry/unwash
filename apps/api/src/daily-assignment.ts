@@ -102,6 +102,7 @@ export function getDashboard(
       const completed = new Set(activity.rows.map(({ date }) => date));
       return {
         action: getAction(day, lesson, queue),
+        completedLessonId: lesson?.completed ? lesson.id : undefined,
         profile: account.profile,
         timezone: account.timezone,
         localDate: day.localDate,

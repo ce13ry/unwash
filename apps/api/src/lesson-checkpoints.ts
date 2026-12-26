@@ -2,11 +2,13 @@ import { TRPCError } from '@trpc/server';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
+import { getContextReading } from './context-reading';
 import { applyOperation } from './database/idempotency';
 import {
   checkpointSchema,
   findLesson,
   lessonIdInput,
+  readLessonItems,
   sections,
 } from './lesson-session';
 import { lockLearningAccount } from './onboarding-completion';
@@ -93,11 +95,28 @@ export function moveCheckpoint(
           selected: requeue,
         });
       }
+      const readingIds =
+        input.action === 'complete_review'
+          ? (
+              await getContextReading(
+                tx,
+                userId,
+                trackId,
+                lesson,
+                await readLessonItems(tx, lessonId),
+              )
+            ).map(({ id }) => id)
+          : null;
 
       // The current section represents the contiguous prefix of completed checkpoints.
       // Moving back truncates that prefix at the destination, leaving assignment rows intact.
       await tx.execute(sql`
-        update unwash.lesson_instances set current_section = ${section}, checkpoint_revision = ${operationId}
+        update unwash.lesson_instances set current_section = ${section}, checkpoint_revision = ${operationId},
+          reading_sentence_ids = ${
+            readingIds === null
+              ? sql`null`
+              : sql`array(select jsonb_array_elements_text(${JSON.stringify(readingIds)}::jsonb))`
+          }
         where id = ${lesson.id} and user_id = ${userId}
       `);
       return { section, revision: operationId };

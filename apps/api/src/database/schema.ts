@@ -38,6 +38,7 @@ export const lessonInstances = unwash
         enum: ['warmup', 'learn', 'review', 'read'],
       }),
       checkpointRevision: uuid('checkpoint_revision'),
+      readingSentenceIds: text('reading_sentence_ids').array(),
     },
     (t) => [
       unique('lesson_instances_user_id_local_date_key').on(
@@ -57,6 +58,10 @@ export const lessonInstances = unwash
       check(
         'lesson_instances_completed_at_check',
         sql`${t.completedAt} >= ${t.assignedAt}`,
+      ),
+      check(
+        'lesson_instances_reading_sentence_ids_check',
+        sql`cardinality(${t.readingSentenceIds}) <= 3`,
       ),
       check(
         'lesson_instances_checkpoint_check',
@@ -149,16 +154,15 @@ export const learningEvents = unwash
         .primaryKey()
         .generatedAlwaysAsIdentity(),
       lessonId: uuid('lesson_id').notNull(),
-      characterId: text('character_id').notNull(),
+      characterId: text('character_id'),
       kind: text('kind').notNull(),
       occurredAt: instant('occurred_at').notNull().defaultNow(),
+      reason: text('reason'),
     },
     (t) => [
-      unique('learning_events_lesson_id_character_id_kind_key').on(
-        t.lessonId,
-        t.characterId,
-        t.kind,
-      ),
+      unique('learning_events_scope_key')
+        .on(t.lessonId, t.characterId, t.kind, t.reason)
+        .nullsNotDistinct(),
       foreignKey({
         columns: [t.lessonId],
         foreignColumns: [lessonInstances.id],
@@ -166,7 +170,15 @@ export const learningEvents = unwash
       }).onDelete('cascade'),
       check(
         'learning_events_kind_check',
-        sql`${t.kind} in ('character_assigned', 'character_learned', 'marked_already_known', 'character_requeued')`,
+        sql`${t.kind} in ('character_assigned', 'character_learned', 'marked_already_known', 'character_requeued', 'lesson_completed')`,
+      ),
+      check(
+        'learning_events_character_check',
+        sql`(${t.kind} = 'lesson_completed') = (${t.characterId} is null)`,
+      ),
+      check(
+        'learning_events_reason_check',
+        sql`${t.reason} is null or (${t.kind} = 'character_requeued' and ${t.reason} = 'context')`,
       ),
     ],
   )

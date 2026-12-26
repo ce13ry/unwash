@@ -14,6 +14,7 @@ import {
   setInitialTimezone,
 } from '../src/daily-assignment';
 import { isNamedTimezone, readLearningDay } from '../src/learning-day';
+import type { getLessonSession } from '../src/lesson-session';
 import {
   disposableDatabase,
   fixture,
@@ -1159,5 +1160,273 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
         (characterId) => ({ characterId }),
       ),
     });
+  });
+
+  it('commits a pinned context reading, lifecycle events and Home completion exactly once', async () => {
+    const subject = 'user_context_fixture';
+    const learner = await seedCompletedLearner(subject);
+    await activate(reviewed.snapshot.release.releaseId);
+    const known = reviewed.snapshot.week!.knownCharacterIds;
+    await db.pool.query(
+      `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+       select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id`,
+      [learner, fixture.simplified, known],
+    );
+    const today = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (today.action !== 'lesson')
+      throw new Error('Expected an assigned lesson.');
+    const { id: lessonId } = today.lesson;
+    const [train, knownArrival] = today.items;
+    expect(train?.characterId).toBe('han-8eca');
+    const request = (procedure: string, input?: object) =>
+      call(procedure, input, subject);
+    const session =
+      'lesson.getSession?' +
+      new URLSearchParams({ input: JSON.stringify({ lessonId }) });
+    const step = (
+      action: string,
+      revision: string | null,
+      operationId = v7(),
+    ) =>
+      request('lesson.moveCheckpoint', {
+        lessonId,
+        revision,
+        operationId,
+        action,
+      });
+    const warmup = v7();
+    expect((await step('complete_warmup', null, warmup)).status).toBe(200);
+    const skip = v7();
+    expect(
+      (
+        await request('lesson.markAlreadyKnown', {
+          lessonId,
+          revision: warmup,
+          operationId: skip,
+          characterId: knownArrival!.characterId,
+        })
+      ).status,
+    ).toBe(200);
+    const review = v7();
+    expect((await step('complete_learn', skip, review)).status).toBe(200);
+    const finish = {
+      lessonId,
+      revision: v7(),
+      operationId: v7(),
+      unknown: ['han-8eca', 'han-4e86'],
+    };
+    expect(
+      (
+        await request('lesson.completeContextReading', {
+          ...finish,
+          revision: review,
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (await step('complete_review', review, finish.revision)).status,
+    ).toBe(200);
+    const body = (await (await request(session)).json()) as {
+      result: { data: Awaited<ReturnType<typeof getLessonSession>> };
+    };
+    const pinned = body.result.data;
+    expect(pinned.reading).toHaveLength(3);
+    expect(pinned.reading.map(({ id }) => id)).toEqual(
+      pinned.lesson.readingSentenceIds,
+    );
+    expect(pinned.reading).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'monday-line-2',
+          spans: expect.arrayContaining([
+            expect.objectContaining({
+              start: 0,
+              characterId: train!.characterId,
+              selectable: true,
+            }),
+            expect.objectContaining({
+              start: 7,
+              characterId: train!.characterId,
+              selectable: true,
+            }),
+          ]),
+        }),
+      ]),
+    );
+    expect(
+      (await call('lesson.completeContextReading', finish, '')).status,
+    ).toBe(401);
+    expect((await call('lesson.completeContextReading', finish)).status).toBe(
+      404,
+    );
+    expect(
+      (
+        await request('lesson.completeContextReading', {
+          ...finish,
+          unknown: [knownArrival!.characterId],
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await request('lesson.completeContextReading', {
+          ...finish,
+          unknown: ['han-884c'],
+        })
+      ).status,
+    ).toBe(400);
+
+    await db.pool.query(`
+      create function unwash.fail_context_receipt() returns trigger language plpgsql as $$
+      begin raise exception 'test rollback'; end $$;
+      create trigger fail_context_receipt before insert on unwash.learning_events
+      for each row when (new.kind = 'lesson_completed') execute function unwash.fail_context_receipt()
+    `);
+    try {
+      expect(
+        (await request('lesson.completeContextReading', finish)).status,
+      ).toBe(500);
+      expect(await getDashboard(database, learner, saturday)).toMatchObject({
+        action: 'resume',
+      });
+      expect(
+        (
+          await db.pool.query(
+            "select count(*)::int as count from unwash.learning_events where lesson_id = $1 and (reason = 'context' or kind = 'character_learned')",
+            [lessonId],
+          )
+        ).rows,
+      ).toEqual([{ count: 0 }]);
+    } finally {
+      await db.pool.query(
+        'drop trigger fail_context_receipt on unwash.learning_events',
+      );
+    }
+
+    const [first, retry] = await Promise.all([
+      request('lesson.completeContextReading', finish),
+      request('lesson.completeContextReading', {
+        ...finish,
+        unknown: ['han-4e86', 'han-8eca', 'han-8eca'],
+      }),
+    ]);
+    expect(await first.json()).toEqual({ result: { data: { lessonId } } });
+    expect(await retry.json()).toEqual({ result: { data: { lessonId } } });
+    expect(
+      (
+        await request('lesson.completeContextReading', {
+          ...finish,
+          unknown: [],
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await request('lesson.completeContextReading', {
+          ...finish,
+          operationId: v7(),
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await request('lesson.moveCheckpoint', {
+          lessonId,
+          operationId: v7(),
+          revision: finish.operationId,
+          action: 'back',
+          section: 'review',
+          confirmed: true,
+        })
+      ).status,
+    ).toBe(409);
+    expect(await (await request(session)).json()).toMatchObject({
+      result: {
+        data: {
+          lesson: {
+            completed: true,
+            readingSentenceIds: pinned.lesson.readingSentenceIds,
+          },
+          reading: [],
+          summary: expect.arrayContaining([
+            {
+              characterId: train!.characterId,
+              glyph: '车',
+              pinyin: 'chē',
+              zhuyin: 'ㄔㄜ',
+              outcome: 'character_requeued',
+            },
+            expect.objectContaining({
+              characterId: knownArrival!.characterId,
+              outcome: 'marked_already_known',
+            }),
+            expect.objectContaining({ outcome: 'character_learned' }),
+          ]),
+        },
+      },
+    });
+    expect(
+      (
+        await db.pool.query(
+          `select character_id, state, queue_priority from unwash.user_characters
+       where user_id = $1 and character_id = any($2::text[]) order by character_id`,
+          [learner, finish.unknown],
+        )
+      ).rows,
+    ).toEqual(
+      [...finish.unknown].sort().map((character_id) => ({
+        character_id,
+        state: 'queued',
+        queue_priority: 1,
+      })),
+    );
+    expect(
+      (
+        await db.pool.query(
+          `select kind, count(*)::int as count from unwash.learning_events where lesson_id = $1
+       and kind in ('lesson_completed', 'character_learned', 'character_requeued') group by kind order by kind`,
+          [lessonId],
+        )
+      ).rows,
+    ).toEqual([
+      { kind: 'character_learned', count: 4 },
+      { kind: 'character_requeued', count: 2 },
+      { kind: 'lesson_completed', count: 1 },
+    ]);
+    expect(await getDashboard(database, learner, saturday)).toMatchObject({
+      action: 'completed',
+      completedLessonId: lessonId,
+      nextUnlock: expect.any(String),
+      week: expect.arrayContaining([
+        expect.objectContaining({ current: true, state: 'completed' }),
+      ]),
+    });
+    const following = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      monday,
+    );
+    if (following.action !== 'lesson')
+      throw new Error('Expected the next lesson.');
+    expect(
+      following.items
+        .slice(0, 2)
+        .map(({ characterId }) => characterId)
+        .sort(),
+    ).toEqual([...finish.unknown].sort());
+    expect(following.warmup.map(({ characterId }) => characterId)).toContain(
+      knownArrival!.characterId,
+    );
+    expect(
+      following.warmup.some(({ characterId }) =>
+        finish.unknown.includes(characterId),
+      ),
+    ).toBe(false);
   });
 });

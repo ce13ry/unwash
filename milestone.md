@@ -138,8 +138,8 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Done |
 | P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Done |
 | P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Implemented, compound coverage open |
-| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Awaiting S14 pacing review |
-| P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Not started |
+| P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Functional review accepted |
+| P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Awaiting S15 lesson walkthrough |
 | P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Not started |
 | P4-A | Today's practice | Run repeatable single-pass practice for current-day characters | P3-D | Not started |
 | P4-B | Library practice | Add all-character practice and learned-character browsing/filtering | P4-A | Not started |
@@ -823,7 +823,7 @@ The project owner authorized P3-B after the updated S13 captures were provided. 
 
 **Tests/evidence:** Exhaustive reducer tests including one-card and repeated-miss cases, keyboard/screen-reader interaction test.
 
-**P3-B verification.** The local reducer passed exhaustive reachable-state checks for decks of one to three cards and three-round checks for five and ten cards. PostgreSQL verified that Review uses the pinned bundle, excludes Already Known characters, and advances with one authenticated checkpoint whose retries respect rewind and stale revisions. Chromium walked both bundle sizes, exercised keyboard focus and accessible names, checked narrow layout and axe, verified deliberate playback, restarted after refresh and exit, retried a lost completion reply, and covered the empty bundle. All 107 repository tests and 14 browser checks passed, along with lint, typecheck, and the Vercel smoke build. Native screen-reader and human pacing review are pending. [Five-card front](docs/evidence/p3-b/five-card-front.png) and [ten-card reveal](docs/evidence/p3-b/ten-card-revealed.png).
+**P3-B verification.** The local reducer passed exhaustive reachable-state checks for decks of one to three cards and three-round checks for five and ten cards. PostgreSQL verified that Review uses the pinned bundle, excludes Already Known characters, and advances with one authenticated checkpoint whose retries respect rewind and stale revisions. Chromium walked both bundle sizes, exercised keyboard focus and accessible names, checked narrow layout and axe, verified deliberate playback, restarted after refresh and exit, retried a lost completion reply, and covered the empty bundle. All 107 repository tests and 14 browser checks passed, along with lint, typecheck, and the Vercel smoke build. The project owner accepted functionality and authorized P3-C, setting visual tweaks aside. Native screen-reader verification remains open. [Five-card front](docs/evidence/p3-b/five-card-front.png) and [ten-card reveal](docs/evidence/p3-b/ten-card-revealed.png).
 
 **Stop gate:** Review interaction pacing with the representative bundle size of 5 and 10.
 
@@ -858,6 +858,10 @@ The project owner authorized P3-B after the updated S13 captures were provided. 
 - Home immediately reflects canonical completion.
 
 **Tests/evidence:** Span tests, lifecycle transaction test, end-to-end complete lesson, Gate D partial review.
+
+**P3-C verification.** Unit tests cover Unicode code point offsets, punctuation, repeated characters, prerequisites, and eligible sentence coverage. Disposable PostgreSQL verified pinned passages, authentication, rollback, canonical retries, lifecycle events, next-lesson queue priority, read-only completion, and Home's completed day. Chromium completed an ordinary lesson with the authored transit starting knowledge, toggled repeated characters by keyboard, verified 320 px layout and axe, retried a lost Finish response, and reopened the read-only summary. All 110 repository tests and 15 Chromium checks passed, along with typecheck, lint, and the Vercel smoke build. [In-context reading](docs/evidence/p3-c/context-reading.png) and [ordinary summary](docs/evidence/p3-c/ordinary-summary.png).
+
+**Curriculum coverage.** The reviewed transit week assumes some starting knowledge. Some real bundles, including the fresh five-card transit bundle, have no compatible reviewed sentences. Reading presents an empty state and still allows ordinary completion after Lock-In. Broader reviewed sentence coverage is needed to offer in-context practice for those bundles.
 
 **Stop gate:** Validate a complete ordinary 10–15 minute lesson with real fixture content.
 
@@ -1159,8 +1163,8 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S11 | Not started | — | — |
 | S12 | Not started | — | — |
 | S13 | Implemented, compound coverage open | P3-A implementation and local verification are recorded above. The owner authorized P3-B. | Resolve the supporting-character compound gap. |
-| S14 | Awaiting pacing review | Local reducer, PostgreSQL, and Chromium evidence above. | Review pacing with the five- and ten-card bundles. |
-| S15 | Not started | — | — |
+| S14 | Functional review accepted | Local reducer, PostgreSQL, and Chromium evidence above. The owner authorized P3-C. | Native screen-reader verification and deferred visual tweaks. |
+| S15 | Awaiting lesson walkthrough | Both reviewed transit releases were activated locally. The automated end-to-end walkthrough used Simplified Mandarin. | Human 10–15 minute walkthrough. Address the narrow fixture sentence coverage. |
 | S16 | Not started | — | — |
 | S17 | Not started | — | — |
 | S18 | Not started | — | — |

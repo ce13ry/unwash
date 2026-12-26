@@ -10,6 +10,9 @@ import { Button } from './design/primitives';
 import { Warmup, type WarmupCard } from './Warmup';
 import { Learn, type TeachingCard } from './Learn';
 import { LockInReview, type ReviewCard } from './LockInReview';
+import { ContextReading } from './ContextReading';
+import { LessonSummary, type SummaryCard } from './LessonSummary';
+import type { ReadingSentence } from './reading-spans';
 
 const sections = ['warmup', 'learn', 'review', 'read'] as const;
 type Section = (typeof sections)[number];
@@ -24,6 +27,7 @@ type Move =
   | { action: 'complete_warmup'; requeue: string[] }
   | { action: 'complete_learn' }
   | { action: 'complete_review' }
+  | { action: 'finish'; unknown: string[] }
   | { action: 'already_know'; characterId: string }
   | { action: 'back'; section: Section; confirmed: true };
 
@@ -34,6 +38,8 @@ export type LessonSessionData = {
   warmup: WarmupCard[];
   teaching: TeachingCard[];
   review: ReviewCard[];
+  reading: ReadingSentence[];
+  summary: SummaryCard[] | null;
   track: Track;
   pronunciation: PronunciationSystem;
 };
@@ -50,8 +56,17 @@ export function LessonSession({
   onDirty: (dirty: boolean) => void;
 }) {
   const [session, setSession] = useState(initial);
-  const { lesson, items, warmup, teaching, review, track, pronunciation } =
-    session;
+  const {
+    lesson,
+    items,
+    warmup,
+    teaching,
+    review,
+    reading,
+    summary,
+    track,
+    pronunciation,
+  } = session;
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState('');
   const [issue, setIssue] = useState('');
@@ -60,11 +75,11 @@ export function LessonSession({
   const inFlight = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const current = sections.indexOf(lesson.section);
-  const studying = lesson.section === 'learn' || lesson.section === 'review';
+  const studying = lesson.section !== 'warmup';
 
   useEffect(() => {
     heading.current?.focus();
-  }, [lesson.section, sectionReset]);
+  }, [lesson.section, lesson.completed, sectionReset]);
 
   async function refreshSession() {
     const latest = await requestAccountProcedure<LessonSessionData>(
@@ -72,8 +87,7 @@ export function LessonSession({
       'getSession',
       { lessonId: lesson.id },
     );
-    if (latest.lesson.completed) onExit();
-    else setSession(latest);
+    setSession(latest);
   }
 
   async function move(input: Move) {
@@ -105,6 +119,12 @@ export function LessonSession({
             ? 'Marked as learned. A replacement was added to this lesson.'
             : 'Marked as learned. No eligible replacement is available.',
         );
+      } else if (input.action === 'finish') {
+        await requestAccountProcedure(getToken, 'completeContextReading', {
+          ...command,
+          unknown: input.unknown,
+        });
+        await refreshSession();
       } else {
         await requestAccountProcedure<Checkpoint>(getToken, 'moveCheckpoint', {
           ...command,
@@ -135,6 +155,18 @@ export function LessonSession({
       inFlight.current = false;
       setWorking(false);
     }
+  }
+
+  if (lesson.completed) {
+    return (
+      <LessonSummary
+        cards={summary ?? []}
+        track={track}
+        pronunciation={pronunciation}
+        heading={heading}
+        onExit={onExit}
+      />
+    );
   }
 
   const exit = (
@@ -255,7 +287,14 @@ export function LessonSession({
           onComplete={() => void move({ action: 'complete_review' })}
         />
       ) : (
-        <p>Activities for this section are coming later.</p>
+        <ContextReading
+          key={`${lesson.revision}:${sectionReset}`}
+          sentences={reading ?? []}
+          track={track}
+          busy={working}
+          onDirty={onDirty}
+          onFinish={(unknown) => void move({ action: 'finish', unknown })}
+        />
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}

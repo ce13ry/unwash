@@ -64,7 +64,7 @@ async function seed() {
     const traditional = track === 'mandarin-traditional';
     for (const subject of traditional
       ? ['traditional', 'exhausted', 'review-ten']
-      : ['simplified', 'review-five']) {
+      : ['simplified', 'review-five', 'context']) {
       subjects.add(subject);
       const learner = v7();
       await db.pool.query(
@@ -93,6 +93,17 @@ async function seed() {
             release.snapshot.characters
               .filter(({ id }) => id !== 'han-5152')
               .map(({ id }) => id),
+          ],
+        );
+      }
+      if (subject === 'context') {
+        await db.pool.query(
+          `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+           select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id`,
+          [
+            learner,
+            trackRow!.id,
+            release.snapshot.week?.knownCharacterIds ?? [],
           ],
         );
       }
@@ -130,7 +141,7 @@ const app = createApp({
 });
 const server = serve({
   hostname: '127.0.0.1',
-  port: 8787,
+  port: Number(process.env.P3_BROWSER_API_PORT ?? '8787'),
   fetch: (request) =>
     app.fetch(request, {
       APP_ENV: 'local',

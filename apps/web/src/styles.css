@@ -180,6 +180,81 @@ body {
   min-block-size: 3.25rem;
 }
 
+.context-reading {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.context-reading p,
+.context-sentences {
+  margin: 0;
+}
+
+.context-sentences {
+  display: grid;
+  gap: var(--space-16);
+  padding-inline-start: 1.5rem;
+}
+
+.context-sentences li {
+  font-size: 1.4rem;
+  line-height: 1.85;
+}
+
+.context-sentences li:lang(zh-Hans) {
+  font-family: var(--font-han-simplified);
+}
+
+.context-sentences li:lang(zh-Hant) {
+  font-family: var(--font-han-traditional);
+}
+
+.context-character {
+  min-inline-size: 1.35em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.context-character-group {
+  white-space: nowrap;
+}
+
+.context-character:hover {
+  background: var(--surface-paper);
+}
+
+.context-character[aria-pressed='true'] {
+  color: var(--feedback-missed);
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.15em;
+}
+
+.lesson-summary {
+  display: grid;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-summary li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  border-block-end: 1px solid var(--border-subtle);
+  padding-block: var(--space-8);
+}
+
+.lesson-summary .design-han {
+  font-size: 1.6rem;
+}
+
 .learn-actions {
   display: grid;
   gap: var(--space-4);

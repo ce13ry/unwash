@@ -100,7 +100,7 @@ export async function getWarmup(
   );
   const { rows: queued } = await database.execute<{ character_id: string }>(sql`
     select character_id from unwash.learning_events
-    where lesson_id = ${lessonId} and kind = 'character_requeued'
+    where lesson_id = ${lessonId} and kind = 'character_requeued' and reason is null
   `);
   const requeued = new Set(queued.map(({ character_id }) => character_id));
   return items.map(({ characterId, releaseId }) => {
@@ -165,7 +165,7 @@ export async function sendWarmupItemsBack(
           and event.character_id = chosen."characterId" and event.id > chosen."eventId"
           and event.kind in ('character_learned', 'marked_already_known')
       )
-      on conflict (lesson_id, character_id, kind) do nothing
+      on conflict (lesson_id, character_id, kind, reason) do nothing
       returning character_id
     )
     update unwash.user_characters as character set state = 'queued', queue_priority = 1

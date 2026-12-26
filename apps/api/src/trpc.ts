@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { ensureUser, findUser } from './accounts';
 import { alreadyKnowInput, markAlreadyKnown } from './already-know';
 import {
+  completeContextInput,
+  completeContextReading,
+} from './complete-context';
+import {
   firstOpenInput,
   getDashboard,
   getToday,
@@ -194,6 +198,13 @@ export const appRouter = t.router({
       ),
   }),
   lesson: t.router({
+    completeContextReading: learningProcedure
+      .input(completeContextInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          completeContextReading(ctx.database, ctx.userId, input),
+        ),
+      ),
     markAlreadyKnown: learningProcedure
       .input(alreadyKnowInput)
       .mutation(({ ctx, input }) =>
