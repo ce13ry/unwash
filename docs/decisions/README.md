@@ -69,6 +69,8 @@ The project owner approved the design foundation and fixture font delivery. See 
 
 ## S04 records
 
+The project owner accepted the publication and audio delivery decisions. See the [closeout review](../reviews/s04-closeout.md) and [verification report](../evidence/s04/verification.md).
+
 | ADR | Decision | Status | Later evidence |
 | --- | --- | --- | --- |
 | [ADR-016](016-s04-curriculum-publication.md) | Immutable curriculum snapshots with an explicit active release per track | Accepted | Retrieval and storage checks before broad curriculum production |
@@ -81,7 +83,7 @@ These questions are not S00 implementation work. Resolve each in the named sprin
 | Question | Required by | Current planning default |
 | --- | --- | --- |
 | Timezone editing policy | S10/S21 | Detect automatically; changes affect the next unassigned day |
-| Curriculum author and pronunciation reviewer | S04 | Named owners required before content approval |
+| Curriculum author and pronunciation reviewer | S04 | Resolved: the project owner holds both roles |
 | Diagnosis scoring rubric | S07 | No algorithm may be invented during UI work |
 | Traditional-track production method and launch readiness | S04/S07 | Model supports it; production method remains unresolved |
 | Initial data region and minimum-age policy | S22 | No child-directed positioning assumed |

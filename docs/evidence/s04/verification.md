@@ -2,7 +2,7 @@
 
 - **Date** 2026-12-24
 - **Scope** Local curriculum, pronunciation review and disposable PostgreSQL publication rehearsal
-- **Status** Content and foundation sign-offs recorded. All 65 clips are approved and verified on live R2, and the approved release import is rehearsed. The project owner accepted Gate B. S04 remains open until CI passes and the closeout is recorded.
+- **Status** Content and foundation sign-offs recorded. All 65 clips are approved and verified on live R2, and the approved release import is rehearsed. The project owner accepted Gate B and CI passed. See the [S04 closeout](../../reviews/s04-closeout.md).
 
 Open the [local curriculum review page](http://127.0.0.1:5184/s04-fixture.html). Follow the startup command in the [authoring guide](../../../curriculum/README.md) if the server has stopped. Use **All recordings** to listen to each of the 65 selected recordings, including supporting characters. The [review runbook](../../runbooks/s04-curriculum.md) describes the sign-offs and the operator rehearsal.
 
@@ -79,6 +79,4 @@ No shared database was changed, and no shared release was published or activated
 
 - **AT-11** On 2026-12-25 the project owner accepted Gate B, ADR-016 and ADR-017. Wider curriculum production is not authorized yet and needs a separate decision.
 
-Required before closeout:
-
-- A passing CI run on the S04 pull request.
+CI passed on [PR #12](https://github.com/ce13ry/unwash/pull/12) and again after merge to main. [PR CI](https://github.com/ce13ry/unwash/actions/runs/51866814367), [main CI](https://github.com/ce13ry/unwash/actions/runs/51867745264)

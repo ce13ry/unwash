@@ -40,4 +40,4 @@ If indexed reads become necessary, populate a versioned derived projection from 
 
 - [x] Update the decision register when the owner accepts or revises this decision.
 - [ ] Record material authority changes before implementing them.
-- [ ] Link the S04 evidence and closeout.
+- [x] Link the [S04 evidence](../evidence/s04/verification.md) and [closeout](../reviews/s04-closeout.md).
