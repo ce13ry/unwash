@@ -115,6 +115,19 @@ export async function getLearningReadiness(
   return (await loadLearningAccount(database, userId)).profile;
 }
 
+export async function lockLearningAccount(
+  database: NodePgDatabase,
+  userId: string,
+) {
+  const [user] = await database
+    .select({ id: users.id })
+    .from(users)
+    .where(activeUser(userId))
+    .for('no key update');
+  if (!user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+  return loadLearningAccount(database, userId);
+}
+
 export async function confirmOnboarding(
   database: NodePgDatabase,
   userId: string,

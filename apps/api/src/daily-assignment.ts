@@ -6,7 +6,11 @@ import { z } from 'zod';
 import { applyOperation } from './database/idempotency';
 import { isNamedTimezone, readLearningDay } from './learning-day';
 import { eligibleMilestones, readPlanContent } from './learning-plan-rules';
-import { loadLearningAccount } from './onboarding-completion';
+import { findLesson, getLessonSession, type Lesson } from './lesson-session';
+import {
+  loadLearningAccount,
+  lockLearningAccount,
+} from './onboarding-completion';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 
 export const firstOpenInput = z.strictObject({ operationId: z.uuidv7() });
@@ -26,21 +30,6 @@ const assignmentReceipt = z.union([
 ]);
 
 type Account = Awaited<ReturnType<typeof loadLearningAccount>>;
-type Lesson = {
-  id: string;
-  localDate: string;
-  timezone: string;
-  releaseId: string;
-  completed: boolean;
-};
-
-async function lockLearner(database: NodePgDatabase, userId: string) {
-  const { rows } = await database.execute(sql`
-    select id from unwash.users where id = ${userId} and deleted_at is null for no key update
-  `);
-  if (!rows.length) throw new TRPCError({ code: 'UNAUTHORIZED' });
-  return loadLearningAccount(database, userId);
-}
 
 export async function setInitialTimezone(
   database: NodePgDatabase,
@@ -54,7 +43,7 @@ export async function setInitialTimezone(
     input: { timezone },
     parseResult: (value) => z.object({ timezone: z.string() }).parse(value),
     async apply(tx) {
-      const account = await lockLearner(tx, userId);
+      const account = await lockLearningAccount(tx, userId);
       if (account.timezone) return { timezone: account.timezone };
       const { rows } = await tx.execute(sql`
         select name from pg_catalog.pg_timezone_names where lower(name) = lower(${timezone})
@@ -186,22 +175,6 @@ async function selectQueue(
   };
 }
 
-async function findLesson(
-  database: NodePgDatabase,
-  userId: string,
-  key: { date: string } | { id: string },
-) {
-  const {
-    rows: [lesson],
-  } = await database.execute<Lesson>(sql`
-    select id, to_char(local_date, 'YYYY-MM-DD') as "localDate", timezone,
-      release_id as "releaseId", completed_at is not null as completed
-    from unwash.lesson_instances
-    where user_id = ${userId} and ${'date' in key ? sql`local_date = ${key.date}::date` : sql`id = ${key.id}`}
-  `);
-  return lesson;
-}
-
 function getAction(
   day: { weekday: number },
   lesson: Lesson | undefined,
@@ -284,7 +257,7 @@ export async function getToday(
     input: {},
     parseResult: (value) => assignmentReceipt.parse(value),
     async apply(tx): Promise<z.infer<typeof assignmentReceipt>> {
-      const account = await lockLearner(tx, userId);
+      const account = await lockLearningAccount(tx, userId);
       if (!account.timezone) return { action: 'timezone_required' };
       const day = await readLearningDay(
         tx,
@@ -330,15 +303,5 @@ export async function getToday(
     },
   });
   if (receipt.action !== 'lesson') return receipt;
-  const lesson = await findLesson(database, userId, { id: receipt.lessonId });
-  if (!lesson)
-    throw new Error('Assignment receipt points to a missing lesson.');
-  const { rows: items } = await database.execute<{
-    characterId: string;
-    position: number;
-  }>(sql`
-    select character_id as "characterId", position from unwash.lesson_items
-    where lesson_id = ${lesson.id} order by position
-  `);
-  return { action: 'lesson' as const, lesson, items };
+  return getLessonSession(database, userId, receipt.lessonId);
 }

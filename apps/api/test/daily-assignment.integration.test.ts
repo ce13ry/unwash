@@ -100,6 +100,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       root,
       join(root, 'releases', 'mandarin-simplified', 's04-transit-v1'),
     );
+    await insertRelease(reviewed.snapshot, reviewed.hash);
     for (const level of reviewed.snapshot.levels) {
       await db.pool.query(
         `insert into unwash.levels (track_id, ordinal, code, label) values ($1, $2, $3, $4)
@@ -255,7 +256,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
   });
 
   it('pins the reviewed fixture, serializes tabs, and replays the original assignment across midnight', async () => {
-    const releaseId = await insertRelease(reviewed.snapshot, reviewed.hash);
+    const releaseId = reviewed.snapshot.release.releaseId;
     await activate(releaseId);
     expect(await getDashboard(database, userId, saturday)).toMatchObject({
       action: 'start',
@@ -404,5 +405,149 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect(
       (await db.pool.query('select * from unwash.lesson_instances')).rowCount,
     ).toBe(2);
+  });
+
+  it('replays a checkpoint, protects later progress from stale tabs, and rewinds only on confirmation', async () => {
+    const learner = v7();
+    const checkpointSubject = 'user_checkpoint_fixture';
+    const request = (procedure: string, input?: object) =>
+      call(procedure, input, checkpointSubject);
+    await db.pool.query(
+      "insert into unwash.users (id, clerk_user_id, timezone, onboarding_status) values ($1, $2, $3, 'completed')",
+      [learner, checkpointSubject, zone],
+    );
+    await db.pool.query(
+      `insert into unwash.learning_profiles (user_id, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
+        placement_algorithm_version, placement_locked_at, learning_started_at)
+        select $1, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
+          placement_algorithm_version, placement_locked_at, learning_started_at
+        from unwash.learning_profiles where user_id = $2`,
+      [learner, userId],
+    );
+    await activate(reviewed.snapshot.release.releaseId);
+    const assignment = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (assignment.action !== 'lesson')
+      throw new Error('Expected the Saturday lesson.');
+    const lessonId = assignment.lesson.id;
+    const read =
+      'lesson.getSession?' +
+      new URLSearchParams({ input: JSON.stringify({ lessonId }) });
+    expect((await call(read, undefined, '')).status).toBe(401);
+    expect((await call(read, undefined, 'user_fixture_two')).status).toBe(409);
+    expect((await call(read)).status).toBe(404);
+    expect(
+      (
+        await request('lesson.moveCheckpoint', {
+          operationId: v7(),
+          lessonId: v7(),
+          revision: null,
+          action: 'complete_warmup',
+        })
+      ).status,
+    ).toBe(404);
+
+    const complete = {
+      operationId: v7(),
+      lessonId,
+      revision: null,
+      action: 'complete_warmup',
+    };
+    const expected = {
+      result: { data: { section: 'learn', revision: complete.operationId } },
+    };
+    const [first, retry, stale] = await Promise.all([
+      request('lesson.moveCheckpoint', complete),
+      request('lesson.moveCheckpoint', complete),
+      request('lesson.moveCheckpoint', { ...complete, operationId: v7() }),
+    ]);
+    expect(await first.json()).toEqual(expected);
+    expect(await retry.json()).toEqual(expected);
+    expect(stale.status).toBe(409);
+    expect(await (await request(read)).json()).toMatchObject({
+      result: {
+        data: {
+          lesson: { section: 'learn', revision: complete.operationId },
+          items: assignment.items,
+        },
+      },
+    });
+
+    const revision = v7();
+    await db.pool.query(
+      "update unwash.lesson_instances set current_section = 'read', checkpoint_revision = $2 where id = $1",
+      [lessonId, revision],
+    );
+    const back = {
+      operationId: v7(),
+      lessonId,
+      revision,
+      action: 'back',
+      section: 'review',
+      confirmed: true,
+    };
+    expect(
+      (await request('lesson.moveCheckpoint', { ...back, confirmed: false }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await request('lesson.moveCheckpoint', { ...back, section: 'read' }))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await request('lesson.moveCheckpoint', {
+          ...back,
+          revision: complete.operationId,
+        })
+      ).status,
+    ).toBe(409);
+    expect(await (await request(read)).json()).toMatchObject({
+      result: { data: { lesson: { section: 'read' } } },
+    });
+    expect(
+      await (await request('lesson.moveCheckpoint', back)).json(),
+    ).toMatchObject({ result: { data: { section: 'review' } } });
+    expect(
+      await (
+        await request('lesson.moveCheckpoint', {
+          ...back,
+          operationId: v7(),
+          revision: back.operationId,
+          section: 'learn',
+        })
+      ).json(),
+    ).toMatchObject({ result: { data: { section: 'learn' } } });
+
+    const resumed = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    expect(resumed).toMatchObject({
+      lesson: {
+        id: lessonId,
+        releaseId: assignment.lesson.releaseId,
+        section: 'learn',
+      },
+      items: assignment.items,
+    });
+    await db.pool.query(
+      "update unwash.lesson_instances set completed_at = assigned_at + interval '1 minute' where id = $1",
+      [lessonId],
+    );
+    expect(
+      (
+        await request('lesson.moveCheckpoint', {
+          ...complete,
+          operationId: v7(),
+        })
+      ).status,
+    ).toBe(409);
   });
 });

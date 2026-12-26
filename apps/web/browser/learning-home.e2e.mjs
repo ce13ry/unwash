@@ -37,7 +37,13 @@ const day = {
 };
 const lesson = {
   action: 'lesson',
-  lesson: { id: 'fixture-lesson', localDate: day.localDate, completed: false },
+  lesson: {
+    id: 'fixture-lesson',
+    localDate: day.localDate,
+    completed: false,
+    section: 'warmup',
+    revision: null,
+  },
   items: ['one', 'two', 'three', 'four', 'five'].map((characterId, index) => ({
     characterId,
     position: index + 1,
@@ -114,7 +120,7 @@ test('saves detection, retries a lost lesson response after refresh, and resumes
   await page.reload();
   await page.getByRole('button', { name: 'Resume Lesson' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Today’s Lesson', level: 2 }),
+    page.getByRole('heading', { name: 'Warmup', exact: true }),
   ).toBeFocused();
   await expect(page.getByText('5 new characters assigned for')).toBeVisible();
   expect(starts).toHaveLength(2);
@@ -128,6 +134,7 @@ test('saves detection, retries a lost lesson response after refresh, and resumes
   expect(starts[2]).not.toBe(starts[0]);
   expect(timezoneWrites).toBe(1);
 
+  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Back to Home' }).click();
   await expect(
     page.getByRole('button', { name: 'Resume Lesson' }),
@@ -172,6 +179,90 @@ test('offers manual timezone selection when the server rejects detection', async
     page.getByRole('button', { name: 'Start', exact: true }),
   ).toHaveCount(0);
   expect(timezone).toBe('America/Vancouver');
+});
+
+test('warns before exit or rewinding, resumes the saved section, and reconciles a stale tab', async ({
+  page,
+  context,
+}) => {
+  const session = { ...lesson, lesson: { ...lesson.lesson } };
+  const moves = [];
+  await context.route('**/api/trpc/*', (route) => {
+    const procedure = new URL(route.request().url()).pathname.split('/').at(-1);
+    switch (procedure) {
+      case 'onboarding.getState':
+        return result(route, { nextStep: 'home' });
+      case 'home.getDashboard':
+        return result(route, { ...day, action: 'resume' });
+      case 'lesson.getToday':
+      case 'lesson.getSession':
+        return result(route, session);
+      case 'lesson.moveCheckpoint': {
+        const command = route.request().postDataJSON();
+        moves.push(command);
+        if (command.revision !== session.lesson.revision) {
+          return route.fulfill({
+            status: 409,
+            json: { error: { data: { appCode: 'CONFLICT' } } },
+          });
+        }
+        session.lesson.section =
+          command.action === 'back' ? command.section : 'learn';
+        session.lesson.revision = command.operationId;
+        return result(route, {
+          section: session.lesson.section,
+          revision: session.lesson.revision,
+        });
+      }
+      default:
+        throw new Error('Unexpected fixture procedure ' + procedure);
+    }
+  });
+  await page.goto('/home');
+  await page.getByRole('button', { name: 'Sign in fixture' }).click();
+  await page.getByRole('button', { name: 'Resume Lesson' }).click();
+  const other = await context.newPage();
+  await other.goto('/home');
+  await other.getByRole('button', { name: 'Resume Lesson' }).click();
+  await page.getByRole('button', { name: 'Continue to Learn' }).press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Learn', exact: true }),
+  ).toBeFocused();
+  await other.getByRole('button', { name: 'Continue to Learn' }).click();
+  await expect(other.getByRole('status')).toContainText(
+    'Lesson progress was refreshed',
+  );
+  await expect(
+    other.getByRole('heading', { name: 'Learn', exact: true }),
+  ).toBeVisible();
+
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('lose progress beyond it');
+    await dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Warmup' }).press('Enter');
+  expect(moves).toHaveLength(2);
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('Earlier sections are saved');
+    await dialog.accept();
+  });
+  await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume Lesson' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Learn', exact: true }),
+  ).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Warmup' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Warmup', exact: true }),
+  ).toBeFocused();
+  expect(moves[2]).toMatchObject({
+    action: 'back',
+    section: 'warmup',
+    confirmed: true,
+  });
+  await expect(page.getByText('5 new characters assigned for')).toBeVisible();
 });
 
 test('uses server time for the completed state and refreshes at the next unlock', async ({

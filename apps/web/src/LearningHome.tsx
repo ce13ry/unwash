@@ -9,6 +9,7 @@ import {
   type PronunciationSystem,
 } from './api';
 import { Button } from './design/primitives';
+import { LessonSession, type LessonSessionData } from './LessonSession';
 
 type Profile = {
   track: Track;
@@ -43,11 +44,7 @@ type Dashboard = { profile: Profile } & (
 
 type Today =
   | { action: 'timezone_required' | 'sunday' | 'unavailable' | 'empty' }
-  | {
-      action: 'lesson';
-      lesson: { id: string; localDate: string; completed: boolean };
-      items: { characterId: string; position: number }[];
-    };
+  | LessonSessionData;
 
 const weekdays = [
   'Monday',
@@ -266,27 +263,15 @@ export function LearningHome({
 
   if (lesson)
     return (
-      <>
-        <h2 ref={heading} tabIndex={-1}>
-          Today’s Lesson
-        </h2>
-        <p>
-          {lesson.items.length} new characters assigned for{' '}
-          <time dateTime={lesson.lesson.localDate}>
-            {lesson.lesson.localDate}
-          </time>
-          .
-        </p>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setLesson(null);
-            refresh();
-          }}
-        >
-          Back to Home
-        </Button>
-      </>
+      <LessonSession
+        key={lesson.lesson.id}
+        initial={lesson}
+        getToken={getToken}
+        onExit={() => {
+          setLesson(null);
+          refresh();
+        }}
+      />
     );
 
   const { profile } = dashboard;

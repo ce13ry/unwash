@@ -66,30 +66,40 @@ export async function requestAccountProcedure<Result>(
     | 'getReadiness'
     | 'getDashboard'
     | 'setInitialTimezone'
-    | 'getToday',
+    | 'getToday'
+    | 'getSession'
+    | 'moveCheckpoint',
   command?: object,
   signal?: AbortSignal,
 ): Promise<Result> {
   const token = await getToken();
   if (!token) throw new AccountRequestError(401);
 
-  const router =
-    procedure === 'getToday'
-      ? 'lesson'
-      : ['getReadiness', 'getDashboard', 'setInitialTimezone'].includes(
-            procedure,
-          )
-        ? 'home'
-        : 'onboarding';
-  const response = await fetch('/api/trpc/' + router + '.' + procedure, {
-    headers: {
-      authorization: 'Bearer ' + token,
-      ...(command ? { 'content-type': 'application/json' } : {}),
+  const router = ['getToday', 'getSession', 'moveCheckpoint'].includes(
+    procedure,
+  )
+    ? 'lesson'
+    : ['getReadiness', 'getDashboard', 'setInitialTimezone'].includes(procedure)
+      ? 'home'
+      : 'onboarding';
+  const query = procedure === 'getSession';
+  const path = '/api/trpc/' + router + '.' + procedure;
+  const response = await fetch(
+    query
+      ? path + '?' + new URLSearchParams({ input: JSON.stringify(command) })
+      : path,
+    {
+      headers: {
+        authorization: 'Bearer ' + token,
+        ...(command && !query ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(command && !query
+        ? { method: 'POST', body: JSON.stringify(command) }
+        : {}),
+      ...(signal ? { signal } : {}),
+      cache: 'no-store',
     },
-    ...(command ? { method: 'POST', body: JSON.stringify(command) } : {}),
-    ...(signal ? { signal } : {}),
-    cache: 'no-store',
-  });
+  );
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as {
       error?: { data?: { appCode?: string } };

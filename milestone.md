@@ -135,7 +135,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P1-C | Learning plan | Select target, pace, and eligible milestone ranking | P1-B | Done |
 | P1-D | Onboarding lock | Commit the profile atomically and route the user into learning | P1-C | Done |
 | P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Done |
-| P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Not started |
+| P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Done |
 | P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Not started |
 | P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Not started |
 | P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Not started |
@@ -716,6 +716,8 @@ The five phases in the overview are the only active planning units for the remai
 - Empty eligible queue has a defined completion/no-content state.
 
 **Tests/evidence:** Transaction/concurrency tests and multi-tab exit/resume browser test.
+
+**P2-B verification (2026-12-25).** The current section records the boundary of the completed section sequence. Checkpoint changes lock the learner and validate the expected revision in the same transaction as the receipt. Disposable PostgreSQL verified concurrent completion, stale and unconfirmed moves, rewind from Read through Review to Learn, completed-lesson rejection, and unchanged assignment items. Chromium verified exit and back confirmations, resume after refresh, keyboard navigation, and second-tab reconciliation. Formatting, lint, typecheck, 94 repository tests, eight browser checks, and the Vercel build smoke test passed.
 
 **Stop gate:** Review state diagram and transaction boundaries before teaching behavior is added.
 

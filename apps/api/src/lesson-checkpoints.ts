@@ -1,0 +1,68 @@
+import { TRPCError } from '@trpc/server';
+import { sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { z } from 'zod';
+import { applyOperation } from './database/idempotency';
+import {
+  checkpointSchema,
+  findLesson,
+  lessonIdInput,
+  sections,
+} from './lesson-session';
+import { lockLearningAccount } from './onboarding-completion';
+
+const command = lessonIdInput.extend({
+  operationId: z.uuidv7(),
+  revision: checkpointSchema.shape.revision,
+});
+export const checkpointInput = z.discriminatedUnion('action', [
+  command.extend({ action: z.literal('complete_warmup') }),
+  command.extend({
+    action: z.literal('back'),
+    section: checkpointSchema.shape.section,
+    confirmed: z.literal(true),
+  }),
+]);
+
+export function moveCheckpoint(
+  database: NodePgDatabase,
+  userId: string,
+  { operationId, ...input }: z.infer<typeof checkpointInput>,
+) {
+  return applyOperation(database, {
+    userId,
+    operationId,
+    name: 'lesson.move_checkpoint.v1',
+    input,
+    parseResult: (value) => checkpointSchema.parse(value),
+    async apply(tx) {
+      await lockLearningAccount(tx, userId);
+      const lesson = await findLesson(tx, userId, { id: input.lessonId });
+      if (!lesson) throw new TRPCError({ code: 'NOT_FOUND' });
+      if (lesson.completed || lesson.revision !== input.revision) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'CHECKPOINT_CHANGED',
+        });
+      }
+      const section = input.action === 'back' ? input.section : 'learn';
+      const allowed =
+        input.action === 'back'
+          ? sections.indexOf(section) < sections.indexOf(lesson.section)
+          : lesson.section === 'warmup';
+      if (!allowed)
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'INVALID_SECTION_TRANSITION',
+        });
+
+      // The current section represents the contiguous prefix of completed checkpoints.
+      // Moving back truncates that prefix at the destination, leaving assignment rows intact.
+      await tx.execute(sql`
+        update unwash.lesson_instances set current_section = ${section}, checkpoint_revision = ${operationId}
+        where id = ${lesson.id} and user_id = ${userId}
+      `);
+      return { section, revision: operationId };
+    },
+  });
+}

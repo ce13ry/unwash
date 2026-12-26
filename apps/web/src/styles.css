@@ -2,9 +2,33 @@ body {
   margin: 0;
 }
 
-.learning-home {
+.learning-home,
+.lesson-session {
   display: grid;
   gap: var(--space-16);
+}
+
+.lesson-session > * {
+  margin-block: 0;
+}
+
+.lesson-session > button {
+  justify-self: start;
+}
+
+.lesson-sections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-sections [aria-current='step'] {
+  color: var(--action-jade);
+  font-weight: 700;
 }
 
 .home-title,

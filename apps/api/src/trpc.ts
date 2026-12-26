@@ -17,6 +17,8 @@ import {
   savePlanInput,
   writePlan,
 } from './learning-plan';
+import { checkpointInput, moveCheckpoint } from './lesson-checkpoints';
+import { getLessonSession, lessonIdInput } from './lesson-session';
 import {
   getOnboardingState,
   preferencesInput,
@@ -191,6 +193,16 @@ export const appRouter = t.router({
       ),
   }),
   lesson: t.router({
+    getSession: learningProcedure
+      .input(lessonIdInput)
+      .query(({ ctx, input }) =>
+        getLessonSession(ctx.database, ctx.userId, input.lessonId),
+      ),
+    moveCheckpoint: learningProcedure
+      .input(checkpointInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(moveCheckpoint(ctx.database, ctx.userId, input)),
+      ),
     getToday: learningProcedure
       .input(firstOpenInput)
       .mutation(({ ctx, input }) =>

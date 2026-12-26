@@ -33,6 +33,10 @@ export const lessonInstances = unwash
       releaseId: uuid('release_id').notNull(),
       assignedAt: instant('assigned_at').notNull(),
       completedAt: instant('completed_at'),
+      currentSection: text('current_section', {
+        enum: ['warmup', 'learn', 'review', 'read'],
+      }),
+      checkpointRevision: uuid('checkpoint_revision'),
     },
     (t) => [
       unique('lesson_instances_user_id_local_date_key').on(
@@ -52,6 +56,14 @@ export const lessonInstances = unwash
       check(
         'lesson_instances_completed_at_check',
         sql`${t.completedAt} >= ${t.assignedAt}`,
+      ),
+      check(
+        'lesson_instances_checkpoint_check',
+        sql`
+      (${t.currentSection} is null and ${t.checkpointRevision} is null)
+      or (${t.currentSection} is not null and ${t.currentSection} in ('warmup', 'learn', 'review', 'read')
+        and uuid_extract_version(${t.checkpointRevision}) is not distinct from 7)
+    `,
       ),
     ],
   )
