@@ -92,6 +92,23 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     );
   }
 
+  async function seedCompletedLearner(clerkId: string) {
+    const learner = v7();
+    await db.pool.query(
+      "insert into unwash.users (id, clerk_user_id, timezone, onboarding_status) values ($1, $2, $3, 'completed')",
+      [learner, clerkId, zone],
+    );
+    await db.pool.query(
+      `insert into unwash.learning_profiles (user_id, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
+        placement_algorithm_version, placement_locked_at, learning_started_at)
+        select $1, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
+          placement_algorithm_version, placement_locked_at, learning_started_at
+        from unwash.learning_profiles where user_id = $2`,
+      [learner, userId],
+    );
+    return learner;
+  }
+
   beforeAll(async () => {
     db = await disposableDatabase();
     await runMigrations(db.connection, await loadMigrations());
@@ -257,6 +274,10 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
 
   it('pins the reviewed fixture, serializes tabs, and replays the original assignment across midnight', async () => {
     const releaseId = reviewed.snapshot.release.releaseId;
+    await setInitialTimezone(database, userId, {
+      operationId: v7(),
+      timezone: zone,
+    });
     await activate(releaseId);
     expect(await getDashboard(database, userId, saturday)).toMatchObject({
       action: 'start',
@@ -408,22 +429,10 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
   });
 
   it('replays a checkpoint, protects later progress from stale tabs, and rewinds only on confirmation', async () => {
-    const learner = v7();
     const checkpointSubject = 'user_checkpoint_fixture';
+    const learner = await seedCompletedLearner(checkpointSubject);
     const request = (procedure: string, input?: object) =>
       call(procedure, input, checkpointSubject);
-    await db.pool.query(
-      "insert into unwash.users (id, clerk_user_id, timezone, onboarding_status) values ($1, $2, $3, 'completed')",
-      [learner, checkpointSubject, zone],
-    );
-    await db.pool.query(
-      `insert into unwash.learning_profiles (user_id, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
-        placement_algorithm_version, placement_locked_at, learning_started_at)
-        select $1, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
-          placement_algorithm_version, placement_locked_at, learning_started_at
-        from unwash.learning_profiles where user_id = $2`,
-      [learner, userId],
-    );
     await activate(reviewed.snapshot.release.releaseId);
     const assignment = await getToday(
       database,
@@ -549,5 +558,217 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
         })
       ).status,
     ).toBe(409);
+  });
+
+  it('pins unique warmup cards by local date and retries manual re-queues with one effect', async () => {
+    const learnerSubject = 'user_warmup_fixture';
+    const learner = await seedCompletedLearner(learnerSubject);
+    const releaseId = reviewed.snapshot.release.releaseId;
+    await activate(releaseId);
+    const ids = reviewed.snapshot.characters
+      .filter(({ level }) => ['hsk-1', 'hsk-2'].includes(level))
+      .sort((a, b) => b.rank - a.rank)
+      .slice(0, 6)
+      .map(({ id }) => id);
+    const [
+      older,
+      saturdayOnly,
+      duplicate,
+      alreadyKnown,
+      assignedOnly,
+      alreadyQueued,
+    ] = ids as [string, string, string, string, string, string];
+    await db.pool.query(
+      `
+      insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+      select $1, $2, id, case when id = $3 then 'queued' when id = $4 then 'assigned' else 'learned' end, 0
+      from unnest($5::text[]) as id
+    `,
+      [learner, fixture.simplified, alreadyQueued, assignedOnly, ids],
+    );
+
+    async function seedLesson(date: string) {
+      const id = v7();
+      await db.pool.query(
+        `insert into unwash.lesson_instances (id, user_id, local_date, timezone, track_id, release_id, assigned_at)
+        values ($1, $2, $3, $4, $5, $6, ($3::date::timestamp at time zone $4))`,
+        [id, learner, date, zone, fixture.simplified, releaseId],
+      );
+      return id;
+    }
+    async function event(lessonId: string, id: string, kind: string) {
+      await db.pool.query(
+        'insert into unwash.learning_events (lesson_id, character_id, kind) values ($1, $2, $3)',
+        [lessonId, id, kind],
+      );
+    }
+    await event(await seedLesson('2026-03-06'), older, 'character_learned');
+    await event(
+      await seedLesson('2026-03-07'),
+      saturdayOnly,
+      'character_learned',
+    );
+    const sundayEnd = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      at('2026-03-09T06:59:59Z'),
+    );
+    expect(sundayEnd).toEqual({ action: 'sunday' });
+    const mondaySession = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      monday,
+    );
+    if (mondaySession.action !== 'lesson')
+      throw new Error('Expected Monday assignment.');
+    expect(mondaySession.warmup.map(({ characterId }) => characterId)).toEqual([
+      saturdayOnly,
+    ]);
+    await event(mondaySession.lesson.id, duplicate, 'character_learned');
+    await event(mondaySession.lesson.id, alreadyKnown, 'marked_already_known');
+    const tuesdayId = await seedLesson('2026-03-10');
+    await event(tuesdayId, duplicate, 'marked_already_known');
+    await event(tuesdayId, assignedOnly, 'character_assigned');
+    await event(tuesdayId, alreadyQueued, 'character_learned');
+
+    const wednesday = at('2026-03-11T07:00Z');
+    const daily = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      wednesday,
+    );
+    if (daily.action !== 'lesson')
+      throw new Error('Expected Wednesday assignment.');
+    expect(daily.warmup.map(({ characterId }) => characterId)).toEqual([
+      duplicate,
+      alreadyKnown,
+    ]);
+    expect(daily.warmup[0]).toMatchObject({
+      glyph: expect.any(String),
+      pinyin: expect.any(String),
+      zhuyin: expect.any(String),
+      audioKey: expect.stringMatching(
+        /^pronunciation\/sha256\/[0-9a-f]{64}\.mp3$/u,
+      ),
+      requeued: false,
+    });
+    const lessonId = daily.lesson.id;
+    const read =
+      'lesson.getSession?' +
+      new URLSearchParams({ input: JSON.stringify({ lessonId }) });
+    const complete = {
+      operationId: v7(),
+      lessonId,
+      action: 'complete_warmup',
+      revision: null,
+      requeue: [duplicate, alreadyKnown],
+    };
+    const request = (input: object) =>
+      call('lesson.moveCheckpoint', input, learnerSubject);
+    expect((await request({ ...complete, requeue: [older] })).status).toBe(400);
+    const effects = () =>
+      db.pool.query<{ character_id: string }>(
+        "select character_id from unwash.learning_events where lesson_id = $1 and kind = 'character_requeued' order by character_id",
+        [lessonId],
+      );
+
+    await db.pool.query(`
+      create function unwash.fail_warmup_checkpoint() returns trigger language plpgsql as $$
+      begin raise exception 'test rollback after requeue'; end $$;
+      create trigger fail_warmup_checkpoint before update of current_section on unwash.lesson_instances
+      for each row execute function unwash.fail_warmup_checkpoint()
+    `);
+    try {
+      expect((await request(complete)).status).toBe(500);
+      expect((await effects()).rowCount).toBe(0);
+      expect(
+        (
+          await db.pool.query(
+            'select state from unwash.user_characters where user_id = $1 and character_id = $2',
+            [learner, duplicate],
+          )
+        ).rows,
+      ).toEqual([{ state: 'learned' }]);
+    } finally {
+      await db.pool.query(
+        'drop trigger fail_warmup_checkpoint on unwash.lesson_instances',
+      );
+    }
+    const [initial, replay] = await Promise.all([
+      request(complete),
+      request({ ...complete, requeue: [alreadyKnown, duplicate, duplicate] }),
+    ]);
+    expect(await initial.json()).toEqual({
+      result: { data: { section: 'learn', revision: complete.operationId } },
+    });
+    expect(await replay.json()).toEqual({
+      result: { data: { section: 'learn', revision: complete.operationId } },
+    });
+    expect((await request({ ...complete, requeue: [duplicate] })).status).toBe(
+      409,
+    );
+    const expectedIds = [alreadyKnown, duplicate].sort();
+    expect(
+      (await effects()).rows.map(({ character_id }) => character_id),
+    ).toEqual(expectedIds);
+
+    const back = {
+      operationId: v7(),
+      lessonId,
+      action: 'back',
+      confirmed: true,
+      section: 'warmup',
+      revision: complete.operationId,
+    };
+    expect((await request(back)).status).toBe(200);
+    expect(
+      await (await call(read, undefined, learnerSubject)).json(),
+    ).toMatchObject({
+      result: {
+        data: {
+          lesson: { section: 'warmup' },
+          items: daily.items,
+          warmup: [
+            { characterId: duplicate, requeued: true },
+            { characterId: alreadyKnown, requeued: true },
+          ],
+        },
+      },
+    });
+    expect(
+      (
+        await request({
+          ...complete,
+          operationId: v7(),
+          revision: back.operationId,
+        })
+      ).status,
+    ).toBe(200);
+    expect((await effects()).rowCount).toBe(2);
+    const thursday = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      at('2026-03-12T07:00Z'),
+    );
+    if (thursday.action !== 'lesson')
+      throw new Error('Expected Thursday assignment.');
+    expect(
+      thursday.items
+        .slice(0, 2)
+        .map(({ characterId }) => characterId)
+        .sort(),
+    ).toEqual(expectedIds);
+    expect(
+      (
+        await db.pool.query(
+          'select distinct state, queue_priority from unwash.user_characters where user_id = $1 and character_id = any($2::text[])',
+          [learner, expectedIds],
+        )
+      ).rows,
+    ).toEqual([{ state: 'assigned', queue_priority: 0 }]);
   });
 });

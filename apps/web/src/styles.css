@@ -31,6 +31,21 @@ body {
   font-weight: 700;
 }
 
+.warmup-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+}
+
+.warmup-card p {
+  margin-block: 0;
+}
+
+.warmup-card [aria-pressed='true'] {
+  background: var(--surface-positive);
+  border-color: var(--action-jade);
+}
+
 .home-title,
 .home-feature-links {
   display: flex;

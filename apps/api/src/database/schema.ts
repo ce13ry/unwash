@@ -139,6 +139,7 @@ export const learningEvents = unwash
       lessonId: uuid('lesson_id').notNull(),
       characterId: text('character_id').notNull(),
       kind: text('kind').notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
     },
     (t) => [
       unique('learning_events_lesson_id_character_id_kind_key').on(
@@ -147,13 +148,34 @@ export const learningEvents = unwash
         t.kind,
       ),
       foreignKey({
-        columns: [t.lessonId, t.characterId],
-        foreignColumns: [lessonItems.lessonId, lessonItems.characterId],
-        name: 'learning_events_lesson_id_character_id_fkey',
+        columns: [t.lessonId],
+        foreignColumns: [lessonInstances.id],
+        name: 'learning_events_lesson_id_fkey',
       }).onDelete('cascade'),
       check(
         'learning_events_kind_check',
-        sql`${t.kind} = 'character_assigned'`,
+        sql`${t.kind} in ('character_assigned', 'character_learned', 'marked_already_known', 'character_requeued')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const lessonWarmups = unwash
+  .table(
+    'lesson_warmups',
+    {
+      lessonId: uuid('lesson_id').primaryKey(),
+      items: jsonb('items').notNull(),
+    },
+    (t) => [
+      foreignKey({
+        columns: [t.lessonId],
+        foreignColumns: [lessonInstances.id],
+        name: 'lesson_warmups_lesson_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'lesson_warmups_items_check',
+        sql`jsonb_typeof(${t.items}) = 'array'`,
       ),
     ],
   )

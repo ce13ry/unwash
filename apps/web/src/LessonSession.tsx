@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { v7 } from 'uuid';
-import { AccountRequestError, requestAccountProcedure } from './api';
+import {
+  AccountRequestError,
+  requestAccountProcedure,
+  type PronunciationSystem,
+  type Track,
+} from './api';
 import { Button } from './design/primitives';
+import { Warmup, type WarmupCard } from './Warmup';
 
 const sections = ['warmup', 'learn', 'review', 'read'] as const;
 type Section = (typeof sections)[number];
@@ -13,42 +19,57 @@ const sectionNames = {
 };
 type Checkpoint = { section: Section; revision: string | null };
 type Move =
-  | { action: 'complete_warmup' }
+  | { action: 'complete_warmup'; requeue: string[] }
   | { action: 'back'; section: Section; confirmed: true };
 
 export type LessonSessionData = {
   action: 'lesson';
   lesson: Checkpoint & { id: string; localDate: string; completed: boolean };
   items: { characterId: string; position: number }[];
+  warmup: WarmupCard[];
+  track: Track;
+  pronunciation: PronunciationSystem;
 };
 
 export function LessonSession({
   initial,
   getToken,
   onExit,
+  onDirty,
 }: {
   initial: LessonSessionData;
   getToken: () => Promise<string | null>;
   onExit: () => void;
+  onDirty: (dirty: boolean) => void;
 }) {
-  const { lesson, items } = initial;
-  const [checkpoint, setCheckpoint] = useState<Checkpoint>(lesson);
+  const [session, setSession] = useState(initial);
+  const { lesson, items, warmup, track, pronunciation } = session;
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState('');
   const [issue, setIssue] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
-  const current = sections.indexOf(checkpoint.section);
+  const current = sections.indexOf(lesson.section);
 
   useEffect(() => {
     heading.current?.focus();
-  }, [checkpoint.section]);
+  }, [lesson.section]);
+
+  async function refreshSession() {
+    const latest = await requestAccountProcedure<LessonSessionData>(
+      getToken,
+      'getSession',
+      { lessonId: lesson.id },
+    );
+    if (latest.lesson.completed) onExit();
+    else setSession(latest);
+  }
 
   async function move(input: Move) {
     if (inFlight.current) return;
     inFlight.current = true;
-    const key = JSON.stringify([checkpoint.revision, input]);
+    const key = JSON.stringify([lesson.revision, input]);
     const operationId =
       pending.current?.key === key ? pending.current.id : v7();
     pending.current = { key, id: operationId };
@@ -63,11 +84,16 @@ export function LessonSession({
           ...input,
           operationId,
           lessonId: lesson.id,
-          revision: checkpoint.revision,
+          revision: lesson.revision,
         },
       );
+      if (next.section === 'warmup') await refreshSession();
+      else
+        setSession((current) => ({
+          ...current,
+          lesson: { ...current.lesson, ...next },
+        }));
       pending.current = null;
-      setCheckpoint(next);
     } catch (error) {
       if (
         error instanceof AccountRequestError &&
@@ -75,18 +101,10 @@ export function LessonSession({
       ) {
         pending.current = null;
         try {
-          const session = await requestAccountProcedure<LessonSessionData>(
-            getToken,
-            'getSession',
-            { lessonId: lesson.id },
+          await refreshSession();
+          setNotice(
+            'Lesson progress was refreshed. You can continue from this section.',
           );
-          if (session.lesson.completed) onExit();
-          else {
-            setCheckpoint(session.lesson);
-            setNotice(
-              'Lesson progress was refreshed. You can continue from this section.',
-            );
-          }
         } catch {
           setIssue('Lesson progress could not load. Try again.');
         }
@@ -139,18 +157,23 @@ export function LessonSession({
         </ol>
       </nav>
       <h3 ref={heading} tabIndex={-1}>
-        {sectionNames[checkpoint.section]}
+        {sectionNames[lesson.section]}
       </h3>
-      {checkpoint.section === 'warmup' ? (
-        <>
-          <p>No characters to review yet.</p>
-          <Button
-            disabled={working}
-            onClick={() => void move({ action: 'complete_warmup' })}
-          >
-            Continue to Learn
-          </Button>
-        </>
+      {lesson.section === 'warmup' ? (
+        <Warmup
+          key={lesson.revision}
+          cards={warmup}
+          track={track}
+          pronunciation={pronunciation}
+          busy={working}
+          onDirty={onDirty}
+          onComplete={(requeue) =>
+            void move({
+              action: 'complete_warmup',
+              requeue: [...requeue].sort(),
+            })
+          }
+        />
       ) : (
         <p>Activities for this section are coming later.</p>
       )}
@@ -163,7 +186,7 @@ export function LessonSession({
           if (
             window.confirm(
               'Exit this lesson? You will restart ' +
-                sectionNames[checkpoint.section] +
+                sectionNames[lesson.section] +
                 ' when you return. Earlier sections are saved.',
             )
           )

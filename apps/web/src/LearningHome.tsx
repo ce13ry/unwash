@@ -8,7 +8,7 @@ import {
   type Track,
   type PronunciationSystem,
 } from './api';
-import { Button } from './design/primitives';
+import { Button, ProgressIndicator } from './design/primitives';
 import { LessonSession, type LessonSessionData } from './LessonSession';
 
 type Profile = {
@@ -92,10 +92,12 @@ export function LearningHome({
   getToken,
   onAccountChange,
   accountId,
+  onLessonDirty,
 }: {
   getToken: () => Promise<string | null>;
   onAccountChange: () => void;
   accountId: string;
+  onLessonDirty: (dirty: boolean) => void;
 }) {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [lesson, setLesson] = useState<Extract<
@@ -267,6 +269,7 @@ export function LearningHome({
         key={lesson.lesson.id}
         initial={lesson}
         getToken={getToken}
+        onDirty={onLessonDirty}
         onExit={() => {
           setLesson(null);
           refresh();
@@ -275,6 +278,11 @@ export function LearningHome({
     );
 
   const { profile } = dashboard;
+  const progress =
+    dashboard.action === 'timezone_required' ? null : dashboard.progress;
+  const nextMilestone = progress?.milestones.find(
+    ({ remaining }) => remaining > 0,
+  );
   return (
     <div className="learning-home">
       <div className="home-title">
@@ -295,39 +303,43 @@ export function LearningHome({
           {trackNames[profile.track]} ·{' '}
           {pronunciationNames[profile.pronunciation]}
         </p>
-        {dashboard.action !== 'timezone_required' && dashboard.progress && (
+        {progress && (
           <>
-            <p>
-              {dashboard.progress.learned} / {dashboard.progress.target}{' '}
-              characters learned
-            </p>
-            {dashboard.progress.milestones.length > 0 && (
+            {progress.target > 0 ? (
+              <ProgressIndicator
+                value={progress.learned}
+                max={progress.target}
+                label="Characters learned"
+                valueText={
+                  progress.learned +
+                  ' / ' +
+                  progress.target +
+                  ' characters learned'
+                }
+              />
+            ) : (
+              <p>0 / 0 characters learned</p>
+            )}
+            {progress.milestones.length > 0 && (
               <ol
                 className="home-milestones"
                 aria-label="Prioritized milestones"
               >
-                {dashboard.progress.milestones.map(
-                  ({ id, goal, remaining }) => (
-                    <li key={id}>
-                      {goal}
-                      {remaining === 0 && ' ✓'}
-                    </li>
-                  ),
-                )}
+                {progress.milestones.map(({ id, goal, remaining }) => (
+                  <li key={id}>
+                    {goal}
+                    {remaining === 0 && ' ✓'}
+                  </li>
+                ))}
               </ol>
             )}
-            {dashboard.progress.milestones.find(
-              ({ remaining }) => remaining > 0,
-            )?.remaining ? (
+            {nextMilestone && (
               <p>
-                {
-                  dashboard.progress.milestones.find(
-                    ({ remaining }) => remaining > 0,
-                  )?.remaining
-                }{' '}
-                characters to the next milestone
+                {nextMilestone.remaining}{' '}
+                {nextMilestone.remaining === 1 ? 'character' : 'characters'} to
+                the next milestone
               </p>
-            ) : null}
+            )}
           </>
         )}
       </section>
@@ -362,9 +374,11 @@ export function LearningHome({
             onChange={(event) => setZone(event.target.value)}
           />
           <datalist id="learning-timezones">
-            {['UTC', ...Intl.supportedValuesOf('timeZone')].map((value) => (
-              <option key={value} value={value} />
-            ))}
+            {['UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])].map(
+              (value) => (
+                <option key={value} value={value} />
+              ),
+            )}
           </datalist>
           <Button type="submit" disabled={busy}>
             Save time zone

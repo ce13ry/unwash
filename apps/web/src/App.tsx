@@ -62,6 +62,7 @@ function SignedInAccount() {
   >(null);
   const [saving, setSaving] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
+  const [lessonDirty, setLessonDirty] = useState(false);
   const pending = useRef<PreferenceCommand | null>(null);
   const submitting = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -135,6 +136,13 @@ function SignedInAccount() {
   }
 
   async function signOut() {
+    if (
+      lessonDirty &&
+      !window.confirm(
+        'Sign out and discard your progress in the current section?',
+      )
+    )
+      return;
     setSignOutFailed(false);
     try {
       await clerk.signOut({ redirectUrl: '/' });
@@ -142,6 +150,13 @@ function SignedInAccount() {
       setSignOutFailed(true);
     }
   }
+
+  useEffect(() => {
+    if (!lessonDirty) return;
+    const confirmExit = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', confirmExit);
+    return () => window.removeEventListener('beforeunload', confirmExit);
+  }, [lessonDirty]);
 
   async function save(choice: PreferenceChoice) {
     if (!account || submitting.current) return;
@@ -353,6 +368,7 @@ function SignedInAccount() {
                 getToken={getToken}
                 onAccountChange={refresh}
                 accountId={String(userId)}
+                onLessonDirty={setLessonDirty}
               />
             )}
             {step === 'locked' && (

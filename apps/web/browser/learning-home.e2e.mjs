@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { URL } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 
 const profile = {
   track: 'mandarin-simplified',
@@ -37,6 +37,9 @@ const day = {
 };
 const lesson = {
   action: 'lesson',
+  warmup: [],
+  track: 'mandarin-simplified',
+  pronunciation: 'pinyin',
   lesson: {
     id: 'fixture-lesson',
     localDate: day.localDate,
@@ -290,4 +293,141 @@ test('uses server time for the completed state and refreshes at the next unlock'
   ).toHaveCount(0);
   await page.clock.fastForward(10_000);
   await expect(page.getByText('Sunday Review')).toBeVisible();
+});
+
+test('reveals each warmup card once, restarts after exit, and retries an explicit re-queue', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  const audioKey = 'pronunciation/sha256/' + 'a'.repeat(64) + '.mp3';
+  const session = {
+    ...lesson,
+    lesson: { ...lesson.lesson },
+    warmup: [
+      {
+        characterId: 'train',
+        glyph: '车',
+        gloss: 'Vehicle',
+        pinyin: 'chē',
+        zhuyin: 'ㄔㄜ',
+        audioKey,
+        requeued: false,
+      },
+      {
+        characterId: 'entry',
+        glyph: '进',
+        gloss: 'Enter',
+        pinyin: 'jìn',
+        zhuyin: 'ㄐㄧㄣˋ',
+        audioKey: null,
+        requeued: false,
+      },
+    ],
+  };
+  let audioRequests = 0;
+  const attempts = [];
+  const applied = new Set();
+  await page.route(
+    'https://unwash-audio.ubcguessr.com/' + audioKey,
+    (route) => {
+      audioRequests++;
+      return route.fulfill({
+        path: fileURLToPath(
+          new URL(
+            '../src/fixtures/s04/audio-comparison/shang.wav',
+            import.meta.url,
+          ),
+        ),
+        contentType: 'audio/wav',
+      });
+    },
+  );
+  await context.route('**/api/trpc/*', async (route) => {
+    const procedure = new URL(route.request().url()).pathname.split('/').at(-1);
+    switch (procedure) {
+      case 'onboarding.getState':
+        return result(route, { nextStep: 'home' });
+      case 'home.getDashboard':
+        return result(route, { ...day, action: 'resume' });
+      case 'lesson.getToday':
+      case 'lesson.getSession':
+        return result(route, session);
+      case 'lesson.moveCheckpoint': {
+        const command = route.request().postDataJSON();
+        if (command.action === 'back') {
+          session.lesson.section = 'warmup';
+          session.lesson.revision = command.operationId;
+          return result(route, {
+            section: 'warmup',
+            revision: command.operationId,
+          });
+        }
+        attempts.push(command);
+        for (const card of session.warmup) {
+          if (command.requeue.includes(card.characterId)) {
+            card.requeued = true;
+            applied.add(card.characterId);
+          }
+        }
+        session.lesson.section = 'learn';
+        session.lesson.revision = command.operationId;
+        if (attempts.length === 1) return route.abort();
+        return result(route, {
+          section: 'learn',
+          revision: command.operationId,
+        });
+      }
+      default:
+        throw new Error('Unexpected fixture procedure ' + procedure);
+    }
+  });
+  await page.goto('/home');
+  await page.getByRole('button', { name: 'Sign in fixture' }).click();
+  await page.getByRole('button', { name: 'Resume Lesson' }).click();
+  await expect(page.getByText('Character 1 of 2')).toBeVisible();
+  await expect(page.getByText('Vehicle')).toHaveCount(0);
+  expect(audioRequests).toBe(0);
+  await page.getByRole('button', { name: 'Reveal' }).press('Enter');
+  await expect(page.getByText('Vehicle')).toBeVisible();
+  expect(audioRequests).toBe(0);
+  await page.getByRole('button', { name: 'Play pronunciation' }).press('Enter');
+  await expect.poll(() => audioRequests).toBe(1);
+  const requeue = page.getByRole('button', { name: 'Send back to To-Learn' });
+  await requeue.press('Enter');
+  await expect(requeue).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Next character' }).press('Enter');
+  await expect(page.getByText('Character 2 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reveal' })).toBeFocused();
+  await expect(page.getByText('车')).toHaveCount(0);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
+  await page.getByRole('button', { name: 'Resume Lesson' }).click();
+  await expect(page.getByText('Character 1 of 2')).toBeVisible();
+  await expect(page.getByText('Vehicle')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reveal' }).press('Enter');
+  await expect(requeue).toHaveAttribute('aria-pressed', 'false');
+  await requeue.press('Enter');
+  await page.getByRole('button', { name: 'Next character' }).click();
+  await page.getByRole('button', { name: 'Reveal' }).click();
+  expect(
+    await page.evaluate(() => globalThis.document.documentElement.scrollWidth),
+  ).toBe(320);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const finish = page.getByRole('button', { name: 'Continue to Learn' });
+  await finish.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('could not be saved');
+  await finish.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Learn', exact: true }),
+  ).toBeFocused();
+  expect(attempts).toEqual([attempts[0], attempts[0]]);
+  expect(attempts[0].requeue).toEqual(['train']);
+  expect([...applied]).toEqual(['train']);
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Warmup' }).click();
+  await page.getByRole('button', { name: 'Reveal' }).click();
+  await expect(page.getByText('Sent back to To-Learn.')).toBeVisible();
+  await expect(requeue).toHaveCount(0);
 });

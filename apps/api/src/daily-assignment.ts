@@ -11,6 +11,7 @@ import {
   loadLearningAccount,
   lockLearningAccount,
 } from './onboarding-completion';
+import { initializeWarmup } from './warmup';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 
 export const firstOpenInput = z.strictObject({ operationId: z.uuidv7() });
@@ -266,7 +267,10 @@ export async function getToday(
         clock?.(),
       );
       const lesson = await findLesson(tx, userId, { date: day.localDate });
-      if (lesson) return { action: 'lesson', lessonId: lesson.id };
+      if (lesson) {
+        if (!lesson.completed) await initializeWarmup(tx, userId, lesson.id);
+        return { action: 'lesson', lessonId: lesson.id };
+      }
       if (day.weekday === 7) return { action: 'sunday' };
       const queue = await selectQueue(tx, userId, account);
       if (!queue) return { action: 'unavailable' };
@@ -299,6 +303,7 @@ export async function getToday(
         insert into unwash.learning_events (lesson_id, character_id, kind)
         select lesson_id, character_id, 'character_assigned' from unwash.lesson_items where lesson_id = ${lessonId}
       `);
+      await initializeWarmup(tx, userId, lessonId);
       return { action: 'lesson', lessonId };
     },
   });

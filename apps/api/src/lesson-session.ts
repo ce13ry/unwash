@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { loadLearningAccount } from './onboarding-completion';
+import { getWarmup } from './warmup';
 
 export const sections = ['warmup', 'learn', 'review', 'read'] as const;
 export const lessonIdInput = z.strictObject({ lessonId: z.uuid() });
@@ -43,7 +44,7 @@ export async function getLessonSession(
 ) {
   return database.transaction(
     async (tx) => {
-      await loadLearningAccount(tx, userId);
+      const account = await loadLearningAccount(tx, userId);
       const lesson = await findLesson(tx, userId, { id: lessonId });
       if (!lesson) throw new TRPCError({ code: 'NOT_FOUND' });
       const { rows: items } = await tx.execute<{
@@ -53,7 +54,17 @@ export async function getLessonSession(
       select character_id as "characterId", position from unwash.lesson_items
       where lesson_id = ${lesson.id} order by position
     `);
-      return { action: 'lesson' as const, lesson, items };
+      const warmup = lesson.completed
+        ? []
+        : await getWarmup(tx, lesson.id, account.trackId);
+      return {
+        action: 'lesson' as const,
+        lesson,
+        items,
+        warmup,
+        track: account.profile.track,
+        pronunciation: account.profile.pronunciation,
+      };
     },
     { isolationLevel: 'repeatable read', accessMode: 'read only' },
   );
