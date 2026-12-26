@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { PronunciationSystem, Track } from './api';
 import {
   AudioControl,
@@ -20,7 +20,13 @@ export type TeachingCard = Reading & {
   example: string | null;
 };
 
-function TeachingAudio({ audioKey }: { audioKey: string | null }) {
+function TeachingAudio({
+  audioKey,
+  reading,
+}: {
+  audioKey: string | null;
+  reading: ReactNode;
+}) {
   const [status, setStatus] = useState<
     'ready' | 'loading' | 'playing' | 'unavailable'
   >('ready');
@@ -57,7 +63,11 @@ function TeachingAudio({ audioKey }: { audioKey: string | null }) {
   }
 
   return (
-    <AudioControl status={audioKey ? status : 'unavailable'} onPlay={play} />
+    <AudioControl
+      status={audioKey ? status : 'unavailable'}
+      onPlay={play}
+      reading={reading}
+    />
   );
 }
 
@@ -120,8 +130,13 @@ export function Learn({
         valueText={`Card ${index + 1} of ${cards.length}`}
       />
       <div className="learn-reading">
-        <Pronunciation system={pronunciation} text={card[pronunciation]} />
-        <TeachingAudio key={card.characterId} audioKey={card.audioKey} />
+        <TeachingAudio
+          key={card.characterId}
+          audioKey={card.audioKey}
+          reading={
+            <Pronunciation system={pronunciation} text={card[pronunciation]} />
+          }
+        />
       </div>
       <WritingGrid>
         <CharacterDisplay text={card.glyph} script={script} size="display" />
@@ -162,6 +177,7 @@ export function Learn({
         </Button>
         <Button
           variant="secondary"
+          className="learn-known"
           disabled={busy}
           onClick={() => onAlreadyKnow(card.characterId)}
         >

@@ -16,6 +16,53 @@ body {
   justify-self: start;
 }
 
+.lesson-title h2 {
+  margin: 0;
+}
+
+.lesson-session--learn {
+  inline-size: min(100%, 30rem);
+  padding: clamp(var(--space-12), 4vw, var(--space-24));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  gap: var(--space-12);
+}
+
+.lesson-session--learn .lesson-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.lesson-session--learn .lesson-title h2 {
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+}
+
+.lesson-home-icon {
+  flex: none;
+  padding-inline: var(--space-12);
+}
+
+.lesson-home-icon span {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  background: currentColor;
+  clip-path: polygon(
+    50% 4%,
+    100% 48%,
+    87% 48%,
+    87% 96%,
+    59% 96%,
+    59% 65%,
+    41% 65%,
+    41% 96%,
+    13% 96%,
+    13% 48%,
+    0 48%
+  );
+}
+
 .lesson-sections {
   display: flex;
   flex-wrap: wrap;
@@ -29,6 +76,21 @@ body {
 .lesson-sections [aria-current='step'] {
   color: var(--action-jade);
   font-weight: 700;
+}
+
+.lesson-session--learn .lesson-sections {
+  justify-content: space-between;
+  gap: 0 var(--space-8);
+  font-size: 0.875rem;
+}
+
+.lesson-session--learn .lesson-sections h3 {
+  margin: 0;
+  font: inherit;
+}
+
+.lesson-session--learn .lesson-sections button {
+  padding-inline: var(--space-8);
 }
 
 .warmup-card {
@@ -48,10 +110,14 @@ body {
 
 .learn-card {
   display: grid;
-  gap: var(--space-16);
-  inline-size: min(100%, 36rem);
+  gap: var(--space-12);
   min-inline-size: 0;
-  box-sizing: border-box;
+}
+
+.learn-card.design-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .learn-card h4,
@@ -62,24 +128,49 @@ body {
 }
 
 .learn-card h4 {
-  font-size: 1.35rem;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.learn-card .design-progress > span {
+  justify-self: end;
+  font-size: 0.875rem;
+  font-weight: 650;
 }
 
 .learn-card .design-grid {
   justify-self: center;
+  inline-size: min(100%, 11rem);
 }
 
-.learn-reading,
-.learn-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8) var(--space-16);
+.learn-card .design-han--display {
+  font-size: min(24vw, 6rem);
 }
 
-.learn-reading > .design-pronunciation {
-  font-size: 1.35rem;
+.learn-reading .design-audio {
+  justify-items: center;
+  text-align: center;
+}
+
+.learn-reading .design-pronunciation {
+  font-size: 1.65rem;
   font-weight: 700;
+}
+
+.learn-actions {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.learn-actions .design-button--primary {
+  min-block-size: 3.25rem;
+  font-size: 1.125rem;
+}
+
+.learn-actions .learn-known {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .learn-words {

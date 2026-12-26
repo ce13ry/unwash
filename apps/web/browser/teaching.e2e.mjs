@@ -63,6 +63,13 @@ for (const { subject, glyph, pronunciation, reading, sentence } of [
       await page
         .getByRole('button', { name: 'Continue to Learn' })
         .press('Enter');
+      const lesson = page.locator('.lesson-session');
+      await expect(
+        lesson.getByRole('heading', { name: 'Today’s Lesson' }),
+      ).toBeVisible();
+      await expect(
+        lesson.getByRole('button', { name: 'Back to Home' }),
+      ).toBeVisible();
       const card = page.getByRole('region', { name: 'vehicle' });
       await expect(card.locator('.design-grid')).toHaveText(glyph);
       await expect(
@@ -83,7 +90,10 @@ for (const { subject, glyph, pronunciation, reading, sentence } of [
       ).toBe(320);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       expect(requests).toEqual([]);
-      await card.screenshot({
+      const example = card.getByText('Example sentence', { exact: true });
+      if (subject === 'simplified') await example.press('Enter');
+      await example.blur();
+      await lesson.screenshot({
         path: info.outputPath(subject + '-teaching.png'),
       });
 
@@ -203,7 +213,7 @@ test('exhaustion continues to Review and rewinding preserves Already Know', asyn
   await expect(card.getByRole('heading', { name: 'Common words' })).toHaveCount(
     0,
   );
-  await card.screenshot({
+  await page.locator('.lesson-session').screenshot({
     path: info.outputPath('optional-example-absent.png'),
   });
   await card

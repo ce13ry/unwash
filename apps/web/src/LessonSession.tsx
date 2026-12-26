@@ -56,6 +56,7 @@ export function LessonSession({
   const inFlight = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const current = sections.indexOf(lesson.section);
+  const learning = lesson.section === 'learn';
 
   useEffect(() => {
     heading.current?.focus();
@@ -132,13 +133,44 @@ export function LessonSession({
     }
   }
 
+  const exit = (
+    <Button
+      disabled={working}
+      variant="secondary"
+      className={learning ? 'lesson-home-icon' : undefined}
+      aria-label={learning ? 'Back to Home' : undefined}
+      title={learning ? 'Back to Home' : undefined}
+      onClick={() => {
+        if (
+          window.confirm(
+            'Exit this lesson? You will restart ' +
+              sectionNames[lesson.section] +
+              ' when you return. Earlier sections are saved.',
+          )
+        )
+          onExit();
+      }}
+    >
+      {learning ? <span aria-hidden="true" /> : 'Back to Home'}
+    </Button>
+  );
+
   return (
-    <div className="lesson-session">
-      <h2>Today’s Lesson</h2>
-      <p>
-        {items.length} new characters assigned for{' '}
-        <time dateTime={lesson.localDate}>{lesson.localDate}</time>.
-      </p>
+    <div
+      className={
+        learning ? 'lesson-session lesson-session--learn' : 'lesson-session'
+      }
+    >
+      <div className="lesson-title">
+        {learning && exit}
+        <h2>Today’s Lesson</h2>
+      </div>
+      {!learning && (
+        <p>
+          {items.length} new characters assigned for{' '}
+          <time dateTime={lesson.localDate}>{lesson.localDate}</time>.
+        </p>
+      )}
       <nav aria-label="Lesson sections">
         <ol className="lesson-sections">
           {sections.map((section, index) => (
@@ -164,6 +196,10 @@ export function LessonSession({
                 >
                   {sectionNames[section]}
                 </Button>
+              ) : learning && section === 'learn' ? (
+                <h3 ref={heading} tabIndex={-1}>
+                  Learn
+                </h3>
               ) : (
                 sectionNames[section]
               )}
@@ -171,9 +207,11 @@ export function LessonSession({
           ))}
         </ol>
       </nav>
-      <h3 ref={heading} tabIndex={-1}>
-        {sectionNames[lesson.section]}
-      </h3>
+      {!learning && (
+        <h3 ref={heading} tabIndex={-1}>
+          {sectionNames[lesson.section]}
+        </h3>
+      )}
       {lesson.section === 'warmup' ? (
         <Warmup
           key={lesson.revision}
@@ -207,22 +245,7 @@ export function LessonSession({
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}
-      <Button
-        disabled={working}
-        variant="secondary"
-        onClick={() => {
-          if (
-            window.confirm(
-              'Exit this lesson? You will restart ' +
-                sectionNames[lesson.section] +
-                ' when you return. Earlier sections are saved.',
-            )
-          )
-            onExit();
-        }}
-      >
-        Back to Home
-      </Button>
+      {!learning && exit}
     </div>
   );
 }

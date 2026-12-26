@@ -216,6 +216,24 @@
   color: var(--text-muted);
 }
 
+.design-audio-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-inline-size: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-paper);
+}
+
+.design-audio-pill > .design-button {
+  flex: none;
+  min-inline-size: var(--touch-target);
+  padding-inline: var(--space-8);
+  font-size: 1.25rem;
+}
+
 .design-speaker {
   position: relative;
   flex: 0 0 1em;
