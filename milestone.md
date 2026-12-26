@@ -120,7 +120,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | S01B | Vercel hosting migration | The walking skeleton runs on Vercel Hobby instead of Cloudflare | S01A code | Done |
 | S02 | Data foundation | Initial relational schema, migrations, IDs, and test database are stable | S01A, S01B | Done |
 | S03 | Design foundation | One responsive reference screen and reusable visual primitives are accepted | S00, S01 | Done |
-| S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Not started |
+| S04 | Curriculum vertical slice | Versioned content/audio pipeline publishes one reviewed lesson-week fixture | S02 | Done |
 | S05 | Account entry | User can sign in with email code or Google and reach a protected shell | S01, S03 | Not started |
 | S06 | Track and pronunciation preferences | User can choose a track and Pinyin/Zhuyin during onboarding | S02, S05 | Not started |
 | S07 | Placement diagnosis | User completes a versioned diagnosis and confirms a recommendation | S04, S06 | Not started |
@@ -151,7 +151,7 @@ These are planning inputs, not permission to silently invent product behavior.
 | Neon vs. Supabase | S01A | Resolved: Supabase, by user decision | [ADR-005](docs/decisions/005-supabase-migration.md); runtime evidence in the [S01B test report](docs/evidence/s01b/test-report.md) |
 | Hono + tRPC composition | S01 | Hono routes health/webhooks and mounts tRPC | Minimal deployed API and bundle/complexity review |
 | Timezone editing policy | S10, S21 | Detect automatically; changes apply to next unassigned day | Product decision recorded before S10 implementation |
-| Curriculum owner/reviewer | S04 | Must be named before content approval | Named owner and approval checklist |
+| Curriculum owner/reviewer | S04 | Resolved: the project owner holds both roles | [S04 closeout](docs/reviews/s04-closeout.md) |
 | Diagnosis scoring | S07 | No algorithm may be invented during UI implementation | Versioned rubric tested against example personas |
 | Traditional track production | S04/S07 | Schema supports it; launch inclusion is unresolved | Content-quality and reviewer decision |
 | Data region and minimum age | S22 | No child-directed positioning assumed | Written launch policy and privacy review |
@@ -187,6 +187,8 @@ Occurs after S03 and S04. Requires:
 - Traditional/Pinyin and Traditional/Zhuyin layout risks have been exercised, even if Traditional content is not yet launch-ready.
 
 No large-scale content authoring begins before Gate B passes.
+
+**Result (2026-12-25):** Accepted by the project owner. Wider curriculum production still needs a separate decision. macOS, iOS and Android layout checks are deferred until before launch. See the [S04 closeout](docs/reviews/s04-closeout.md).
 
 ### Gate C — Onboarding accepted
 
@@ -1109,7 +1111,7 @@ Update this table only during sprint closeout.
 | S01B | Done | [Closeout review](docs/reviews/s01a-s01b-closeout.md); [ADR-007](docs/decisions/007-vercel-hosting.md); [test report](docs/evidence/s01b/test-report.md) | Next permitted action: S02 contract pass only, when authorized |
 | S02 | Done | [Closeout review](docs/reviews/s02-closeout.md); [test report](docs/evidence/s02/test-report.md); [database runbook](docs/runbooks/s02-database.md) | Next permitted action: S03 contract pass only, when authorized |
 | S03 | Done | [Closeout review](docs/reviews/s03-closeout.md); [verification](docs/evidence/s03/verification.md); [ADR-015](docs/decisions/015-s03-font-delivery.md) | Next permitted action is the S04 contract pass with separate authorization |
-| S04 | Not started | — | — |
+| S04 | Done | [Closeout review](docs/reviews/s04-closeout.md); [verification](docs/evidence/s04/verification.md); [ADR-016](docs/decisions/016-s04-curriculum-publication.md); [ADR-017](docs/decisions/017-s04-pronunciation-delivery.md) | Next permitted action is the S05 contract pass with separate authorization. Wider curriculum production needs its own decision |
 | S05 | Not started | — | — |
 | S06 | Not started | — | — |
 | S07 | Not started | — | — |

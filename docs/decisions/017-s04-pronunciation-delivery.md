@@ -40,4 +40,4 @@ Copy the same approved bytes to a replacement origin, verify each content hash, 
 
 - [x] Update the decision register on acceptance or revision.
 - [ ] Record any material change to the audio authority before implementation.
-- [ ] Link the S04 delivery evidence and closeout.
+- [x] Link the [S04 evidence](../evidence/s04/verification.md) and [closeout](../reviews/s04-closeout.md).
