@@ -771,4 +771,318 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       ).rows,
     ).toEqual([{ state: 'assigned', queue_priority: 0 }]);
   });
+
+  it('marks Already Know once, appends one pinned replacement and preserves the chain after exhaustion', async () => {
+    const subject = 'user_teaching_fixture';
+    const learner = await seedCompletedLearner(subject);
+    const releaseId = reviewed.snapshot.release.releaseId;
+    await activate(releaseId);
+    const assignment = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (assignment.action !== 'lesson')
+      throw new Error('Expected an assigned lesson.');
+
+    const { id: lessonId } = assignment.lesson;
+    const original = assignment.items.map(({ characterId }) => characterId);
+    const candidates = reviewed.snapshot.characters
+      .filter(
+        ({ id, level }) =>
+          !original.includes(id) && ['hsk-1', 'hsk-2'].includes(level),
+      )
+      .sort((a, b) => a.rank - b.rank);
+    const replacementId = candidates.at(-1)!.id;
+    const secondReplacementId = candidates[1]!.id;
+    await db.pool.query(
+      `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+       select $1, $2, id, case when id = $3 then 'queued' else 'learned' end,
+         case when id = $3 then 1 else 0 end
+       from unnest($4::text[]) as id`,
+      [
+        learner,
+        fixture.simplified,
+        replacementId,
+        [candidates[0]!.id, replacementId],
+      ],
+    );
+
+    const request = (procedure: string, input?: object) =>
+      call(procedure, input, subject);
+    const read =
+      'lesson.getSession?' +
+      new URLSearchParams({ input: JSON.stringify({ lessonId }) });
+    const warmup = {
+      lessonId,
+      operationId: v7(),
+      revision: null,
+      action: 'complete_warmup',
+    };
+    expect((await request('lesson.moveCheckpoint', warmup)).status).toBe(200);
+    const command = {
+      lessonId,
+      revision: warmup.operationId,
+      operationId: v7(),
+      characterId: original[0],
+    };
+    expect((await call('lesson.markAlreadyKnown', command, '')).status).toBe(
+      401,
+    );
+    expect((await call('lesson.markAlreadyKnown', command)).status).toBe(404);
+    expect(
+      (
+        await request('lesson.markAlreadyKnown', {
+          ...command,
+          characterId: replacementId,
+        })
+      ).status,
+    ).toBe(400);
+    expect(await (await request(read)).json()).toMatchObject({
+      result: {
+        data: {
+          teaching: original.map((characterId) => ({
+            characterId,
+            audioKey: expect.stringMatching(/^pronunciation\/sha256\//),
+          })),
+        },
+      },
+    });
+
+    await db.pool.query(
+      'delete from unwash.active_curriculum_releases where track_id = $1',
+      [fixture.simplified],
+    );
+    let skipped: string;
+    try {
+      await db.pool.query(`
+        create function unwash.fail_teaching_revision() returns trigger language plpgsql as $$
+        begin raise exception 'test rollback'; end $$;
+        create trigger fail_teaching_revision before update of checkpoint_revision on unwash.lesson_instances
+        for each row execute function unwash.fail_teaching_revision()
+      `);
+      try {
+        expect((await request('lesson.markAlreadyKnown', command)).status).toBe(
+          500,
+        );
+        expect(
+          (
+            await db.pool.query(
+              'select character_id, state from unwash.user_characters where user_id = $1 and character_id = any($2) order by character_id',
+              [learner, [command.characterId, replacementId]],
+            )
+          ).rows,
+        ).toEqual(
+          [
+            { character_id: command.characterId, state: 'assigned' },
+            { character_id: replacementId, state: 'queued' },
+          ].sort((a, b) => a.character_id!.localeCompare(b.character_id!)),
+        );
+      } finally {
+        await db.pool.query(
+          'drop trigger fail_teaching_revision on unwash.lesson_instances',
+        );
+      }
+
+      const [first, retry, doubleTap, staleOther] = await Promise.all([
+        request('lesson.markAlreadyKnown', command),
+        request('lesson.markAlreadyKnown', command),
+        request('lesson.markAlreadyKnown', { ...command, operationId: v7() }),
+        request('lesson.markAlreadyKnown', {
+          ...command,
+          operationId: v7(),
+          characterId: original[1],
+        }),
+      ]);
+      // Distinct requests may win the scheduling race. The account lock admits
+      // only one action for the revision, while matching receipts replay.
+      expect(
+        [
+          first.status,
+          retry.status,
+          doubleTap.status,
+          staleOther.status,
+        ].sort(),
+      ).toEqual(
+        first.status === 200 ? [200, 200, 409, 409] : [200, 409, 409, 409],
+      );
+      const {
+        rows: [effect],
+      } = await db.pool.query<{ character_id: string }>(
+        "select character_id from unwash.learning_events where lesson_id = $1 and kind = 'marked_already_known'",
+        [lessonId],
+      );
+      skipped = effect!.character_id;
+      expect([original[0], original[1]]).toContain(skipped);
+      const {
+        rows: [current],
+      } = await db.pool.query<{ checkpoint_revision: string }>(
+        'select checkpoint_revision from unwash.lesson_instances where id = $1',
+        [lessonId],
+      );
+      const mark = (
+        characterId: string,
+        revision: string,
+        operationId = v7(),
+      ) =>
+        request('lesson.markAlreadyKnown', {
+          lessonId,
+          revision,
+          operationId,
+          characterId,
+        });
+      expect((await mark(skipped, current!.checkpoint_revision)).status).toBe(
+        400,
+      );
+      expect(
+        (
+          await mark(
+            replacementId,
+            current!.checkpoint_revision,
+            current!.checkpoint_revision,
+          )
+        ).status,
+      ).toBe(409);
+      expect(await (await request(read)).json()).toMatchObject({
+        result: {
+          data: {
+            lesson: { releaseId },
+            items: [
+              ...original.filter((id) => id !== skipped),
+              replacementId,
+            ].map((characterId) => ({ characterId })),
+          },
+        },
+      });
+
+      // Leave all out-of-range curriculum untouched while exhausting the locked range.
+      await db.pool.query(
+        `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+         select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id on conflict do nothing`,
+        [
+          learner,
+          fixture.simplified,
+          candidates
+            .filter(({ id }) => id !== secondReplacementId)
+            .map(({ id }) => id),
+        ],
+      );
+      const second = v7();
+      expect(
+        await (
+          await mark(replacementId, current!.checkpoint_revision, second)
+        ).json(),
+      ).toEqual({ result: { data: { replacementId: secondReplacementId } } });
+      const last = v7();
+      expect(
+        await (await mark(secondReplacementId, second, last)).json(),
+      ).toEqual({ result: { data: { replacementId: null } } });
+      expect(
+        await (await mark(secondReplacementId, second, last)).json(),
+      ).toEqual({ result: { data: { replacementId: null } } });
+      expect((await mark(secondReplacementId, last)).status).toBe(400);
+
+      const remaining = original
+        .filter((id) => id !== skipped)
+        .map((characterId) => ({ characterId }));
+      const finish = {
+        lessonId,
+        operationId: v7(),
+        revision: last,
+        action: 'complete_learn',
+      };
+      expect(
+        (
+          await request('lesson.moveCheckpoint', {
+            ...finish,
+            operationId: v7(),
+            revision: command.revision,
+          })
+        ).status,
+      ).toBe(409);
+      expect((await request('lesson.moveCheckpoint', finish)).status).toBe(200);
+      expect(
+        (await mark(remaining[0]!.characterId, finish.operationId)).status,
+      ).toBe(409);
+      expect(await (await request(read)).json()).toMatchObject({
+        result: { data: { lesson: { section: 'review' }, items: remaining } },
+      });
+      expect(
+        (
+          await request('lesson.moveCheckpoint', {
+            lessonId,
+            operationId: v7(),
+            revision: finish.operationId,
+            action: 'back',
+            section: 'learn',
+            confirmed: true,
+          })
+        ).status,
+      ).toBe(200);
+      expect(await (await request(read)).json()).toMatchObject({
+        result: { data: { lesson: { section: 'learn' }, teaching: remaining } },
+      });
+
+      expect(
+        (
+          await db.pool.query(
+            'select character_id, replaces_position from unwash.lesson_items where lesson_id = $1 order by position',
+            [lessonId],
+          )
+        ).rows,
+      ).toEqual([
+        ...original.map((character_id) => ({
+          character_id,
+          replaces_position: null,
+        })),
+        {
+          character_id: replacementId,
+          replaces_position: original.indexOf(skipped) + 1,
+        },
+        {
+          character_id: secondReplacementId,
+          replaces_position: original.length + 1,
+        },
+      ]);
+      expect(
+        (
+          await db.pool.query(
+            `select event.character_id, character.state
+         from unwash.learning_events event join unwash.user_characters character
+           on character.character_id = event.character_id and character.user_id = $2
+         where event.lesson_id = $1 and event.kind = 'marked_already_known' order by event.id`,
+            [lessonId, learner],
+          )
+        ).rows,
+      ).toEqual(
+        [skipped, replacementId, secondReplacementId].map((character_id) => ({
+          character_id,
+          state: 'learned',
+        })),
+      );
+    } finally {
+      await activate(releaseId);
+    }
+    const next = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      monday,
+    );
+    // Queue exhaustion prevents a new lesson until one character is re-queued.
+    expect(next).toEqual({ action: 'empty' });
+    await db.pool.query(
+      "update unwash.user_characters set state = 'queued' where user_id = $1 and character_id = $2",
+      [learner, candidates[0]!.id],
+    );
+    expect(
+      await getToday(database, learner, { operationId: v7() }, monday),
+    ).toMatchObject({
+      action: 'lesson',
+      warmup: [skipped!, replacementId, secondReplacementId].map(
+        (characterId) => ({ characterId }),
+      ),
+    });
+  });
 });

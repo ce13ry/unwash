@@ -46,6 +46,66 @@ body {
   border-color: var(--action-jade);
 }
 
+.learn-card {
+  display: grid;
+  gap: var(--space-16);
+  inline-size: min(100%, 36rem);
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.learn-card h4,
+.learn-card h5,
+.learn-card ul,
+.learn-example p {
+  margin: 0;
+}
+
+.learn-card h4 {
+  font-size: 1.35rem;
+}
+
+.learn-card .design-grid {
+  justify-self: center;
+}
+
+.learn-reading,
+.learn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+}
+
+.learn-reading > .design-pronunciation {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.learn-words {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.learn-words ul {
+  display: grid;
+  gap: var(--space-4);
+  padding-inline-start: 1.25rem;
+}
+
+.learn-words li > .design-han {
+  margin-inline-end: var(--space-8);
+}
+
+.learn-example summary {
+  cursor: pointer;
+  padding-block: var(--space-8);
+}
+
+.learn-example p {
+  margin-block-start: var(--space-8);
+}
+
 .home-title,
 .home-feature-links {
   display: flex;

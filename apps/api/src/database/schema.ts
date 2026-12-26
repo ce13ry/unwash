@@ -7,6 +7,7 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgSchema,
   primaryKey,
@@ -74,8 +75,9 @@ export const lessonItems = unwash
     'lesson_items',
     {
       lessonId: uuid('lesson_id').notNull(),
-      position: smallint('position').notNull(),
+      position: integer('position').notNull(),
       characterId: text('character_id').notNull(),
+      replacesPosition: integer('replaces_position'),
     },
     (t) => [
       primaryKey({ columns: [t.lessonId, t.position] }),
@@ -88,7 +90,17 @@ export const lessonItems = unwash
         foreignColumns: [lessonInstances.id],
         name: 'lesson_items_lesson_id_fkey',
       }).onDelete('cascade'),
-      check('lesson_items_position_check', sql`${t.position} between 1 and 10`),
+      unique('lesson_items_replaces_once').on(t.lessonId, t.replacesPosition),
+      foreignKey({
+        columns: [t.lessonId, t.replacesPosition],
+        foreignColumns: [t.lessonId, t.position],
+        name: 'lesson_items_replaces_item_fkey',
+      }),
+      check(
+        'lesson_items_position_check',
+        sql`(${t.replacesPosition} is null and ${t.position} between 1 and 10)
+          or (${t.replacesPosition} is not null and ${t.replacesPosition} < ${t.position})`,
+      ),
     ],
   )
   .enableRLS();

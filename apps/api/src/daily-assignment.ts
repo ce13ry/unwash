@@ -5,14 +5,13 @@ import { v7 } from 'uuid';
 import { z } from 'zod';
 import { applyOperation } from './database/idempotency';
 import { isNamedTimezone, readLearningDay } from './learning-day';
-import { eligibleMilestones, readPlanContent } from './learning-plan-rules';
+import { selectQueue } from './learning-queue';
 import { findLesson, getLessonSession, type Lesson } from './lesson-session';
 import {
   loadLearningAccount,
   lockLearningAccount,
 } from './onboarding-completion';
 import { initializeWarmup } from './warmup';
-import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 
 export const firstOpenInput = z.strictObject({ operationId: z.uuidv7() });
 export const initialTimezoneInput = firstOpenInput.extend({
@@ -29,8 +28,6 @@ const assignmentReceipt = z.union([
   z.object({ action: noLesson }),
   z.object({ action: z.literal('lesson'), lessonId: z.uuid() }),
 ]);
-
-type Account = Awaited<ReturnType<typeof loadLearningAccount>>;
 
 export async function setInitialTimezone(
   database: NodePgDatabase,
@@ -62,118 +59,6 @@ export async function setInitialTimezone(
       return { timezone };
     },
   });
-}
-
-async function selectQueue(
-  database: NodePgDatabase,
-  userId: string,
-  account: Account,
-) {
-  const { trackId, startOrdinal, targetOrdinal, profile } = account;
-  const {
-    rows: [release],
-  } = await database.execute<{
-    id: string;
-    snapshot: { characters?: unknown; milestones?: unknown; levels?: unknown };
-  }>(sql`
-    select release.id, release.snapshot
-    from unwash.active_curriculum_releases as active
-    join unwash.curriculum_releases as release
-      on release.id = active.release_id and release.track_id = active.track_id
-    where active.track_id = ${trackId}
-  `);
-  if (!release) return null;
-  const plan = readPlanContent(release.snapshot, profile.track);
-  const characters = releaseFilesSchema.shape.characters.safeParse(
-    release.snapshot.characters,
-  );
-  const milestones = releaseFilesSchema.shape.milestones.safeParse(
-    release.snapshot.milestones,
-  );
-  const levels = z
-    .array(z.object({ code: z.string(), ordinal: z.int() }))
-    .safeParse(release.snapshot.levels);
-  if (
-    !plan ||
-    !characters.success ||
-    !milestones.success ||
-    !levels.success ||
-    !plan.levels.some(({ ordinal }) => ordinal === startOrdinal) ||
-    !plan.levels.some(({ ordinal }) => ordinal === targetOrdinal)
-  )
-    return null;
-
-  const ordinal = new Map(
-    levels.data.map((level) => [level.code, level.ordinal]),
-  );
-  const inRange = characters.data.filter(({ level }) => {
-    const value = ordinal.get(level);
-    return (
-      value !== undefined && value >= startOrdinal && value <= targetOrdinal
-    );
-  });
-  const { rows: states } = await database.execute<{
-    character_id: string;
-    state: 'queued' | 'assigned' | 'learned';
-    queue_priority: number;
-  }>(sql`
-    select character_id, state, queue_priority from unwash.user_characters
-    where user_id = ${userId} and track_id = ${trackId}
-  `);
-  const { rows: ranking } = await database.execute<{
-    milestone_id: string;
-    rank: number;
-  }>(sql`
-    select milestone_id, rank from unwash.user_milestone_priorities where user_id = ${userId} order by rank
-  `);
-  const byCharacter = new Map(
-    states.map((state) => [state.character_id, state]),
-  );
-  const learned = new Set(
-    inRange
-      .filter(({ id }) => byCharacter.get(id)?.state === 'learned')
-      .map(({ id }) => id),
-  );
-  const eligible = new Set(
-    eligibleMilestones(plan.milestones, startOrdinal, targetOrdinal).map(
-      ({ id }) => id,
-    ),
-  );
-  const byMilestone = new Map(
-    milestones.data.map((milestone) => [milestone.id, milestone]),
-  );
-  const priorities = new Map<string, number>();
-  const progress = ranking.flatMap(({ milestone_id, rank }) => {
-    const milestone = byMilestone.get(milestone_id);
-    if (!milestone || !eligible.has(milestone_id)) return [];
-    for (const id of milestone.characterIds) {
-      if (!priorities.has(id)) priorities.set(id, rank);
-    }
-    const remaining = milestone.characterIds.filter(
-      (id) => !learned.has(id),
-    ).length;
-    return [{ id: milestone.id, goal: milestone.goal, remaining }];
-  });
-  const candidates = inRange
-    .filter(
-      ({ id }) =>
-        !byCharacter.has(id) || byCharacter.get(id)?.state === 'queued',
-    )
-    .sort(
-      (a, b) =>
-        (priorities.get(a.id) ?? 101) - (priorities.get(b.id) ?? 101) ||
-        (byCharacter.get(b.id)?.queue_priority ?? 0) -
-          (byCharacter.get(a.id)?.queue_priority ?? 0) ||
-        a.rank - b.rank ||
-        (a.id < b.id ? -1 : Number(a.id > b.id)),
-    );
-  return {
-    releaseId: release.id,
-    candidates,
-    progress,
-    target: inRange.length,
-    learned: learned.size,
-  };
 }
 
 function getAction(
@@ -285,7 +170,7 @@ export async function getToday(
       const assignments = sql.join(
         items.map(
           ({ id }, index) =>
-            sql`(${lessonId}::uuid, ${index + 1}::smallint, ${id}::text)`,
+            sql`(${lessonId}::uuid, ${index + 1}::integer, ${id}::text)`,
         ),
         sql`, `,
       );

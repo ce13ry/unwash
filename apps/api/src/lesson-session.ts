@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { loadLearningAccount } from './onboarding-completion';
+import { getTeachingCards } from './teaching-cards';
 import { getWarmup } from './warmup';
 
 export const sections = ['warmup', 'learn', 'review', 'read'] as const;
@@ -51,8 +52,12 @@ export async function getLessonSession(
         characterId: string;
         position: number;
       }>(sql`
-      select character_id as "characterId", position from unwash.lesson_items
-      where lesson_id = ${lesson.id} order by position
+      select character_id as "characterId", position from unwash.lesson_items as item
+      where lesson_id = ${lesson.id} and not exists (
+        select from unwash.learning_events as event
+        where event.lesson_id = item.lesson_id and event.character_id = item.character_id
+          and event.kind = 'marked_already_known'
+      ) order by position
     `);
       const warmup = lesson.completed
         ? []
@@ -62,6 +67,14 @@ export async function getLessonSession(
         lesson,
         items,
         warmup,
+        teaching:
+          !lesson.completed && lesson.section === 'learn'
+            ? await getTeachingCards(
+                tx,
+                lesson.releaseId,
+                items.map(({ characterId }) => characterId),
+              )
+            : [],
         track: account.profile.track,
         pronunciation: account.profile.pronunciation,
       };

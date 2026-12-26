@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ensureUser, findUser } from './accounts';
+import { alreadyKnowInput, markAlreadyKnown } from './already-know';
 import {
   firstOpenInput,
   getDashboard,
@@ -193,6 +194,11 @@ export const appRouter = t.router({
       ),
   }),
   lesson: t.router({
+    markAlreadyKnown: learningProcedure
+      .input(alreadyKnowInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(markAlreadyKnown(ctx.database, ctx.userId, input)),
+      ),
     getSession: learningProcedure
       .input(lessonIdInput)
       .query(({ ctx, input }) =>

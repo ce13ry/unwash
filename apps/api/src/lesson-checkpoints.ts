@@ -22,6 +22,9 @@ export const checkpointInput = z.discriminatedUnion('action', [
     requeue: requeueInput,
   }),
   command.extend({
+    action: z.literal('complete_learn'),
+  }),
+  command.extend({
     action: z.literal('back'),
     section: checkpointSchema.shape.section,
     confirmed: z.literal(true),
@@ -37,7 +40,7 @@ export function moveCheckpoint(
   const requeue =
     input.action === 'complete_warmup' ? (input.requeue ?? []) : [];
   const receiptInput =
-    input.action === 'back'
+    input.action !== 'complete_warmup'
       ? input
       : {
           lessonId,
@@ -61,11 +64,17 @@ export function moveCheckpoint(
           message: 'CHECKPOINT_CHANGED',
         });
       }
-      const section = input.action === 'back' ? input.section : 'learn';
+      const section =
+        input.action === 'back'
+          ? input.section
+          : input.action === 'complete_warmup'
+            ? 'learn'
+            : 'review';
       const allowed =
         input.action === 'back'
           ? sections.indexOf(section) < sections.indexOf(lesson.section)
-          : lesson.section === 'warmup';
+          : lesson.section ===
+            (input.action === 'complete_warmup' ? 'warmup' : 'learn');
       if (!allowed)
         throw new TRPCError({
           code: 'BAD_REQUEST',

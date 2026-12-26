@@ -8,6 +8,7 @@ import {
 } from './api';
 import { Button } from './design/primitives';
 import { Warmup, type WarmupCard } from './Warmup';
+import { Learn, type TeachingCard } from './Learn';
 
 const sections = ['warmup', 'learn', 'review', 'read'] as const;
 type Section = (typeof sections)[number];
@@ -20,6 +21,8 @@ const sectionNames = {
 type Checkpoint = { section: Section; revision: string | null };
 type Move =
   | { action: 'complete_warmup'; requeue: string[] }
+  | { action: 'complete_learn' }
+  | { action: 'already_know'; characterId: string }
   | { action: 'back'; section: Section; confirmed: true };
 
 export type LessonSessionData = {
@@ -27,6 +30,7 @@ export type LessonSessionData = {
   lesson: Checkpoint & { id: string; localDate: string; completed: boolean };
   items: { characterId: string; position: number }[];
   warmup: WarmupCard[];
+  teaching: TeachingCard[];
   track: Track;
   pronunciation: PronunciationSystem;
 };
@@ -43,10 +47,11 @@ export function LessonSession({
   onDirty: (dirty: boolean) => void;
 }) {
   const [session, setSession] = useState(initial);
-  const { lesson, items, warmup, track, pronunciation } = session;
+  const { lesson, items, warmup, teaching, track, pronunciation } = session;
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState('');
   const [issue, setIssue] = useState('');
+  const [learnReset, setLearnReset] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
@@ -77,22 +82,31 @@ export function LessonSession({
     setNotice('');
     setIssue('');
     try {
-      const next = await requestAccountProcedure<Checkpoint>(
-        getToken,
-        'moveCheckpoint',
-        {
+      const command = {
+        operationId,
+        lessonId: lesson.id,
+        revision: lesson.revision,
+      };
+      if (input.action === 'already_know') {
+        const { replacementId } = await requestAccountProcedure<{
+          replacementId: string | null;
+        }>(getToken, 'markAlreadyKnown', {
+          ...command,
+          characterId: input.characterId,
+        });
+        await refreshSession();
+        setNotice(
+          replacementId
+            ? 'Marked as learned. A replacement was added to this lesson.'
+            : 'Marked as learned. No eligible replacement is available.',
+        );
+      } else {
+        await requestAccountProcedure<Checkpoint>(getToken, 'moveCheckpoint', {
+          ...command,
           ...input,
-          operationId,
-          lessonId: lesson.id,
-          revision: lesson.revision,
-        },
-      );
-      if (next.section === 'warmup') await refreshSession();
-      else
-        setSession((current) => ({
-          ...current,
-          lesson: { ...current.lesson, ...next },
-        }));
+        });
+        await refreshSession();
+      }
       pending.current = null;
     } catch (error) {
       if (
@@ -102,6 +116,7 @@ export function LessonSession({
         pending.current = null;
         try {
           await refreshSession();
+          setLearnReset((count) => count + 1);
           setNotice(
             'Lesson progress was refreshed. You can continue from this section.',
           );
@@ -173,6 +188,19 @@ export function LessonSession({
               requeue: [...requeue].sort(),
             })
           }
+        />
+      ) : lesson.section === 'learn' ? (
+        <Learn
+          key={learnReset}
+          cards={teaching ?? []}
+          track={track}
+          pronunciation={pronunciation}
+          busy={working}
+          onDirty={onDirty}
+          onAlreadyKnow={(characterId) =>
+            void move({ action: 'already_know', characterId })
+          }
+          onComplete={() => void move({ action: 'complete_learn' })}
         />
       ) : (
         <p>Activities for this section are coming later.</p>

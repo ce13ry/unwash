@@ -137,7 +137,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Done |
 | P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Done |
 | P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Done |
-| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Not started |
+| P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Awaiting S13 review |
 | P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Not started |
 | P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Not started |
 | P3-D | Milestone achievement | Trigger one practical achievement moment at the correct boundary | P3-C | Not started |
@@ -783,6 +783,12 @@ The five phases in the overview are the only active planning units for the remai
 
 **Tests/evidence:** Replacement transaction/concurrency tests, audio interaction tests, responsive teaching-card review.
 
+**P3-A verification (2026-12-25).** Both reviewed transit releases were validated against local audio bytes and activated on disposable PostgreSQL 17.12. PostgreSQL covered authorization, rollback, matching and conflicting retries, concurrent replacement, the pinned queue and locked HSK range, durable replacement chains, verification warmup, and exhaustion. Three Chromium checks used the real local API with fixture sign-in and verified keyboard playback of approved audio, Pinyin and Zhuyin, 320 px layout and axe, exit and refresh, a lost response, concurrent tabs, and rewind after exhaustion. Nine existing browser regression checks, the 100 repository tests, typecheck, lint, and the Vercel build smoke test passed. Run the live browser checks with `TEST_DATABASE_URL` set to disposable loopback PostgreSQL and `corepack pnpm --filter @unwash/web test:p3-browser`.
+
+**Teaching-card samples.** [Simplified Pinyin 车](docs/evidence/p3-a/simplified-teaching.png), [Traditional Zhuyin 車](docs/evidence/p3-a/traditional-teaching.png), and [Traditional 兒 without an example](docs/evidence/p3-a/optional-example-absent.png).
+
+**Curriculum gap.** P2's queue includes supporting characters such as 兒 that have approved readings and glosses but no reviewed compound links. Learn omits the empty list for these assignments. Compound coverage for every assignable card requires reviewed curriculum additions or a decision to narrow assignment eligibility.
+
 **Stop gate:** Human review representative teaching cards before continuing to recognition testing.
 
 ---
@@ -1148,7 +1154,7 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S10 | Not started | — | — |
 | S11 | Not started | — | — |
 | S12 | Not started | — | — |
-| S13 | Not started | — | — |
+| S13 | Awaiting human review | P3-A implementation and local verification are recorded above. | Review the representative cards and resolve the supporting-character compound gap. |
 | S14 | Not started | — | — |
 | S15 | Not started | — | — |
 | S16 | Not started | — | — |
