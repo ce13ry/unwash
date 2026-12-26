@@ -235,6 +235,24 @@ body {
   text-underline-offset: 0.15em;
 }
 
+.weekly-report {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.weekly-report > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.weekly-report dd {
+  margin: 0;
+  font-weight: 600;
+}
+
 .lesson-summary {
   display: grid;
   gap: var(--space-8);

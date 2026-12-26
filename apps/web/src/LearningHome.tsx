@@ -11,7 +11,8 @@ import {
 import { Button, ProgressIndicator } from './design/primitives';
 import { LessonSession, type LessonSessionData } from './LessonSession';
 import { AllFlashcards } from './AllFlashcards';
-import { TodayPractice } from './TodayPractice';
+import { SundayReview } from './SundayReview';
+import { WeekPractice } from './WeekPractice';
 
 type Profile = {
   track: Track;
@@ -31,6 +32,7 @@ type Dashboard = { profile: Profile } & (
       serverNow: string;
       nextUnlock: string;
       completedLessonId?: string;
+      weeklyReportSaved?: boolean;
       pendingAchievementLessonId?: string;
       week: {
         date: string;
@@ -68,7 +70,6 @@ const activity = {
 const icons = { completed: '✓', missed: '×', review: '★', open: '·' };
 const actionText = {
   completed: 'Completed',
-  sunday: 'Sunday Review',
   unavailable: 'Curriculum is temporarily unavailable.',
   empty: 'No new characters are waiting in your queue.',
 };
@@ -108,7 +109,7 @@ export function LearningHome({
     Today,
     { action: 'lesson' }
   > | null>(null);
-  const [flashcards, setFlashcards] = useState<'today' | 'all' | null>(null);
+  const [view, setView] = useState<'week' | 'all' | 'sunday' | null>(null);
   const [issue, setIssue] = useState('');
   const [busy, setBusy] = useState(false);
   const [zone, setZone] = useState('');
@@ -194,7 +195,7 @@ export function LearningHome({
 
   useEffect(() => {
     if (dashboardLoaded) heading.current?.focus();
-  }, [dashboardLoaded, lesson, flashcards]);
+  }, [dashboardLoaded, lesson, view]);
 
   useEffect(() => {
     if (!dashboard || dashboard.action === 'timezone_required') return;
@@ -302,25 +303,38 @@ export function LearningHome({
       />
     );
 
-  if (flashcards === 'all')
+  if (view === 'sunday')
     return (
-      <AllFlashcards
+      <SundayReview
         getToken={getToken}
+        onDirty={onLessonDirty}
+        onOpenAll={() => setView('all')}
         onExit={() => {
-          setFlashcards(null);
+          setView(null);
           refresh();
         }}
       />
     );
 
-  if (flashcards === 'today')
+  if (view === 'all')
     return (
-      <TodayPractice
+      <AllFlashcards
         getToken={getToken}
-        onExit={() => setFlashcards(null)}
-        onOpenAll={() => setFlashcards('all')}
+        onExit={() => {
+          setView(null);
+          refresh();
+        }}
+      />
+    );
+
+  if (view === 'week')
+    return (
+      <WeekPractice
+        getToken={getToken}
+        onExit={() => setView(null)}
+        onOpenAll={() => setView('all')}
         onOpenLesson={() => {
-          setFlashcards(null);
+          setView(null);
           void start();
         }}
       />
@@ -454,7 +468,11 @@ export function LearningHome({
             </ul>
           </section>
           <section aria-labelledby="home-today">
-            <h3 id="home-today">Today’s Lesson</h3>
+            <h3 id="home-today">
+              {dashboard.action === 'sunday'
+                ? 'Sunday Review'
+                : 'Today’s Lesson'}
+            </h3>
             {dashboard.action === 'start' ||
             dashboard.action === 'resume' ||
             pendingStart ? (
@@ -466,6 +484,18 @@ export function LearningHome({
                     : dashboard.action === 'resume'
                       ? 'Resume Lesson'
                       : 'Retry opening lesson'}
+              </Button>
+            ) : dashboard.action === 'sunday' ? (
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  setIssue('');
+                  setView('sunday');
+                }}
+              >
+                {dashboard.weeklyReportSaved
+                  ? 'View weekly report'
+                  : 'Start review'}
               </Button>
             ) : (
               <p>{actionText[dashboard.action]}</p>
@@ -509,17 +539,17 @@ export function LearningHome({
               disabled={busy}
               onClick={() => {
                 setIssue('');
-                setFlashcards('today');
+                setView('week');
               }}
             >
-              Today’s Flashcards
+              This Week’s Flashcards
             </Button>
             <Button
               variant="secondary"
               disabled={busy}
               onClick={() => {
                 setIssue('');
-                setFlashcards('all');
+                setView('all');
               }}
             >
               All Flashcards

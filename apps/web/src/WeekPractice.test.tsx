@@ -1,20 +1,27 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
 } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
-import { TodayPractice } from './TodayPractice';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { WeekPractice } from './WeekPractice';
 
 type Pass = {
   operationId: string;
+  week: string;
   attempts: { characterId: string; result: string; decision?: string }[];
 };
 
+// Keeps cards in the order they are listed. A test can shuffle them instead.
+beforeEach(() => {
+  vi.spyOn(Math, 'random').mockReturnValue(0.99);
+});
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -37,7 +44,7 @@ function open(deck: object, save: (pass: Pass) => boolean = () => true) {
     ),
   );
   render(
-    <TodayPractice
+    <WeekPractice
       getToken={getToken}
       onExit={onExit}
       onOpenLesson={onOpenLesson}
@@ -49,7 +56,7 @@ function open(deck: object, save: (pass: Pass) => boolean = () => true) {
 
 const deck = {
   action: 'deck',
-  lessonId: 'lesson',
+  week: '2026-03-02',
   track: 'mandarin-simplified',
   pronunciation: 'pinyin',
   cards: ['车', '站'].map((glyph) => ({
@@ -70,8 +77,7 @@ async function answer(name: 'Missed' | 'Got it') {
 }
 
 it.each([
-  ['sunday', /no new characters on Sunday/],
-  ['empty', /no new characters to practice today/],
+  ['empty', /no characters to practice this week/],
   ['unavailable', /temporarily unavailable/],
 ])('explains why there is no deck: %s', async (action, message) => {
   open({ action });
@@ -113,6 +119,69 @@ it('keeps a failed pass through the next one and saves both once', async () => {
     saved[0]!.operationId,
     saved[1]!.operationId,
   ]);
+});
+
+const cards = (count: number, recent: string[] = []) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...deck.cards[0]!,
+    characterId: 'card-' + index,
+    recent,
+  }));
+
+it('saves every ten answers and the rest at the end of the pass', async () => {
+  const saved: Pass[] = [];
+  open({ ...deck, cards: cards(23) }, (pass) => Boolean(saved.push(pass)));
+  for (let card = 0; card < 10; card += 1) await answer('Got it');
+  await waitFor(() => expect(saved).toHaveLength(1));
+  for (let card = 10; card < 23; card += 1) await answer('Got it');
+  await waitFor(() => expect(saved).toHaveLength(3));
+  expect(saved.map(({ attempts }) => attempts.length)).toEqual([10, 10, 3]);
+  expect(
+    saved.flatMap(({ attempts }) =>
+      attempts.map(({ characterId }) => characterId),
+    ),
+  ).toEqual(cards(23).map(({ characterId }) => characterId));
+  expect(new Set(saved.map(({ operationId }) => operationId)).size).toBe(3);
+  expect(saved[0]!.week).toBe('2026-03-02');
+});
+
+it('does not blame the prompt for an earlier save that failed', async () => {
+  const eleven = cards(11);
+  eleven[10]!.recent = ['missed', 'missed'];
+  let fail: (reason: Error) => void = () => undefined;
+  open({ ...deck, cards: eleven });
+  for (let card = 0; card < 9; card += 1) await answer('Got it');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise((_, reject) => (fail = reject))),
+  );
+  await answer('Got it');
+  await answer('Missed');
+  await screen.findByRole('heading', { name: /keeps slipping/ });
+  await act(async () => fail(new Error('offline')));
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('shuffles every pass and does not repeat the last card first', async () => {
+  const saved: Pass[] = [];
+  vi.mocked(Math.random).mockReturnValue(0);
+  open({ ...deck, cards: cards(4) }, (pass) => Boolean(saved.push(pass)));
+  for (let pass = 0; pass < 3; pass += 1) {
+    if (pass)
+      fireEvent.click(await screen.findByRole('button', { name: 'Try Again' }));
+    for (let card = 0; card < 4; card += 1) await answer('Got it');
+  }
+  await waitFor(() => expect(saved).toHaveLength(3));
+  const orders = saved.map(({ attempts }) =>
+    attempts.map(({ characterId }) => characterId),
+  );
+  const listed = cards(4).map(({ characterId }) => characterId);
+  expect(orders[0]).not.toEqual(listed);
+  expect(orders[1]).not.toEqual(orders[0]);
+  for (const [index, order] of orders.entries()) {
+    expect([...order].sort()).toEqual(listed);
+    if (index) expect(order[0]).not.toBe(orders[index - 1]!.at(-1));
+  }
 });
 
 it('leaves without saving when nothing was answered', async () => {

@@ -6,16 +6,23 @@ import { getAction } from './daily-assignment';
 import { applyOperation } from './database/idempotency';
 import { readLearningDay } from './learning-day';
 import { selectQueue } from './learning-queue';
-import { requeueLearned } from './library';
-import { findLesson, lessonIdInput, readLessonItems } from './lesson-session';
+import { loadContent, requeueLearned } from './library';
+import { findLesson } from './lesson-session';
 import {
   loadLearningAccount,
   lockLearningAccount,
 } from './onboarding-completion';
-import { getTeachingCards, teachingCharacterId } from './teaching-cards';
+import { teachingCharacterId } from './teaching-cards';
 
-export const recordPassInput = lessonIdInput.extend({
+export const recordPassInput = z.strictObject({
   operationId: z.uuidv7(),
+  /** The Monday of the deck's week, so a pass can be saved after it ends. */
+  week: z.iso
+    .date()
+    .refine(
+      (date) => new Date(date).getUTCDay() === 1,
+      'A week starts Monday.',
+    ),
   attempts: z
     .array(
       z.strictObject({
@@ -45,43 +52,118 @@ const receipt = z.strictObject({ recorded: z.number().int().positive() });
 const difficultyWindow = 5;
 const difficultyMisses = 3;
 
+/**
+ * Characters from lessons completed since the given Monday, once each with
+ * their latest lesson. Looked up in steps because a single join depends on
+ * table statistics.
+ */
+async function readWeek(
+  database: NodePgDatabase,
+  {
+    userId,
+    trackId,
+    timezone,
+    week,
+  }: { userId: string; trackId: string; timezone: string; week: string },
+) {
+  const { rows: lessons } = await database.execute<{
+    id: string;
+    releaseId: string;
+    completedAt: number;
+    inWeek: boolean;
+  }>(sql`
+    select id, release_id as "releaseId", extract(epoch from completed_at)::float8 as "completedAt",
+      (completed_at at time zone ${timezone})::date < ${week}::date + 7 as "inWeek"
+    from unwash.lesson_instances
+    where user_id = ${userId} and track_id = ${trackId}
+      and (completed_at at time zone ${timezone})::date >= ${week}::date
+    order by completed_at
+  `);
+  if (!lessons.length) return [];
+  const { rows: items } = await database.execute<{
+    lessonId: string;
+    characterId: string;
+  }>(sql`
+    select lesson_id as "lessonId", character_id as "characterId"
+    from unwash.lesson_items
+    where lesson_id in ${lessons.map(({ id }) => id)} order by position
+  `);
+  const characters = new Map<
+    string,
+    {
+      characterId: string;
+      releaseId: string;
+      learnedAt: number;
+      inWeek: boolean;
+    }
+  >();
+  for (const { id, releaseId, completedAt, inWeek } of lessons)
+    for (const { lessonId, characterId } of items) {
+      if (lessonId !== id) continue;
+      const earlier = characters.get(characterId);
+      // Deleting first moves a relearned character to its latest lesson.
+      characters.delete(characterId);
+      characters.set(characterId, {
+        characterId,
+        releaseId,
+        learnedAt: completedAt,
+        inWeek: inWeek || Boolean(earlier?.inWeek),
+      });
+    }
+  return [...characters.values()];
+}
+
 /** Results that still count toward the prompt, oldest first. */
 async function readWindows(
   database: NodePgDatabase,
   userId: string,
   trackId: string,
-  lessonId: string,
+  characters: { characterId: string; learnedAt: number }[],
 ) {
-  // The window starts with this lesson, so a character learned again later
-  // does not inherit old misses.
-  const { rows } = await database.execute<{
-    character_id: string;
-    result: 'missed' | 'got_it';
+  const ids = characters.map(({ characterId }) => characterId);
+  const { rows: decisions } = await database.execute<{
+    characterId: string;
+    at: number;
   }>(sql`
-    select attempt.character_id, attempt.result
-    from unwash.practice_attempts as attempt
-    where attempt.user_id = ${userId} and attempt.track_id = ${trackId}
-      and attempt.occurred_at >= (
-        select completed_at from unwash.lesson_instances where id = ${lessonId}
-      )
-      and not exists (
-        select from unwash.practice_decisions as decision
-        where decision.user_id = attempt.user_id and decision.track_id = attempt.track_id
-          and decision.character_id = attempt.character_id
-          and decision.occurred_at >= attempt.occurred_at
-      )
-    order by attempt.occurred_at, attempt.position
+    select character_id as "characterId",
+      extract(epoch from max(occurred_at))::float8 as at
+    from unwash.practice_decisions
+    where user_id = ${userId} and track_id = ${trackId} and character_id in ${ids}
+    group by character_id
   `);
+  const { rows: attempts } = await database.execute<{
+    characterId: string;
+    result: 'missed' | 'got_it';
+    at: number;
+  }>(sql`
+    select character_id as "characterId", result,
+      extract(epoch from occurred_at)::float8 as at
+    from unwash.practice_attempts
+    where user_id = ${userId} and track_id = ${trackId} and character_id in ${ids}
+    order by occurred_at, position
+  `);
+  // The window starts with the character's latest lesson, so one that was
+  // learned again does not inherit old misses.
+  const learnedAt = new Map(
+    characters.map((character) => [character.characterId, character.learnedAt]),
+  );
+  const decidedAt = new Map(
+    decisions.map(({ characterId, at }) => [characterId, at]),
+  );
   const windows = new Map<string, ('missed' | 'got_it')[]>();
-  for (const { character_id, result } of rows)
-    windows.set(
-      character_id,
-      [...(windows.get(character_id) ?? []), result].slice(-difficultyWindow),
-    );
+  for (const { characterId, result, at } of attempts)
+    if (
+      at >= learnedAt.get(characterId)! &&
+      at > (decidedAt.get(characterId) ?? 0)
+    )
+      windows.set(
+        characterId,
+        [...(windows.get(characterId) ?? []), result].slice(-difficultyWindow),
+      );
   return windows;
 }
 
-export function getTodayDeck(
+export function getWeekDeck(
   database: NodePgDatabase,
   userId: string,
   clock?: () => Date,
@@ -89,62 +171,70 @@ export function getTodayDeck(
   return database.transaction(
     async (tx) => {
       const account = await loadLearningAccount(tx, userId);
-      if (!account.timezone) return { action: 'timezone_required' as const };
+      const { timezone, trackId, profile } = account;
+      if (!timezone) return { action: 'timezone_required' as const };
       const day = await readLearningDay(
         tx,
-        account.timezone,
+        timezone,
         account.startedAt,
         clock?.(),
       );
-      const lesson = await findLesson(tx, userId, { date: day.localDate });
-      if (!lesson?.completed) {
+      const week = day.week[0]!.date;
+      const completed = await readWeek(tx, { userId, trackId, timezone, week });
+      const { rows: states } = completed.length
+        ? await tx.execute<{ characterId: string; state: string }>(sql`
+            select character_id as "characterId", state from unwash.user_characters
+            where user_id = ${userId} and track_id = ${trackId}
+              and character_id in ${completed.map(({ characterId }) => characterId)}
+          `)
+        : { rows: [] };
+      const stateOf = new Map(
+        states.map(({ characterId, state }) => [characterId, state]),
+      );
+      // An unfinished lesson is about to teach its characters again.
+      const characters = completed.filter(
+        ({ characterId }) => stateOf.get(characterId) !== 'assigned',
+      );
+      if (!characters.length) {
+        const lesson = await findLesson(tx, userId, { date: day.localDate });
         const action = getAction(
           day,
           lesson,
           lesson ? null : await selectQueue(tx, userId, account),
         );
-        if (
-          action === 'sunday' ||
-          action === 'unavailable' ||
-          action === 'empty'
-        )
-          return { action } as const;
-        return { action: 'lesson_first' as const };
+        if (action === 'start' || action === 'resume')
+          return { action: 'lesson_first' as const };
+        return {
+          action:
+            action === 'unavailable'
+              ? ('unavailable' as const)
+              : ('empty' as const),
+        };
       }
-      const items = await readLessonItems(tx, lesson.id);
-      const cards = await getTeachingCards(
-        tx,
-        lesson.releaseId,
-        items.map(({ characterId }) => characterId),
-      );
-      const windows = await readWindows(tx, userId, account.trackId, lesson.id);
-      const { rows: learned } = await tx.execute<{ character_id: string }>(sql`
-        select item.character_id from unwash.lesson_items as item
-        join unwash.user_characters as character on character.character_id = item.character_id
-          and character.user_id = ${userId} and character.track_id = ${account.trackId}
-          and character.state = 'learned'
-        where item.lesson_id = ${lesson.id}
-      `);
-      const learnedIds = new Set(
-        learned.map(({ character_id }) => character_id),
-      );
+
+      const windows = await readWindows(tx, userId, trackId, characters);
+      const cards = [];
+      for (const { characterId, releaseId } of characters) {
+        const { entries } = await loadContent(tx, releaseId);
+        const { glyph, gloss, pinyin, zhuyin, audioKey } =
+          entries.get(characterId)!.card;
+        cards.push({
+          characterId,
+          glyph,
+          gloss,
+          pinyin,
+          zhuyin,
+          audioKey,
+          learned: stateOf.get(characterId) === 'learned',
+          recent: windows.get(characterId) ?? [],
+        });
+      }
       return {
         action: 'deck' as const,
-        lessonId: lesson.id,
-        cards: cards.map(
-          ({ characterId, glyph, gloss, pinyin, zhuyin, audioKey }) => ({
-            characterId,
-            glyph,
-            gloss,
-            pinyin,
-            zhuyin,
-            audioKey,
-            learned: learnedIds.has(characterId),
-            recent: windows.get(characterId) ?? [],
-          }),
-        ),
-        track: account.profile.track,
-        pronunciation: account.profile.pronunciation,
+        week,
+        cards,
+        track: profile.track,
+        pronunciation: profile.pronunciation,
       };
     },
     { isolationLevel: 'repeatable read', accessMode: 'read only' },
@@ -154,37 +244,37 @@ export function getTodayDeck(
 export function recordPass(
   database: NodePgDatabase,
   userId: string,
-  { operationId, lessonId, attempts }: z.infer<typeof recordPassInput>,
+  { operationId, week, attempts }: z.infer<typeof recordPassInput>,
 ) {
   return applyOperation(database, {
     userId,
     operationId,
-    name: 'practice.record_pass.v1',
+    name: 'practice.record_pass.v2',
     input: {
-      lessonId,
+      week,
       attempts: attempts.map(({ decision, ...attempt }) =>
         decision ? { ...attempt, decision } : attempt,
       ),
     },
     parseResult: (value) => receipt.parse(value),
     async apply(tx) {
-      const { trackId } = await lockLearningAccount(tx, userId);
-      const lesson = await findLesson(tx, userId, { id: lessonId });
-      if (!lesson) throw new TRPCError({ code: 'NOT_FOUND' });
-      if (!lesson.completed)
-        throw new TRPCError({ code: 'CONFLICT', message: 'LESSON_INCOMPLETE' });
-
-      const deck = new Set(
-        (await readLessonItems(tx, lessonId)).map(
-          ({ characterId }) => characterId,
-        ),
+      const { trackId, timezone } = await lockLearningAccount(tx, userId);
+      const characters = new Map(
+        timezone
+          ? (await readWeek(tx, { userId, trackId, timezone, week })).map(
+              (character) => [character.characterId, character],
+            )
+          : [],
       );
-      if (attempts.some(({ characterId }) => !deck.has(characterId)))
+      if (
+        attempts.some(({ characterId }) => !characters.get(characterId)?.inWeek)
+      )
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message: 'INVALID_PRACTICE_CARD',
         });
 
+      // 'today' predates the weekly deck. It is still the only mode.
       const rows = sql.join(
         attempts.map(
           ({ characterId, result }, index) =>
@@ -201,9 +291,9 @@ export function recordPass(
       const decided = attempts.find(({ decision }) => decision);
       if (decided?.decision) {
         const { characterId, decision } = decided;
-        const recent = (await readWindows(tx, userId, trackId, lessonId)).get(
-          characterId,
-        );
+        const recent = (
+          await readWindows(tx, userId, trackId, [characters.get(characterId)!])
+        ).get(characterId);
         // Another device may have answered this prompt already. Its decision
         // stands and this one does not reset the window again.
         const prompted =
@@ -220,7 +310,7 @@ export function recordPass(
           await requeueLearned(tx, {
             userId,
             trackId,
-            characterId,
+            characterIds: [characterId],
             operationId,
             source: 'practice',
           });

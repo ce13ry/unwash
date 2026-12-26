@@ -1,13 +1,13 @@
 type Cycle = { ids: string[]; remaining: string[] };
 type Random = () => number;
 
-function shuffle(ids: string[], random: Random, previous?: string) {
-  const order = [...ids];
+export function shuffle<Item>(items: Item[], random: Random, previous?: Item) {
+  const order = [...items];
   for (let index = order.length - 1; index > 0; index -= 1) {
     const other = Math.floor(random() * (index + 1));
     [order[index], order[other]] = [order[other]!, order[index]!];
   }
-  // The card that ended one cycle must not also open the next.
+  // The card that ended one round must not also open the next.
   if (order.length > 1 && order[0] === previous) {
     const other = 1 + Math.floor(random() * (order.length - 1));
     [order[0], order[other]] = [order[other]!, order[0]!];

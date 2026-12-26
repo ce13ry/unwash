@@ -264,11 +264,13 @@ export const characterRequeues = unwash
       operationId: uuid('operation_id').notNull(),
       trackId: uuid('track_id').notNull(),
       characterId: text('character_id').notNull(),
-      source: text('source', { enum: ['library', 'practice'] }).notNull(),
+      source: text('source', {
+        enum: ['library', 'practice', 'sunday'],
+      }).notNull(),
       occurredAt: instant('occurred_at').notNull().defaultNow(),
     },
     (t) => [
-      primaryKey({ columns: [t.userId, t.operationId] }),
+      primaryKey({ columns: [t.userId, t.operationId, t.characterId] }),
       foreignKey({
         columns: [t.userId],
         foreignColumns: [users.id],
@@ -281,7 +283,68 @@ export const characterRequeues = unwash
       }),
       check(
         'character_requeues_source_check',
-        sql`${t.source} in ('library', 'practice')`,
+        sql`${t.source} in ('library', 'practice', 'sunday')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const weeklyReviews = unwash
+  .table(
+    'weekly_reviews',
+    {
+      userId: uuid('user_id').notNull(),
+      weekStart: date('week_start').notNull(),
+      timezone: text('timezone').notNull(),
+      items: jsonb('items').notNull(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.weekStart] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'weekly_reviews_user_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'weekly_reviews_week_start_check',
+        sql`extract(isodow from ${t.weekStart}) = 1`,
+      ),
+      check(
+        'weekly_reviews_items_check',
+        sql`jsonb_typeof(${t.items}) = 'array'`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const weeklyReports = unwash
+  .table(
+    'weekly_reports',
+    {
+      userId: uuid('user_id').notNull(),
+      weekStart: date('week_start').notNull(),
+      schemaVersion: smallint('schema_version').notNull(),
+      report: jsonb('report').notNull(),
+      savedAt: instant('saved_at').notNull().defaultNow(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.weekStart] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'weekly_reports_user_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'weekly_reports_week_start_check',
+        sql`extract(isodow from ${t.weekStart}) = 1`,
+      ),
+      check(
+        'weekly_reports_schema_version_check',
+        sql`${t.schemaVersion} >= 1`,
+      ),
+      check(
+        'weekly_reports_report_check',
+        sql`jsonb_typeof(${t.report}) = 'object'`,
       ),
     ],
   )

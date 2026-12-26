@@ -12,22 +12,23 @@ import {
   startPass,
   type PracticeResult,
 } from './practice-pass';
+import { shuffle } from './practice-cycle';
 import { RevealCard, type ReviewCard } from './RevealCard';
 
 type Deck = {
   action: 'deck';
-  lessonId: string;
+  /** The Monday this deck's week started. */
+  week: string;
   cards: (ReviewCard & { learned: boolean; recent: PracticeResult[] })[];
   track: Track;
   pronunciation: PronunciationSystem;
 };
 type NoDeck = {
-  action:
-    'timezone_required' | 'lesson_first' | 'sunday' | 'unavailable' | 'empty';
+  action: 'timezone_required' | 'lesson_first' | 'unavailable' | 'empty';
 };
 type Pass = {
   operationId: string;
-  lessonId: string;
+  week: string;
   attempts: Attempt[];
 };
 type Decision = 'send_back' | 'keep_practicing';
@@ -38,17 +39,17 @@ type Attempt = {
 };
 type Prompt = { attempt: Attempt; glyph: string; choice?: Decision };
 
+const batchSize = 10;
+
 const unavailable = {
   timezone_required: 'Set your time zone on Home first.',
   lesson_first:
     'Finish today’s lesson first. Its characters will be ready to practice here afterward.',
-  sunday:
-    'There are no new characters on Sunday. Today’s Flashcards return with your next lesson.',
   unavailable: 'Curriculum is temporarily unavailable.',
-  empty: 'There are no new characters to practice today.',
+  empty: 'There are no characters to practice this week.',
 };
 
-export function TodayPractice({
+export function WeekPractice({
   getToken,
   onExit,
   onOpenLesson,
@@ -88,7 +89,7 @@ export function TodayPractice({
     const { signal } = controller;
     requestAccountProcedure<Deck | NoDeck>(
       getToken,
-      'getTodayDeck',
+      'getWeekDeck',
       undefined,
       signal,
     ).then(
@@ -104,7 +105,11 @@ export function TodayPractice({
               .map(({ characterId }) => characterId),
           );
         }
-        setDeck(next);
+        setDeck(
+          next.action === 'deck'
+            ? { ...next, cards: shuffle(next.cards, Math.random) }
+            : next,
+        );
       },
       () => {
         if (!signal.aborted) setLoadFailed(true);
@@ -146,7 +151,7 @@ export function TodayPractice({
     if (ready && batch.current.length)
       unsaved.current.push({
         operationId: v7(),
-        lessonId: ready.lessonId,
+        week: ready.week,
         attempts: batch.current,
       });
     batch.current = [];
@@ -169,7 +174,18 @@ export function TodayPractice({
     ) {
       setSaveFailed(false);
       setPrompt({ attempt, glyph });
-    } else if (answers.length + 1 === ready.cards.length) void endBatch();
+    } else if (
+      answers.length + 1 === ready.cards.length ||
+      batch.current.length >= batchSize
+    )
+      void endBatch();
+  }
+
+  function restart() {
+    if (!ready) return;
+    const { cards } = ready;
+    setDeck({ ...ready, cards: shuffle(cards, Math.random, cards.at(-1)) });
+    dispatch('restart');
   }
 
   async function decide(current: Prompt, choice: Decision) {
@@ -206,13 +222,13 @@ export function TodayPractice({
           <span aria-hidden="true" />
         </Button>
         <h2 ref={heading} tabIndex={-1}>
-          Today’s Flashcards
+          This Week’s Flashcards
         </h2>
       </div>
       {!deck ? (
         loadFailed ? (
           <>
-            <p role="alert">Today’s Flashcards could not load.</p>
+            <p role="alert">This Week’s Flashcards could not load.</p>
             <Button
               onClick={() => {
                 setLoadFailed(false);
@@ -232,7 +248,7 @@ export function TodayPractice({
           {deck.action === 'lesson_first' && (
             <Button onClick={onOpenLesson}>Go to Today’s Lesson</Button>
           )}
-          {(deck.action === 'sunday' || deck.action === 'empty') && (
+          {deck.action === 'empty' && (
             <Button onClick={onOpenAll}>Go to All Flashcards</Button>
           )}
         </>
@@ -253,7 +269,7 @@ export function TodayPractice({
             You’ve missed it three times recently. You can learn it again in an
             upcoming lesson or keep practicing.
           </p>
-          {saveFailed && (
+          {prompt.choice && saveFailed && (
             <p role="alert">Your choice could not be saved. Try again.</p>
           )}
           {prompt.choice !== 'keep_practicing' && (
@@ -277,7 +293,7 @@ export function TodayPractice({
       ) : finished ? (
         <div className="review-card">
           <p className="review-progress" role="status">
-            You’ve gone through all of today’s characters.
+            You’ve gone through all of this week’s characters.
           </p>
           {saveFailed && (
             <>
@@ -287,7 +303,7 @@ export function TodayPractice({
               </Button>
             </>
           )}
-          <Button ref={tryAgain} onClick={() => dispatch('restart')}>
+          <Button ref={tryAgain} onClick={restart}>
             Try Again
           </Button>
           <Button variant="secondary" onClick={exit}>

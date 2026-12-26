@@ -13,6 +13,7 @@ import {
   lockLearningAccount,
 } from './onboarding-completion';
 import { initializeWarmup } from './warmup';
+import { hasReport } from './weekly';
 
 export const firstOpenInput = z.strictObject({ operationId: z.uuidv7() });
 export const initialTimezoneInput = firstOpenInput.extend({
@@ -104,6 +105,8 @@ export function getDashboard(
       return {
         action: getAction(day, lesson, queue),
         completedLessonId: lesson?.completed ? lesson.id : undefined,
+        weeklyReportSaved:
+          day.weekday === 7 && (await hasReport(tx, userId, day.week[0]!.date)),
         pendingAchievementLessonId: await pendingAchievementLesson(tx, userId),
         profile: account.profile,
         timezone: account.timezone,

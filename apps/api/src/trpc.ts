@@ -42,7 +42,13 @@ import {
   sendBackInput,
   sendBackToLearn,
 } from './library';
-import { getTodayDeck, recordPass, recordPassInput } from './practice';
+import { getWeekDeck, recordPass, recordPassInput } from './practice';
+import {
+  completeReview,
+  completeReviewInput,
+  openReview,
+  openReviewInput,
+} from './weekly';
 import {
   confirmPlacementInput,
   getDiagnosis,
@@ -58,6 +64,8 @@ export type TrpcContext = {
   databasePing: () => Promise<void>;
   requestId: string;
   subject: string | null;
+  /** Fixes the time in browser fixtures. Real requests use the database clock. */
+  clock?: (() => Date) | undefined;
 };
 
 function toAppCode(error: { code: string; cause?: unknown }) {
@@ -119,7 +127,7 @@ const learningProcedure = protectedProcedure.use(async ({ ctx, next }) => {
   if (user?.deletedAt) throw new TRPCError({ code: 'UNAUTHORIZED' });
   if (!user)
     throw new TRPCError({ code: 'CONFLICT', message: 'ONBOARDING_REQUIRED' });
-  return next({ ctx: { database, userId: user.id } });
+  return next({ ctx: { database, userId: user.id, clock: ctx.clock } });
 });
 
 async function handleOperation<T>(promise: Promise<T>) {
@@ -198,7 +206,7 @@ export const appRouter = t.router({
       getLearningReadiness(ctx.database, ctx.userId),
     ),
     getDashboard: learningProcedure.query(({ ctx }) =>
-      getDashboard(ctx.database, ctx.userId),
+      getDashboard(ctx.database, ctx.userId, ctx.clock),
     ),
     setInitialTimezone: learningProcedure
       .input(initialTimezoneInput)
@@ -237,7 +245,7 @@ export const appRouter = t.router({
     getToday: learningProcedure
       .input(firstOpenInput)
       .mutation(({ ctx, input }) =>
-        handleOperation(getToday(ctx.database, ctx.userId, input)),
+        handleOperation(getToday(ctx.database, ctx.userId, input, ctx.clock)),
       ),
   }),
   library: t.router({
@@ -254,13 +262,25 @@ export const appRouter = t.router({
     getAllDeck: learningProcedure.query(({ ctx }) =>
       getAllDeck(ctx.database, ctx.userId),
     ),
-    getTodayDeck: learningProcedure.query(({ ctx }) =>
-      getTodayDeck(ctx.database, ctx.userId),
+    getWeekDeck: learningProcedure.query(({ ctx }) =>
+      getWeekDeck(ctx.database, ctx.userId, ctx.clock),
     ),
     recordPass: learningProcedure
       .input(recordPassInput)
       .mutation(({ ctx, input }) =>
         handleOperation(recordPass(ctx.database, ctx.userId, input)),
+      ),
+  }),
+  weekly: t.router({
+    openReview: learningProcedure
+      .input(openReviewInput)
+      .mutation(({ ctx }) => openReview(ctx.database, ctx.userId, ctx.clock)),
+    completeReview: learningProcedure
+      .input(completeReviewInput)
+      .mutation(({ ctx, input }) =>
+        handleOperation(
+          completeReview(ctx.database, ctx.userId, input, ctx.clock),
+        ),
       ),
   }),
   auth: t.router({

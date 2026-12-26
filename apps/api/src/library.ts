@@ -69,7 +69,8 @@ function buildContent(snapshot: unknown) {
 const releases = new Map<string, ReturnType<typeof buildContent>>();
 const maxCachedReleases = 4;
 
-async function loadContent(database: NodePgDatabase, releaseId: string) {
+/** Teaching content for one release, by character. */
+export async function loadContent(database: NodePgDatabase, releaseId: string) {
   const cached = releases.get(releaseId);
   if (cached) return cached;
   const {
@@ -243,34 +244,38 @@ export function getAllDeck(database: NodePgDatabase, userId: string) {
   );
 }
 
-/** Moves a learned character to the front of the queue. False if it is not learned. */
+/** Moves learned characters to the front of the queue. Returns those that moved. */
 export async function requeueLearned(
   database: NodePgDatabase,
   {
     userId,
     trackId,
-    characterId,
+    characterIds,
     operationId,
     source,
   }: {
     userId: string;
     trackId: string;
-    characterId: string;
+    characterIds: string[];
     operationId: string;
-    source: 'library' | 'practice';
+    source: 'library' | 'practice' | 'sunday';
   },
 ) {
-  const changed = await database.execute(sql`
+  if (!characterIds.length) return [];
+  const { rows } = await database.execute<{ id: string }>(sql`
     update unwash.user_characters set state = 'queued', queue_priority = 1
     where user_id = ${userId} and track_id = ${trackId}
-      and character_id = ${characterId} and state = 'learned'
+      and character_id in ${characterIds} and state = 'learned'
+    returning character_id as id
   `);
-  if (changed.rowCount !== 1) return false;
+  const moved = rows.map(({ id }) => id);
+  if (!moved.length) return [];
   await database.execute(sql`
     insert into unwash.character_requeues (user_id, operation_id, track_id, character_id, source)
-    values (${userId}, ${operationId}, ${trackId}, ${characterId}, ${source})
+    select ${userId}, ${operationId}, ${trackId}, id, ${source}
+    from jsonb_array_elements_text(${JSON.stringify(moved)}::jsonb) as id
   `);
-  return true;
+  return moved;
 }
 
 const receipt = z.strictObject({ characterId: teachingCharacterId });
@@ -288,14 +293,14 @@ export function sendBackToLearn(
     parseResult: (value) => receipt.parse(value),
     async apply(tx) {
       const { trackId } = await lockLearningAccount(tx, userId);
-      const changed = await requeueLearned(tx, {
+      const moved = await requeueLearned(tx, {
         userId,
         trackId,
-        characterId,
+        characterIds: [characterId],
         operationId,
         source: 'library',
       });
-      if (!changed)
+      if (!moved.length)
         throw new TRPCError({
           code: 'CONFLICT',
           message: 'CHARACTER_STATE_CONFLICT',
