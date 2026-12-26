@@ -30,6 +30,7 @@ This register mirrors `specs.md` Section 18. It does not silently change those s
 | HSK curriculum | Current HSK 3.0 scope, original Unwash heritage-speaker ordering, legacy crosswalk | Accepted | `features.md` Section 1 and `specs.md` Section 18 |
 | Audio sourcing | Openly licensed human recordings with explicit readings, attribution and fluent/native review | Accepted | `features.md` pronunciation rule and `specs.md` Section 11 |
 | Production hosting | Vercel Hobby, non-commercial use only | Accepted | [ADR-007](007-vercel-hosting.md); verified in S01B |
+| Learning-day timezone | Save valid detection automatically, with manual fallback and server-owned local day | Accepted | [ADR-018](018-learning-day-timezone.md) |
 
 ## S01 records
 
@@ -82,7 +83,6 @@ These questions are not S00 implementation work. Resolve each in the named sprin
 
 | Question | Required by | Current planning default |
 | --- | --- | --- |
-| Timezone editing policy | S10/S21 | Detect automatically; changes affect the next unassigned day |
 | Curriculum author and pronunciation reviewer | S04 | Resolved: the project owner holds both roles |
 | Diagnosis scoring rubric | S07 | No algorithm may be invented during UI work |
 | Traditional-track production method and launch readiness | S04/S07 | Model supports it; production method remains unresolved |

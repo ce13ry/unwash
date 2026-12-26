@@ -159,7 +159,7 @@ These are planning inputs, not permission to silently invent product behavior.
 | --- | --- | --- | --- |
 | Neon vs. Supabase | S01A | Resolved: Supabase, by user decision | [ADR-005](docs/decisions/005-supabase-migration.md); runtime evidence in the [S01B test report](docs/evidence/s01b/test-report.md) |
 | Hono + tRPC composition | S01 | Hono routes health/webhooks and mounts tRPC | Minimal deployed API and bundle/complexity review |
-| Timezone editing policy | S10, S21 | Detect automatically; changes apply to next unassigned day | Product decision recorded before S10 implementation |
+| Timezone editing policy | S10, S21 | Save valid detection automatically and ask only when detection or validation fails. Later changes apply to the next unassigned day. | Accepted in [ADR-018](docs/decisions/018-learning-day-timezone.md) |
 | Curriculum owner/reviewer | S04 | Resolved: the project owner holds both roles | [S04 closeout](docs/reviews/s04-closeout.md) |
 | Diagnosis scoring | S07 | No algorithm may be invented during UI implementation | Versioned rubric tested against example personas |
 | Traditional track production | S04/S07 | Schema supports it; launch inclusion is unresolved | Content-quality and reviewer decision |
@@ -672,7 +672,16 @@ The five phases in the overview are the only active planning units for the remai
 
 **Tests/evidence:** Timezone/DST unit tests, home API integration tests, viewport/accessibility browser test.
 
-**Stop gate:** Accept timezone-editing policy before S21.
+**Stop gate:** Verify the effective-day rule before enabling timezone edits in S21. The initial timezone policy is accepted in [ADR-018](docs/decisions/018-learning-day-timezone.md).
+
+#### P2-A implementation contract
+
+- **Scope.** Implement server-owned Home data and first-open daily assignment for completed P1 accounts. Use the released transit fixtures locally. Home may show the Sunday review state and reserved feature entry points. Section checkpoints, teaching, warmup, flashcards, Sunday review mechanics, and timezone edits belong to their later checkpoints.
+- **API.** `home.getDashboard` reads readiness, server-derived local day and next unlock, weekly activity, progress, and the current action. `home.setInitialTimezone` validates the IANA zone and saves it only when unset, with a UUIDv7 operation receipt. Competing first-time requests converge on the saved zone. `lesson.getToday` is an authenticated first-open mutation with a UUIDv7 operation ID. The input cannot select a date, timezone, curriculum release, or another learner. A matching retry returns its original result across midnight.
+- **Assignment.** Use `lesson_instances` with unique `(user_id, local_date)` and immutable ordered `lesson_items`. In one transaction, lock the active learner, check readiness and timezone, reuse an existing assignment, or pin the active same-track release and select candidates within the locked range and pace. Order by saved milestone priority, re-queue priority, curriculum rank, then character ID. Keep prior assignments stable through release activation and ranking changes. Follow [ADR-011](docs/decisions/011-s02-operation-idempotency.md) and [ADR-016](docs/decisions/016-s04-curriculum-publication.md).
+- **Empty states.** Sunday offers the review state without assigning new characters. A missing active release returns curriculum unavailable. An empty eligible queue returns no new characters without creating a completed day. A short queue can yield a smaller bundle. Home reports completed activity from persisted state.
+- **Fixtures.** Exercise an HSK 1–2 learner at pace five and a separate test ranking with multiple milestones. Cover a missing or invalid timezone, Saturday-to-Sunday midnight, stale or untrusted client input, simultaneous starts, a lost-response retry across midnight, a release switch, and empty or short queues. Use `America/Los_Angeles` for a 23-hour day from `2026-03-08T08:00Z` to `2026-03-09T07:00Z` and a 25-hour day from `2026-11-01T07:00Z` to `2026-11-02T08:00Z`. Check signed-out and incomplete accounts, rollback, keyboard operation, and narrow mobile layout.
+- **Readiness.** P1 is merged with green CI. P2-A development uses disposable PostgreSQL and locally activated reviewed releases. Shared rollout and Traditional launch readiness remain separate release work.
 
 ---
 
