@@ -275,6 +275,7 @@ At minimum:
 ### Local day and lesson lock
 
 - Store the user's IANA timezone (for example, `America/Vancouver`), never only a numeric UTC offset.
+- Save valid browser detection automatically on first learning access. Ask for a timezone if detection or validation fails. [ADR-018](docs/decisions/018-learning-day-timezone.md)
 - Convert the server's current instant to the profile timezone to obtain `local_date` and weekday.
 - The unique lesson constraint makes “one per day” race-safe across tabs and devices.
 - Record the timezone on each lesson instance so history does not shift later.
@@ -331,6 +332,7 @@ onboarding.confirmPlacement
 onboarding.savePlan
 onboarding.rankMilestones
 home.getDashboard
+home.setInitialTimezone
 lesson.getToday
 lesson.startOrResume
 lesson.recordWarmupDecision
@@ -647,7 +649,7 @@ The official HSK material should be treated as a reference until redistribution 
 
 ### Product/implementation questions to resolve before their phase
 
-1. **Timezone:** Should timezone be automatic-only, user-editable in Settings, or fixed after learning begins?
+1. **Timezone:** Resolved in [ADR-018](docs/decisions/018-learning-day-timezone.md). Save valid detection on first learning access and defer later edits to Settings.
 2. **Curriculum ownership:** Who authors and approves character levels, compounds, milestones, sentences, and pronunciation reviews?
 3. **Diagnosis algorithm:** Is there an existing scoring rubric, or is designing/validating placement part of the build?
 4. **Traditional track:** Is it a separately curated curriculum at launch, or derived and then manually reviewed from Simplified content?

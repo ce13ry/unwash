@@ -183,10 +183,24 @@ test('protects Home, retries final confirmation, and sends a second tab to the c
         });
       }
     } else {
-      expect(procedure).toBe('home.getReadiness');
+      expect(procedure).toBe('home.getDashboard');
       expect(completed).toBe(true);
       homeRequests++;
-      await route.fulfill({ json: { result: { data: ready } } });
+      await route.fulfill({
+        json: {
+          result: {
+            data: {
+              profile: ready,
+              action: 'unavailable',
+              timezone: 'UTC',
+              progress: null,
+              week: [],
+              serverNow: '2026-12-25T12:00:00Z',
+              nextUnlock: '2026-12-26T00:00:00Z',
+            },
+          },
+        },
+      });
     }
   });
 

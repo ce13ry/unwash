@@ -134,9 +134,9 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P1-B | Placement diagnosis | Complete the versioned diagnosis and confirm a recommendation | P1-A | Done |
 | P1-C | Learning plan | Select target, pace, and eligible milestone ranking | P1-B | Done |
 | P1-D | Onboarding lock | Commit the profile atomically and route the user into learning | P1-C | Done |
-| P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Not started |
-| P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Not started |
-| P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Not started |
+| P2-A | Home and daily assignment | Show canonical Home state and create one stable local-day lesson | P1-D | Done |
+| P2-B | Lesson checkpoints | Support exit, resume, backward navigation, and stable assignment | P2-A | Done |
+| P2-C | Warmup | Review the previous two days once and support manual re-queue | P2-B | Done |
 | P3-A | Teaching cards | Teach new characters with reviewed pronunciation/audio and Already Know replacement | P2-C | Not started |
 | P3-B | Lock-In Review | Enforce three correct recognition passes with a local reducer | P3-A | Not started |
 | P3-C | Context and completion | Mark unknown spans, commit lifecycle changes atomically, and complete the day | P3-B | Not started |
@@ -159,7 +159,7 @@ These are planning inputs, not permission to silently invent product behavior.
 | --- | --- | --- | --- |
 | Neon vs. Supabase | S01A | Resolved: Supabase, by user decision | [ADR-005](docs/decisions/005-supabase-migration.md); runtime evidence in the [S01B test report](docs/evidence/s01b/test-report.md) |
 | Hono + tRPC composition | S01 | Hono routes health/webhooks and mounts tRPC | Minimal deployed API and bundle/complexity review |
-| Timezone editing policy | S10, S21 | Detect automatically; changes apply to next unassigned day | Product decision recorded before S10 implementation |
+| Timezone editing policy | S10, S21 | Save valid detection automatically and ask only when detection or validation fails. Later changes apply to the next unassigned day. | Accepted in [ADR-018](docs/decisions/018-learning-day-timezone.md) |
 | Curriculum owner/reviewer | S04 | Resolved: the project owner holds both roles | [S04 closeout](docs/reviews/s04-closeout.md) |
 | Diagnosis scoring | S07 | No algorithm may be invented during UI implementation | Versioned rubric tested against example personas |
 | Traditional track production | S04/S07 | Schema supports it; launch inclusion is unresolved | Content-quality and reviewer decision |
@@ -672,7 +672,18 @@ The five phases in the overview are the only active planning units for the remai
 
 **Tests/evidence:** Timezone/DST unit tests, home API integration tests, viewport/accessibility browser test.
 
-**Stop gate:** Accept timezone-editing policy before S21.
+**Stop gate:** Verify the effective-day rule before enabling timezone edits in S21. The initial timezone policy is accepted in [ADR-018](docs/decisions/018-learning-day-timezone.md).
+
+#### P2-A implementation contract
+
+- **Scope.** Implement server-owned Home data and first-open daily assignment for completed P1 accounts. Use the released transit fixtures locally. Home may show the Sunday review state and reserved feature entry points. Section checkpoints, teaching, warmup, flashcards, Sunday review mechanics, and timezone edits belong to their later checkpoints.
+- **API.** `home.getDashboard` reads readiness, server-derived local day and next unlock, weekly activity, progress, and the current action. `home.setInitialTimezone` validates the IANA zone and saves it only when unset, with a UUIDv7 operation receipt. Competing first-time requests converge on the saved zone. `lesson.getToday` is an authenticated first-open mutation with a UUIDv7 operation ID. The input cannot select a date, timezone, curriculum release, or another learner. A matching retry returns its original result across midnight.
+- **Assignment.** Use `lesson_instances` with unique `(user_id, local_date)` and immutable ordered `lesson_items`. In one transaction, lock the active learner, check readiness and timezone, reuse an existing assignment, or pin the active same-track release and select candidates within the locked range and pace. Order by saved milestone priority, re-queue priority, curriculum rank, then character ID. Keep prior assignments stable through release activation and ranking changes. Follow [ADR-011](docs/decisions/011-s02-operation-idempotency.md) and [ADR-016](docs/decisions/016-s04-curriculum-publication.md).
+- **Empty states.** Sunday offers the review state without assigning new characters. A missing active release returns curriculum unavailable. An empty eligible queue returns no new characters without creating a completed day. A short queue can yield a smaller bundle. Home reports completed activity from persisted state.
+- **Fixtures.** Exercise an HSK 1–2 learner at pace five and a separate test ranking with multiple milestones. Cover a missing or invalid timezone, Saturday-to-Sunday midnight, stale or untrusted client input, simultaneous starts, a lost-response retry across midnight, a release switch, and empty or short queues. Use `America/Los_Angeles` for a 23-hour day from `2026-03-08T08:00Z` to `2026-03-09T07:00Z` and a 25-hour day from `2026-11-01T07:00Z` to `2026-11-02T08:00Z`. Check signed-out and incomplete accounts, rollback, keyboard operation, and narrow mobile layout.
+- **Readiness.** P1 is merged with green CI. P2-A development uses disposable PostgreSQL and locally activated reviewed releases. Shared rollout and Traditional launch readiness remain separate release work.
+
+**P2-A verification (2026-12-25).** Both owner-reviewed transit releases were activated on disposable PostgreSQL 17.12. The restricted-role integration suite verified readiness, read-only Home, timezone write races, DST and midnight, assignment concurrency and replay, release switches, ranked selection, short and empty queues, and rollback. The seven Chromium checks included keyboard start, 320 px layout, axe, refresh, lost-response retry, a second tab, and the server countdown. Formatting, lint, typecheck, 93 repository tests, and the Vercel build smoke test passed. The build ran outside the Windows sandbox because esbuild could not read a workspace ancestor inside it.
 
 ---
 
@@ -706,6 +717,8 @@ The five phases in the overview are the only active planning units for the remai
 
 **Tests/evidence:** Transaction/concurrency tests and multi-tab exit/resume browser test.
 
+**P2-B verification (2026-12-25).** The current section records the boundary of the completed section sequence. Checkpoint changes lock the learner and validate the expected revision in the same transaction as the receipt. Disposable PostgreSQL verified concurrent completion, stale and unconfirmed moves, rewind from Read through Review to Learn, completed-lesson rejection, and unchanged assignment items. Chromium verified exit and back confirmations, resume after refresh, keyboard navigation, and second-tab reconciliation. Formatting, lint, typecheck, 94 repository tests, eight browser checks, and the Vercel build smoke test passed.
+
 **Stop gate:** Review state diagram and transaction boundaries before teaching behavior is added.
 
 ---
@@ -735,6 +748,8 @@ The five phases in the overview are the only active planning units for the remai
 - Leaving mid-warmup restarts the warmup section.
 
 **Tests/evidence:** Date-boundary eligibility tests, re-queue transaction test, browser flow.
+
+**P2-C verification (2026-12-25).** Warmup uses the two preceding calendar dates of the assigned lesson in the stored timezone. The Monday DST fixture included Saturday and excluded Friday. PostgreSQL also verified learned and Already Known eligibility, duplicate history, immutable warmup references, rollback, matching and conflicting retries, and one re-queue effect per character after rewind. In an unranked transit queue, both manually re-queued characters filled the first two slots of the next assignment and their boosts were consumed. Chromium verified keyboard reveal and manual audio, 320 px layout and axe, in-section restart after exit, and a lost-response retry.
 
 **Stop gate:** Confirm re-queue placement feels “near the front” with representative queues.
 
@@ -1124,6 +1139,7 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S03 | Done | [Closeout review](docs/reviews/s03-closeout.md); [verification](docs/evidence/s03/verification.md); [ADR-015](docs/decisions/015-s03-font-delivery.md) | Next permitted action is the S04 contract pass with separate authorization |
 | S04 | Done | [Closeout review](docs/reviews/s04-closeout.md); [verification](docs/evidence/s04/verification.md); [ADR-016](docs/decisions/016-s04-curriculum-publication.md); [ADR-017](docs/decisions/017-s04-pronunciation-delivery.md) | Next permitted action is the S05 contract pass with separate authorization. Wider curriculum production needs its own decision |
 | P1 | Done | Gate C passed on local Clerk and disposable PostgreSQL for both reviewed tracks. The flow covered interrupted setup, deterministic placement, eligible ranking, lost-response confirmation retry, second-tab routing, and protected Home. Database tests verified atomic rollback and immutable track and placement. | Shared rollout needs migrations 0007–0010, an active reviewed release, and signed webhook configuration with rate limiting. Traditional launch readiness is pending. |
+| P2 | Done | P2-A through P2-C passed locally. Both reviewed transit releases were activated on disposable PostgreSQL 17.12. Formatting, lint, typecheck, 95 repository tests, nine Chromium checks with the Clerk/API fixtures, and the Vercel build smoke test passed. | Shared rollout requires separate authorization and [receipt cleanup ownership](docs/decisions/011-s02-operation-idempotency.md). P3 owns teaching and the rest of the lesson mechanics. Settings owns later timezone edits. |
 | S05 | Not started | — | — |
 | S06 | Not started | — | — |
 | S07 | Not started | — | — |

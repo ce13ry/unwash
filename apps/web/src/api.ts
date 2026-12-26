@@ -30,7 +30,10 @@ export type PreferenceCommand = PreferenceChoice & {
 };
 
 export class AccountRequestError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly appCode?: string,
+  ) {
     super('The account request failed.');
   }
 }
@@ -60,24 +63,49 @@ export async function requestAccountProcedure<Result>(
     | 'savePlan'
     | 'rankMilestones'
     | 'confirmOnboarding'
-    | 'getReadiness',
+    | 'getReadiness'
+    | 'getDashboard'
+    | 'setInitialTimezone'
+    | 'getToday'
+    | 'getSession'
+    | 'moveCheckpoint',
   command?: object,
   signal?: AbortSignal,
 ): Promise<Result> {
   const token = await getToken();
   if (!token) throw new AccountRequestError(401);
 
-  const router = procedure === 'getReadiness' ? 'home' : 'onboarding';
-  const response = await fetch('/api/trpc/' + router + '.' + procedure, {
-    headers: {
-      authorization: 'Bearer ' + token,
-      ...(command ? { 'content-type': 'application/json' } : {}),
+  const router = ['getToday', 'getSession', 'moveCheckpoint'].includes(
+    procedure,
+  )
+    ? 'lesson'
+    : ['getReadiness', 'getDashboard', 'setInitialTimezone'].includes(procedure)
+      ? 'home'
+      : 'onboarding';
+  const query = procedure === 'getSession';
+  const path = '/api/trpc/' + router + '.' + procedure;
+  const response = await fetch(
+    query
+      ? path + '?' + new URLSearchParams({ input: JSON.stringify(command) })
+      : path,
+    {
+      headers: {
+        authorization: 'Bearer ' + token,
+        ...(command && !query ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(command && !query
+        ? { method: 'POST', body: JSON.stringify(command) }
+        : {}),
+      ...(signal ? { signal } : {}),
+      cache: 'no-store',
     },
-    ...(command ? { method: 'POST', body: JSON.stringify(command) } : {}),
-    ...(signal ? { signal } : {}),
-    cache: 'no-store',
-  });
-  if (!response.ok) throw new AccountRequestError(response.status);
+  );
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as {
+      error?: { data?: { appCode?: string } };
+    } | null;
+    throw new AccountRequestError(response.status, body?.error?.data?.appCode);
+  }
   const body = (await response.json()) as { result: { data: Result } };
   return body.result.data;
 }

@@ -1,8 +1,10 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   check,
   boolean,
   customType,
+  date,
   foreignKey,
   index,
   jsonb,
@@ -18,6 +20,166 @@ import { v7 } from 'uuid';
 
 const unwash = pgSchema('unwash');
 const instant = (name: string) => timestamp(name, { withTimezone: true });
+
+export const lessonInstances = unwash
+  .table(
+    'lesson_instances',
+    {
+      id: uuid('id').primaryKey(),
+      userId: uuid('user_id').notNull(),
+      localDate: date('local_date').notNull(),
+      timezone: text('timezone').notNull(),
+      trackId: uuid('track_id').notNull(),
+      releaseId: uuid('release_id').notNull(),
+      assignedAt: instant('assigned_at').notNull(),
+      completedAt: instant('completed_at'),
+      currentSection: text('current_section', {
+        enum: ['warmup', 'learn', 'review', 'read'],
+      }),
+      checkpointRevision: uuid('checkpoint_revision'),
+    },
+    (t) => [
+      unique('lesson_instances_user_id_local_date_key').on(
+        t.userId,
+        t.localDate,
+      ),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'lesson_instances_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId, t.releaseId],
+        foreignColumns: [curriculumReleases.trackId, curriculumReleases.id],
+        name: 'lesson_instances_track_id_release_id_fkey',
+      }),
+      check(
+        'lesson_instances_completed_at_check',
+        sql`${t.completedAt} >= ${t.assignedAt}`,
+      ),
+      check(
+        'lesson_instances_checkpoint_check',
+        sql`
+      (${t.currentSection} is null and ${t.checkpointRevision} is null)
+      or (${t.currentSection} is not null and ${t.currentSection} in ('warmup', 'learn', 'review', 'read')
+        and uuid_extract_version(${t.checkpointRevision}) is not distinct from 7)
+    `,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const lessonItems = unwash
+  .table(
+    'lesson_items',
+    {
+      lessonId: uuid('lesson_id').notNull(),
+      position: smallint('position').notNull(),
+      characterId: text('character_id').notNull(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.lessonId, t.position] }),
+      unique('lesson_items_lesson_id_character_id_key').on(
+        t.lessonId,
+        t.characterId,
+      ),
+      foreignKey({
+        columns: [t.lessonId],
+        foreignColumns: [lessonInstances.id],
+        name: 'lesson_items_lesson_id_fkey',
+      }).onDelete('cascade'),
+      check('lesson_items_position_check', sql`${t.position} between 1 and 10`),
+    ],
+  )
+  .enableRLS();
+
+export const userCharacters = unwash
+  .table(
+    'user_characters',
+    {
+      userId: uuid('user_id').notNull(),
+      trackId: uuid('track_id').notNull(),
+      characterId: text('character_id').notNull(),
+      state: text('state', {
+        enum: ['queued', 'assigned', 'learned'],
+      }).notNull(),
+      queuePriority: smallint('queue_priority').notNull(),
+    },
+    (t) => [
+      primaryKey({ columns: [t.userId, t.trackId, t.characterId] }),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'user_characters_user_id_fkey',
+      }).onDelete('cascade'),
+      foreignKey({
+        columns: [t.trackId],
+        foreignColumns: [tracks.id],
+        name: 'user_characters_track_id_fkey',
+      }),
+      check(
+        'user_characters_state_check',
+        sql`${t.state} in ('queued', 'assigned', 'learned')`,
+      ),
+      check(
+        'user_characters_queue_priority_check',
+        sql`${t.queuePriority} between 0 and 1`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const learningEvents = unwash
+  .table(
+    'learning_events',
+    {
+      id: bigint('id', { mode: 'bigint' })
+        .primaryKey()
+        .generatedAlwaysAsIdentity(),
+      lessonId: uuid('lesson_id').notNull(),
+      characterId: text('character_id').notNull(),
+      kind: text('kind').notNull(),
+      occurredAt: instant('occurred_at').notNull().defaultNow(),
+    },
+    (t) => [
+      unique('learning_events_lesson_id_character_id_kind_key').on(
+        t.lessonId,
+        t.characterId,
+        t.kind,
+      ),
+      foreignKey({
+        columns: [t.lessonId],
+        foreignColumns: [lessonInstances.id],
+        name: 'learning_events_lesson_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'learning_events_kind_check',
+        sql`${t.kind} in ('character_assigned', 'character_learned', 'marked_already_known', 'character_requeued')`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const lessonWarmups = unwash
+  .table(
+    'lesson_warmups',
+    {
+      lessonId: uuid('lesson_id').primaryKey(),
+      items: jsonb('items').notNull(),
+    },
+    (t) => [
+      foreignKey({
+        columns: [t.lessonId],
+        foreignColumns: [lessonInstances.id],
+        name: 'lesson_warmups_lesson_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'lesson_warmups_items_check',
+        sql`jsonb_typeof(${t.items}) = 'array'`,
+      ),
+    ],
+  )
+  .enableRLS();
 const productId = () =>
   uuid('id')
     .primaryKey()

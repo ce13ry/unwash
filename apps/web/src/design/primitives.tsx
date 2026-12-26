@@ -1,13 +1,13 @@
 import {
   Fragment,
   useId,
-  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import './tokens.css';
 import './primitives.css';
 
-type ButtonProps = ComponentPropsWithoutRef<'button'> & {
+type ButtonProps = ComponentPropsWithRef<'button'> & {
   variant?: 'primary' | 'secondary' | 'positive' | 'missed';
 };
 

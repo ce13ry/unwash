@@ -29,7 +29,7 @@ export function isLearningReady(
   return status === 'completed' && started !== null && locked !== null;
 }
 
-export async function getLearningReadiness(
+export async function loadLearningAccount(
   database: NodePgDatabase,
   userId: string,
 ) {
@@ -43,6 +43,10 @@ export async function getLearningReadiness(
       start: start.label,
       target: target.label,
       pace: learningProfiles.dailyBundleSize,
+      timezone: users.timezone,
+      trackId: learningProfiles.trackId,
+      startOrdinal: learningProfiles.startLevelOrdinal,
+      targetOrdinal: learningProfiles.targetLevelOrdinal,
     })
     .from(users)
     .leftJoin(learningProfiles, eq(learningProfiles.userId, users.id))
@@ -69,6 +73,9 @@ export async function getLearningReadiness(
     !record.start ||
     !record.target ||
     !record.pace ||
+    !record.trackId ||
+    !record.startOrdinal ||
+    !record.targetOrdinal ||
     (record.track !== 'mandarin-simplified' &&
       record.track !== 'mandarin-traditional')
   ) {
@@ -80,8 +87,45 @@ export async function getLearningReadiness(
     start: startLabel,
     target: targetLabel,
     pace,
+    trackId,
+    startOrdinal,
+    targetOrdinal,
+    timezone,
   } = record;
-  return { track, pronunciation, start: startLabel, target: targetLabel, pace };
+  return {
+    profile: {
+      track,
+      pronunciation,
+      start: startLabel,
+      target: targetLabel,
+      pace,
+    },
+    trackId,
+    startOrdinal,
+    targetOrdinal,
+    timezone,
+    startedAt: record.started!,
+  };
+}
+
+export async function getLearningReadiness(
+  database: NodePgDatabase,
+  userId: string,
+) {
+  return (await loadLearningAccount(database, userId)).profile;
+}
+
+export async function lockLearningAccount(
+  database: NodePgDatabase,
+  userId: string,
+) {
+  const [user] = await database
+    .select({ id: users.id })
+    .from(users)
+    .where(activeUser(userId))
+    .for('no key update');
+  if (!user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+  return loadLearningAccount(database, userId);
 }
 
 export async function confirmOnboarding(
