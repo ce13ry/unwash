@@ -13,7 +13,7 @@ The project owner approved these limits on 2026-12-26:
 
 ## Launch content
 
-The live release is now [`hsk-1-6-v1`](hsk-1-6-v1-review.md). This section records the original candidate, `mandarin-simplified` / `s04-transit-v1`. Its manifest still has the intent `fixture`.
+The live release is now [`hsk-1-6-v2`](hsk-1-6-v2-review.md). This section records the original candidate, `mandarin-simplified` / `s04-transit-v1`. Its manifest still has the intent `fixture`.
 
 | Check | Result |
 | --- | --- |

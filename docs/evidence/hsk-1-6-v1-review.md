@@ -1,6 +1,6 @@
 # HSK 1–6 release: agent review
 
-**Status:** Live on the hosted site since 2026-12-27. The AI agent reviewed it, as the project owner directed. Nobody has listened to most of the recordings, and no fluent speaker has checked the text. The owner decided on 2026-12-27 that the recordings need no human review. Simplified Mandarin only.
+**Status:** Published on 2026-12-27 and replaced the same day by [`hsk-1-6-v2`](hsk-1-6-v2-review.md), which keeps this content and adds closing passages. The AI agent reviewed it, as the project owner directed. Nobody has listened to most of the recordings, and no fluent speaker has checked the text. The owner decided on 2026-12-27 that the recordings need no human review. Simplified Mandarin only.
 
 - Release: `mandarin-simplified` / `hsk-1-6-v1`, built on `transit-v2`
 - Candidate SHA-256: `05853b7c6e21755282ea223f04432dead96b0ed04a6624d3f1aa2d87f4b178eb`
@@ -46,8 +46,6 @@ Completed on 2026-12-27:
 - [x] Took an encrypted backup of the shared database.
 - [x] Published `transit-v2`, then `hsk-1-6-v1`. The health check returned 200 afterwards.
 
-Still to do:
-
-- [ ] Take a new account through placement and a first lesson on the live site.
+The remaining live-site test is listed in the [version 2 review](hsk-1-6-v2-review.md#publication).
 
 The release can no longer be edited. Content fixes need a new version and release ID. To go back to `transit-v2`, run the publish command with `--undo`.
