@@ -560,12 +560,27 @@ body {
 }
 
 .home-settings {
+  /* The icon itself lines up with the edge of the cards below. */
+  justify-content: flex-end;
+  padding-inline: 0;
   border-color: transparent;
-  font-size: 1.375rem;
-  line-height: 1;
+  background: transparent;
+}
+
+.gear-icon {
+  flex: none;
+  block-size: 1.5rem;
+}
+
+.home-progress-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-8);
 }
 
 .home-plan {
+  margin: 0;
   color: var(--text-muted);
   font-size: 0.875rem;
 }
@@ -582,9 +597,34 @@ body {
 }
 
 .home-feature-links .design-button {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  /* Matches the Home cards so the content lines up with those above. */
+  padding: var(--space-16);
+  text-align: start;
   min-block-size: 5rem;
   border-color: var(--border-subtle);
   border-radius: var(--radius-card);
+}
+
+@media (min-width: 40rem) {
+  .home-feature-links .phone-break {
+    display: none;
+  }
+}
+
+.flashcard-stack-icon {
+  flex: none;
+  block-size: 1.5rem;
+  fill: currentColor;
+  stroke: var(--design-button-background);
+  stroke-width: 1.25;
+  transition: stroke var(--motion-duration) var(--motion-easing);
+}
+
+.design-button:not(:disabled):is(:hover, :active) .flashcard-stack-icon {
+  stroke: var(--design-button-hover);
 }
 
 .home-week {
@@ -840,11 +880,52 @@ body {
 
 .account-bar {
   display: flex;
+  min-block-size: var(--touch-target);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
   color: var(--text-muted);
   font-weight: 650;
+}
+
+.sign-out {
+  display: grid;
+  gap: var(--space-8);
+  max-inline-size: 36rem;
+  padding-block-start: var(--space-12);
+}
+
+.confirm-dialog {
+  inline-size: min(22rem, 100% - 2 * var(--space-16));
+  max-block-size: calc(100dvh - 2 * var(--space-16));
+  margin: auto;
+  padding: var(--space-24);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  color: var(--text-charcoal);
+}
+
+.confirm-dialog[open] {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(40 41 35 / 50%);
+}
+
+.confirm-dialog :is(h2, p) {
+  margin: 0;
+}
+
+.confirm-dialog h2 {
+  font-size: 1.25rem;
+}
+
+.confirm-dialog p {
+  margin-block-end: var(--space-4);
+  color: var(--text-muted);
 }
 
 .account-sign-in {

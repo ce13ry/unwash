@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { acceptDialog, cancelDialog } from './confirm-dialog.mjs';
 
 async function signIn(page, subject, onComplete) {
   await page.setViewportSize({ width: 320, height: 900 });
@@ -59,11 +60,11 @@ test('Sunday reviews the week once and keeps its report', async ({
       page.getByRole('button', { name: /Missed|Got it/ }),
     ).toHaveCount(0);
     if (card === 1) {
-      page.once('dialog', (dialog) => dialog.dismiss());
       await sendBack.press('Enter');
+      await cancelDialog(page);
       await expect(sendBack).toBeVisible();
-      page.once('dialog', (dialog) => dialog.accept());
       await sendBack.press('Enter');
+      await acceptDialog(page);
       await expect(
         page.getByRole('button', { name: 'Will be sent back · Undo' }),
       ).toBeFocused();

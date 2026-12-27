@@ -99,9 +99,7 @@ test('starts with HSK 5 situations and moves up to HSK 6 after the character che
   await button('Continue to milestones').click();
   await button('Save learning plan').click();
   await button('Confirm and finish setup').click();
-  await expect(
-    page.getByText('HSK 6 to HSK 6 · 5 new characters per day'),
-  ).toBeVisible();
+  await expect(page.getByText('HSK 6 to HSK 6', { exact: true })).toBeVisible();
   await expect(
     page.getByRole('progressbar', { name: 'Characters learned' }),
   ).toHaveAttribute('aria-valuetext', '0 / 413 characters learned');

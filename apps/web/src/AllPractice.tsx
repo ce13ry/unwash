@@ -4,9 +4,11 @@ import {
   type PronunciationSystem,
   type Track,
 } from './api';
+import { sendBackQuestion } from './confirm-send-back';
 import { Button } from './design/primitives';
 import { nextCard, removeCard, startCycle } from './practice-cycle';
 import { RevealCard, type ReviewCard } from './RevealCard';
+import { useConfirm } from './use-confirm';
 
 type Deck = {
   cards: ReviewCard[];
@@ -21,12 +23,10 @@ export function AllPractice({
 }: {
   getToken: () => Promise<string | null>;
   onExit: () => void;
-  /** Resolves to true once the character has left the learned library. */
-  onSendBack: (card: {
-    characterId: string;
-    glyph: string;
-  }) => Promise<boolean>;
+  /** Resolves once the character has left the learned library. */
+  onSendBack: (card: { characterId: string }) => Promise<void>;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [deck, setDeck] = useState<Deck | null>(null);
   const [cycle, setCycle] = useState(() => startCycle([], Math.random));
   const [revealed, setRevealed] = useState(false);
@@ -78,10 +78,11 @@ export function AllPractice({
   }
 
   async function sendBack(current: ReviewCard) {
+    if (!(await confirm(sendBackQuestion(current.glyph)))) return;
     setBusy(true);
     setMessage(null);
     try {
-      if (!(await onSendBack(current))) return;
+      await onSendBack(current);
       advance(removeCard(cycle, Math.random));
       setMessage({
         role: 'status',
@@ -104,6 +105,7 @@ export function AllPractice({
           All Flashcards practice
         </h2>
       </div>
+      {dialog}
       {card && deck ? (
         <div className="review-card">
           <RevealCard

@@ -449,6 +449,8 @@ test('protects Home, retries final confirmation, and sends a second tab to the c
           json: { result: { data: { completed: true } } },
         });
       }
+    } else if (procedure === 'settings.get') {
+      await route.abort();
     } else {
       expect(procedure).toBe('home.getDashboard');
       expect(completed).toBe(true);
@@ -505,9 +507,10 @@ test('protects Home, retries final confirmation, and sends a second tab to the c
     other.getByRole('button', { name: 'Confirm and finish setup' }),
   ).toHaveCount(0);
   await page.reload();
-  await expect(
-    page.getByText('HSK 1 to HSK 2 · 7 new characters per day'),
-  ).toBeVisible();
+  await expect(page.getByText('HSK 1 to HSK 2', { exact: true })).toBeVisible();
+  // Signing out works even when the settings cannot load.
+  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(
     other.getByRole('button', { name: 'Sign in fixture' }),

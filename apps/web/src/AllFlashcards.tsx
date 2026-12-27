@@ -7,8 +7,9 @@ import {
   type Track,
 } from './api';
 import { AllPractice } from './AllPractice';
-import { confirmSendBack } from './confirm-send-back';
+import { sendBackQuestion } from './confirm-send-back';
 import { Button, CharacterDisplay, Pronunciation } from './design/primitives';
+import { useConfirm } from './use-confirm';
 import { usePronunciation } from './use-pronunciation';
 
 type Reading = Record<PronunciationSystem, string>;
@@ -94,6 +95,7 @@ export function AllFlashcards({
   getToken: () => Promise<string | null>;
   onExit: () => void;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [practicing, setPracticing] = useState(false);
   const [sort, setSort] = useState('recent');
   const [milestoneId, setMilestoneId] = useState('');
@@ -186,14 +188,7 @@ export function AllFlashcards({
     }
   }
 
-  async function sendBack({
-    characterId,
-    glyph,
-  }: {
-    characterId: string;
-    glyph: string;
-  }) {
-    if (!confirmSendBack(glyph)) return false;
+  async function sendBack({ characterId }: { characterId: string }) {
     const operationId = operations.current.get(characterId) ?? v7();
     operations.current.set(characterId, operationId);
     try {
@@ -212,14 +207,14 @@ export function AllFlashcards({
         throw error;
     }
     operations.current.delete(characterId);
-    return true;
   }
 
   async function sendBackFromList(item: LibraryItem) {
+    if (!(await confirm(sendBackQuestion(item.glyph)))) return;
     setBusy(true);
     setMessage(null);
     try {
-      if (!(await sendBack(item))) return;
+      await sendBack(item);
       setLibrary(
         (current) =>
           current && {
@@ -256,9 +251,8 @@ export function AllFlashcards({
           sentBack.current = false;
         }}
         onSendBack={async (card) => {
-          const done = await sendBack(card);
-          sentBack.current ||= done;
-          return done;
+          await sendBack(card);
+          sentBack.current = true;
         }}
       />
     );
@@ -279,6 +273,7 @@ export function AllFlashcards({
           All Flashcards
         </h2>
       </div>
+      {dialog}
       {library && library.learned === 0 ? (
         <p role="status">
           Characters you learn will appear here. Finish a lesson to add your
