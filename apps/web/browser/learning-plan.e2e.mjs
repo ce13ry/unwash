@@ -349,10 +349,10 @@ test('reaches the top of a long list', async ({ page }) => {
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(from.x, 10, { steps: 10 });
-  const first = handleFor(page, 'Read text number 1');
-  await expect(first).toBeInViewport({ timeout: 15_000 });
-  const to = await centerOf(first);
-  await page.mouse.move(from.x, to.y - 10, { steps: 5 });
+  // Held above the list, the milestone takes the first position.
+  await expect
+    .poll(() => page.evaluate(() => globalThis.scrollY), { timeout: 15_000 })
+    .toBe(0);
   await expect(statusWith(page, 'Over position 1 of 13')).toBeAttached();
   await page.mouse.up();
   await expectOrder(page, [

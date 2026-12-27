@@ -642,9 +642,7 @@ body {
   inset: 0;
 }
 
-.activity-month-nav,
-.settings-ranking li,
-.settings-ranking li > div {
+.activity-month-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -724,20 +722,6 @@ body {
 
 .learning-settings form > button {
   justify-self: start;
-}
-
-.settings-ranking {
-  padding-inline-start: 1.5rem;
-}
-
-.settings-ranking li {
-  display: list-item;
-  margin-block: 0.5rem;
-}
-
-.settings-ranking li > div {
-  display: inline-flex;
-  margin-inline-start: 0.5rem;
 }
 
 .home-next-milestone {
@@ -912,7 +896,8 @@ body {
   gap: var(--space-4);
 }
 
-.plan-choices select {
+.plan-choices select,
+.learning-settings select {
   min-block-size: var(--touch-target);
   max-inline-size: 100%;
   padding: var(--space-8);

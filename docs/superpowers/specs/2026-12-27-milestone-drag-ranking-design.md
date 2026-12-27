@@ -16,7 +16,6 @@ Ranking milestones with **Move up** and **Move down** is unintuitive and slow. T
 
 - Changing how ranking affects lessons, or how it is stored.
 - Changing the order of rankings that learners have already saved.
-- Adding a milestone-order screen to Settings. The API supports it, but the web app has no screen for it.
 
 ## Behavior
 
@@ -53,7 +52,9 @@ For the dragging itself, use `@dnd-kit/core` and `@dnd-kit/sortable`. They handl
 
 ## Where the change lands
 
-- `apps/web/src/RankMilestones.tsx`: the ranking component, moved out of `LearningPlan.tsx`.
+- `apps/web/src/MilestoneOrder.tsx`: the draggable list, shared by onboarding and Settings. The first release changed onboarding only, because this design wrongly said Settings had no milestone order.
+- `apps/web/src/RankMilestones.tsx`: the onboarding step, moved out of `LearningPlan.tsx`.
+- `apps/web/src/LearningSettings.tsx`: the **Milestone order** section.
 - `apps/web/src/styles.css`: the `.plan-rank` styles.
 - `apps/web/package.json` and the lockfile: the two packages.
 - `apps/api/src/learning-plan.ts`: the starting order in `getPlan`.
