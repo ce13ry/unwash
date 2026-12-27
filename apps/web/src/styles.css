@@ -963,12 +963,14 @@ body {
   }
 }
 
+/* For screen readers only. The list already shows the new order. */
 .plan-announcement {
-  margin: 0;
-}
-
-.plan-announcement:empty {
   position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .library-filters {

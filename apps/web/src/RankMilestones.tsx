@@ -33,18 +33,22 @@ export function RankMilestones({
   eligible,
   ranking,
   saving,
+  dragging,
+  onDraggingChange,
   onSubmit,
 }: {
   eligible: Milestone[];
   ranking: string[] | null;
   saving: boolean;
+  dragging: boolean;
+  onDraggingChange: (dragging: boolean) => void;
   onSubmit: (ranking: string[]) => void;
 }) {
   const goals = new Map(eligible.map(({ id, goal }) => [id, goal]));
   const [order, setOrder] = useState(ranking ?? Array.from(goals.keys()));
-  const [dragging, setDragging] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const usedControl = useRef<HTMLElement>(null);
+  const justPickedUp = useRef(false);
   const sensors = useSensors(
     // A tap or a small slip on the handle is not a drag.
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -73,7 +77,7 @@ export function RankMilestones({
   }
 
   function drop({ active, over, activatorEvent }: DragEndEvent) {
-    setDragging(false);
+    onDraggingChange(false);
     if (!over) return;
     const { target } = activatorEvent;
     move(
@@ -84,9 +88,18 @@ export function RankMilestones({
   }
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up. ${describe(active.id, 'At')}`,
-    onDragOver: ({ active, over }) =>
-      over ? describe(active.id, 'Over', over.id) : undefined,
+    onDragStart: ({ active }) => {
+      justPickedUp.current = true;
+      return `Picked up. ${describe(active.id, 'At')}`;
+    },
+    onDragOver: ({ active, over }) => {
+      // The first update repeats the starting position over the pickup message.
+      const repeatsPickup = justPickedUp.current && over?.id === active.id;
+      justPickedUp.current = false;
+      return over && !repeatsPickup
+        ? describe(active.id, 'Over', over.id)
+        : undefined;
+    },
     onDragEnd: ({ active, over }) =>
       describe(active.id, 'Moved to', (over ?? active).id),
     onDragCancel: ({ active }) => describe(active.id, 'Returned to'),
@@ -107,11 +120,11 @@ export function RankMilestones({
               screenReaderInstructions: instructions,
             }}
             onDragStart={() => {
-              setDragging(true);
+              onDraggingChange(true);
               setAnnouncement('');
             }}
             onDragEnd={drop}
-            onDragCancel={() => setDragging(false)}
+            onDragCancel={() => onDraggingChange(false)}
           >
             <SortableContext
               items={order}

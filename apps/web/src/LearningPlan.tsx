@@ -49,6 +49,7 @@ export function LearningPlan({
   const [view, setView] = useState<View>('choices');
   const [reload, setReload] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [issue, setIssue] = useState<string | null>(null);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const inFlight = useRef(false);
@@ -205,11 +206,13 @@ export function LearningPlan({
             eligible={plan.eligible}
             ranking={plan.ranking}
             saving={saving}
+            dragging={dragging}
+            onDraggingChange={setDragging}
             onSubmit={(ranking) => void submit({ ranking })}
           />
           <Button
             variant="secondary"
-            disabled={saving}
+            disabled={saving || dragging}
             onClick={() => setView('choices')}
           >
             Edit target and pace

@@ -272,18 +272,22 @@ test('cancels a keyboard move and blocks saving until it ends', async ({
   await openRanking(page);
   const handle = handleFor(page, 'Read a family message');
   const save = page.getByRole('button', { name: 'Save learning plan' });
+  const edit = page.getByRole('button', { name: 'Edit target and pace' });
   const positions = page.getByLabel(/^Position of /);
   await handle.focus();
   await page.keyboard.press('Space');
-  await expect(statusWith(page, 'position 2 of 3')).toBeAttached();
+  await expect(save).toBeDisabled();
+  await expect(edit).toBeDisabled();
   await page.keyboard.press('ArrowUp');
   await expect(statusWith(page, 'Over position 1 of 3')).toBeAttached();
-  await expect(save).toBeDisabled();
+  await page.keyboard.press('ArrowDown');
+  await expect(statusWith(page, 'Over position 2 of 3')).toBeAttached();
   for (const position of await positions.all())
     await expect(position).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(statusWith(page, 'Returned to position 2 of 3')).toBeAttached();
   await expect(save).toBeEnabled();
+  await expect(edit).toBeEnabled();
   for (const position of await positions.all())
     await expect(position).toBeEnabled();
   await expect(handle).toBeFocused();
@@ -291,6 +295,39 @@ test('cancels a keyboard move and blocks saving until it ends', async ({
     page,
     threeMilestones.map(({ goal }) => goal),
   );
+});
+
+test('confirms a keyboard pickup to screen readers', async ({ page }) => {
+  await openRanking(page);
+  await handleFor(page, 'Read a family message').focus();
+  await page.keyboard.press('Space');
+  await expect(
+    page.getByRole('button', { name: 'Save learning plan' }),
+  ).toBeDisabled();
+  // The pickup message must outlast the library's first position update.
+  await page.waitForTimeout(300);
+  await expect(statusWith(page, 'Picked up.')).toBeAttached();
+});
+
+test('keeps the row under the pointer after a position menu move', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await openRanking(page);
+  await page.getByLabel('Position of Read a station sign').selectOption('2');
+  await page.evaluate(() =>
+    globalThis.scrollTo(0, globalThis.document.body.scrollHeight),
+  );
+  const height = () =>
+    page.evaluate(() => globalThis.document.documentElement.scrollHeight);
+  const before = await height();
+  const handle = handleFor(page, 'Read a menu');
+  await handle.focus();
+  await page.keyboard.press('Space');
+  await expect(
+    page.getByRole('button', { name: 'Save learning plan' }),
+  ).toBeDisabled();
+  expect(await height()).toBe(before);
 });
 
 test('ignores a tap on a handle', async ({ page }) => {
