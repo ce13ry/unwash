@@ -5,6 +5,26 @@ body {
   text-size-adjust: 100%;
 }
 
+.status-bar-backing {
+  display: none;
+}
+
+/*
+ * iOS 26 blurs the top of an installed app unless a solid, full-width fixed
+ * element touches the top edge. It ignores very thin ones, so keep the minimum.
+ */
+@media (display-mode: standalone) {
+  .status-bar-backing {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 2;
+    display: block;
+    block-size: max(var(--safe-top), 12px);
+    background: var(--surface-paper);
+  }
+}
+
 .learning-home,
 .lesson-session {
   display: grid;
