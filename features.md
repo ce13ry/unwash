@@ -88,7 +88,7 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 * Missed day: dashed outline with `×`.
 * Current day: highlighted pill.
 * Weekly review day (Sunday): star icon (`★`).
-* Tapping expands to an activity-only calendar that can move through previous weeks and months and shows total days learned since starting. It does not expose character-level history for individual dates in the MVP.
+* The **Activity history** button opens an activity-only calendar that can move through previous weeks and months and shows total days learned since starting. It does not expose character-level history for individual dates in the MVP.
 * Past Sunday entries provide access to their saved weekly performance sheets.
 
 
