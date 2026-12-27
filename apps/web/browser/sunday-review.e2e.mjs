@@ -116,9 +116,16 @@ test('an empty Sunday points to All Flashcards', async ({ page }, info) => {
   await page
     .locator('.lesson-session')
     .screenshot({ path: info.outputPath('sunday-empty.png') });
-  await page
-    .getByRole('button', { name: 'Go to All Flashcards' })
-    .press('Enter');
+  const goToAll = page.getByRole('button', { name: 'Go to All Flashcards' });
+  await page.setViewportSize({ width: 393, height: 852 });
+  const { bottom, height } = await goToAll.evaluate((element) => ({
+    bottom: element.getBoundingClientRect().bottom,
+    height: globalThis.innerHeight,
+  }));
+  expect(height - bottom).toBeGreaterThanOrEqual(0);
+  expect(height - bottom).toBeLessThanOrEqual(24);
+  await page.screenshot({ path: info.outputPath('sunday-empty-phone.png') });
+  await goToAll.press('Enter');
   await expect(
     page.getByRole('heading', { name: 'All Flashcards' }),
   ).toBeFocused();

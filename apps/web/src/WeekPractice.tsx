@@ -216,7 +216,9 @@ export function WeekPractice({
   }
 
   return (
-    <div className="lesson-session lesson-session--study">
+    <div
+      className={`lesson-session lesson-session--study${deck?.action === 'empty' ? ' bottom-action' : ''}`}
+    >
       <div className="lesson-title">
         <Button
           variant="secondary"

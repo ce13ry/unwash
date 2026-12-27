@@ -111,7 +111,9 @@ export function SundayReview({
   }
 
   return (
-    <div className="lesson-session lesson-session--study">
+    <div
+      className={`lesson-session lesson-session--study${opened?.action === 'empty' ? ' bottom-action' : ''}`}
+    >
       <div className="lesson-title">
         <Button
           variant="secondary"
