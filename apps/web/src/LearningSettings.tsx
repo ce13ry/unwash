@@ -3,12 +3,12 @@ import { v7 } from 'uuid';
 import { AccountRequestError, requestAccountProcedure } from './api';
 import { Credits } from './Credits';
 import { Button } from './design/primitives';
+import { MilestoneOrder, type Milestone } from './MilestoneOrder';
 
 type TimezoneSettings = {
   timezone: string | null;
   pending: { timezone: string; effectiveAt: string } | null;
 };
-type Milestone = { id: string; goal: string };
 type Settings = TimezoneSettings & {
   pace: number;
   ranking: {
@@ -56,6 +56,7 @@ export function LearningSettings({
   const [timezone, setTimezone] = useState('');
   const [attempt, reload] = useState(0);
   const [saving, setSaving] = useState<Save['procedure'] | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [issue, setIssue] = useState('');
   const [notice, setNotice] = useState('');
   const [loadFailed, setLoadFailed] = useState(false);
@@ -166,20 +167,14 @@ export function LearningSettings({
     }
   }
 
-  function move(index: number, offset: number) {
-    const next = [...milestones];
-    const target = index + offset;
-    [next[index], next[target]] = [next[target]!, next[index]!];
-    setMilestones(next);
-    setNotice(`${next[target]!.goal} moved to position ${target + 1}.`);
-  }
-
   const orderChanged =
     settings?.ranking?.hasNewMilestones ||
     milestones.some(
       ({ id }, index) => id !== settings?.ranking?.milestones[index]?.id,
     );
   const pending = settings?.pending;
+  // Leaving or saving waits until a picked-up milestone is dropped.
+  const busy = saving !== null || dragging;
   return (
     <section
       className="learning-home learning-settings"
@@ -189,7 +184,7 @@ export function LearningSettings({
         <h2 id="settings-title" ref={heading} tabIndex={-1}>
           Settings
         </h2>
-        <Button variant="secondary" onClick={onExit} disabled={saving !== null}>
+        <Button variant="secondary" onClick={onExit} disabled={busy}>
           Back to Home
         </Button>
       </div>
@@ -220,17 +215,14 @@ export function LearningSettings({
               id="settings-pace"
               value={pace}
               onChange={(event) => setPace(Number(event.target.value))}
-              disabled={saving !== null}
+              disabled={busy}
             >
               {[5, 6, 7, 8, 9, 10].map((value) => (
                 <option key={value}>{value}</option>
               ))}
             </select>
             <p>Changes apply to future lessons.</p>
-            <Button
-              type="submit"
-              disabled={saving !== null || pace === settings.pace}
-            >
+            <Button type="submit" disabled={busy || pace === settings.pace}>
               Save lesson size
             </Button>
           </form>
@@ -256,39 +248,16 @@ export function LearningSettings({
             )}
             {settings.ranking && milestones.length ? (
               <>
-                <ol className="settings-ranking">
-                  {milestones.map(({ id, goal }, index) => (
-                    <li key={id}>
-                      <span>{goal}</span>
-                      <div>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          aria-label={`Move ${goal} up`}
-                          disabled={saving !== null || index === 0}
-                          onClick={() => move(index, -1)}
-                        >
-                          ↑
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          aria-label={`Move ${goal} down`}
-                          disabled={
-                            saving !== null || index === milestones.length - 1
-                          }
-                          onClick={() => move(index, 1)}
-                        >
-                          ↓
-                        </Button>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-                <Button
-                  type="submit"
-                  disabled={saving !== null || !orderChanged}
-                >
+                <MilestoneOrder
+                  milestones={milestones}
+                  disabled={saving !== null}
+                  onDraggingChange={setDragging}
+                  onReorder={(next) => {
+                    setMilestones(next);
+                    setNotice('');
+                  }}
+                />
+                <Button type="submit" disabled={busy || !orderChanged}>
                   Save milestone order
                 </Button>
               </>
@@ -333,7 +302,7 @@ export function LearningSettings({
                   list="settings-timezones"
                   maxLength={100}
                   required
-                  disabled={saving !== null || Boolean(pending)}
+                  disabled={busy || Boolean(pending)}
                   autoComplete="off"
                 />
                 <datalist id="settings-timezones">
@@ -344,7 +313,7 @@ export function LearningSettings({
                 <Button
                   type="submit"
                   disabled={
-                    saving !== null ||
+                    busy ||
                     Boolean(pending) ||
                     !timezone.trim() ||
                     timezone.trim() === settings.timezone
