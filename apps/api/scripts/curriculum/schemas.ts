@@ -68,9 +68,11 @@ const span = z.strictObject({
   surface: han,
   ...characterUse,
 });
+// A later reviewer can extend an approved clip to another use of its syllable.
+const addedBy = slug.optional();
 const targetUse = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('reading'), id: slug }),
-  z.strictObject({ kind: z.literal('compound'), id: slug }),
+  z.strictObject({ kind: z.literal('reading'), id: slug, addedBy }),
+  z.strictObject({ kind: z.literal('compound'), id: slug, addedBy }),
 ]);
 const placementBase = {
   id: slug,
@@ -102,7 +104,7 @@ export const releaseFilesSchema = z.strictObject({
     trackCode,
     version,
     parent: z.strictObject({ releaseId: z.uuidv7(), hash }).nullable(),
-    intent: z.enum(['fixture', 'curriculum']),
+    intent: z.enum(['fixture', 'curriculum', 'preview']),
     crosswalkVersion: slug,
     levelCodes: z.array(slug).min(1),
     sourceIds: z.array(slug).min(1),
@@ -148,6 +150,8 @@ export const releaseFilesSchema = z.strictObject({
         sense: text,
         ...pronunciation,
         audioId: hash.nullable(),
+        // Says why a reading is silent on purpose.
+        silentReason: z.enum(['neutral-tone', 'no-recording']).optional(),
         ...sourceId,
       }),
     )
@@ -186,7 +190,7 @@ export const releaseFilesSchema = z.strictObject({
         id: slug,
         text,
         level: slug,
-        purpose: z.enum(['lesson', 'placement']),
+        purpose: z.enum(['lesson', 'placement', 'milestone', 'recognition']),
         prerequisiteIds: z.array(slug),
         spans: z.array(span).min(1),
         ...sourceId,
@@ -202,6 +206,9 @@ export const releaseFilesSchema = z.strictObject({
         goal: text,
         action: text,
         characterIds: z.array(slug).min(1),
+        challenge: z
+          .strictObject({ sentenceId: slug, prompt: text, answer: text })
+          .optional(),
         ...sourceId,
       }),
     )
@@ -252,6 +259,7 @@ export const releaseFilesSchema = z.strictObject({
         z.strictObject({
           ...placementBase,
           step: z.literal('practical'),
+          level: slug.optional(),
           options: z
             .array(
               z.strictObject({
@@ -260,6 +268,11 @@ export const releaseFilesSchema = z.strictObject({
               }),
             )
             .min(2),
+        }),
+        z.strictObject({
+          ...placementBase,
+          step: z.literal('level-choice'),
+          options: z.array(z.strictObject({ id: slug, label: text })).min(2),
         }),
         z.strictObject({
           ...placementBase,

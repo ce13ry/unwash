@@ -31,6 +31,23 @@ export function readPlanContent(snapshot: unknown, track: string) {
   };
 }
 
+/** A target is above the start, unless the start is already the highest level. */
+export function targetLevels<T extends { ordinal: number }>(
+  levels: readonly T[],
+  start: T,
+) {
+  const higher = levels.filter(({ ordinal }) => ordinal > start.ordinal);
+  return higher.length ? higher : [start];
+}
+
+/**
+ * The highest level assumed known. A tested starting level counts, but HSK 1 may
+ * be a complete beginner, and a plan needs at least one level left to teach.
+ */
+export function knownThrough(start: number, target: number, tested: boolean) {
+  return tested && start > 1 && target > start ? start : start - 1;
+}
+
 export function eligibleMilestones<T extends { min: number; max: number }>(
   milestones: readonly T[],
   start: number,
@@ -39,12 +56,16 @@ export function eligibleMilestones<T extends { min: number; max: number }>(
   return milestones.filter(({ min, max }) => min >= start && max <= target);
 }
 
+/** Characters outside every ranked goal come after all of them. */
+export const milestoneRank = (ranks: ReadonlyMap<string, number>, id: string) =>
+  ranks.get(id) ?? maxRankedMilestones + 1;
+
 /** Orders new characters by ranked milestone, then sent-back priority, then teaching rank. */
 export function compareTeachingOrder(
-  milestoneRank: ReadonlyMap<string, number>,
+  ranks: ReadonlyMap<string, number>,
   queuePriority: (id: string) => number = () => 0,
 ) {
-  const rank = (id: string) => milestoneRank.get(id) ?? maxRankedMilestones + 1;
+  const rank = (id: string) => milestoneRank(ranks, id);
   return (a: { id: string; rank: number }, b: { id: string; rank: number }) =>
     rank(a.id) - rank(b.id) ||
     queuePriority(b.id) - queuePriority(a.id) ||

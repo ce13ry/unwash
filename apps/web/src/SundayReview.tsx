@@ -162,6 +162,7 @@ export function SundayReview({
             track={opened.track}
             pronunciation={opened.pronunciation}
             busy={saving || issue === 'closed'}
+            heading="h3"
             emptyText="All of this week’s characters are back in To-Learn, so there is nothing to review."
             finishLabel="See weekly report"
             onDirty={setDirty}

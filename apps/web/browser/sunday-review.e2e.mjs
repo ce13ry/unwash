@@ -51,13 +51,23 @@ test('Sunday reviews the week once and keeps its report', async ({
   for (let card = 1; card <= 3; card += 1) {
     await expect(page.getByText(`Character ${card} of 3`)).toBeVisible();
     if (card > 1) await expect(reveal).toBeFocused();
+    const size = () => page.locator('.lesson-session').boundingBox();
+    const front = await size();
     await reveal.press('Enter');
+    expect(await size()).toEqual(front);
     await expect(
       page.getByRole('button', { name: /Missed|Got it/ }),
     ).toHaveCount(0);
     if (card === 1) {
+      page.once('dialog', (dialog) => dialog.dismiss());
       await sendBack.press('Enter');
-      await expect(sendBack).toHaveAttribute('aria-pressed', 'true');
+      await expect(sendBack).toBeVisible();
+      page.once('dialog', (dialog) => dialog.accept());
+      await sendBack.press('Enter');
+      await expect(
+        page.getByRole('button', { name: 'Will be sent back · Undo' }),
+      ).toBeFocused();
+      expect(await size()).toEqual(front);
       await check(page);
       await page
         .locator('.lesson-session')

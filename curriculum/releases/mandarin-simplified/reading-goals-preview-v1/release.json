@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "01a2b513-f000-7a31-86c6-53cca3724aba",
+  "trackCode": "mandarin-simplified",
+  "version": "reading-goals-preview-v1",
+  "parent": {
+    "releaseId": "01a2b511-9a06-7530-847b-385dfcc30340",
+    "hash": "dd6eecd0a69ffdb8eac558f67073a6fa7d704b88022db37985ec21110be2d2b7"
+  },
+  "intent": "preview",
+  "crosswalkVersion": "legacy-six-levels-v1",
+  "levelCodes": ["hsk-1", "hsk-2", "hsk-3"],
+  "sourceIds": [
+    "unwash-s04-original-draft",
+    "hsk-3-2025-11",
+    "hsk-legacy-outline",
+    "hsk-3-reading-1",
+    "hsk-3-reading-2",
+    "hsk-3-reading-3",
+    "audio-cmn-syllables",
+    "audio-cmn-context",
+    "wei-gao-shtooka-hsk1",
+    "unwash-transit-v2-draft",
+    "unwash-reading-goals-preview"
+  ],
+  "files": [
+    "characters",
+    "readings",
+    "compounds",
+    "sentences",
+    "milestones",
+    "audio",
+    "placement",
+    "legacy-hsk",
+    "sources",
+    "week"
+  ]
+}

@@ -64,7 +64,6 @@ export function LessonSession({
   const [session, setSession] = useState(initial);
   const {
     lesson,
-    items,
     warmup,
     teaching,
     review,
@@ -82,7 +81,6 @@ export function LessonSession({
   const inFlight = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const current = sections.indexOf(lesson.section);
-  const studying = lesson.section !== 'warmup';
   const achievementKey = 'unwash.achievement-claim.' + lesson.id;
 
   useEffect(() => {
@@ -234,9 +232,9 @@ export function LessonSession({
     <Button
       disabled={working}
       variant="secondary"
-      className={studying ? 'lesson-home-icon' : undefined}
-      aria-label={studying ? 'Back to Home' : undefined}
-      title={studying ? 'Back to Home' : undefined}
+      className="lesson-home-icon"
+      aria-label="Back to Home"
+      title="Back to Home"
       onClick={() => {
         if (
           window.confirm(
@@ -248,26 +246,16 @@ export function LessonSession({
           onExit();
       }}
     >
-      {studying ? <span aria-hidden="true" /> : 'Back to Home'}
+      <span aria-hidden="true" />
     </Button>
   );
 
   return (
-    <div
-      className={
-        studying ? 'lesson-session lesson-session--study' : 'lesson-session'
-      }
-    >
+    <div className="lesson-session lesson-session--study">
       <div className="lesson-title">
-        {studying && exit}
+        {exit}
         <h2>Today’s Lesson</h2>
       </div>
-      {!studying && (
-        <p>
-          {items.length} new characters assigned for{' '}
-          <time dateTime={lesson.localDate}>{lesson.localDate}</time>.
-        </p>
-      )}
       <nav aria-label="Lesson sections">
         <ol className="lesson-sections">
           {sections.map((section, index) => (
@@ -293,7 +281,7 @@ export function LessonSession({
                 >
                   {sectionNames[section]}
                 </Button>
-              ) : studying && section === lesson.section ? (
+              ) : section === lesson.section ? (
                 <h3 ref={heading} tabIndex={-1}>
                   {sectionNames[section]}
                 </h3>
@@ -304,11 +292,6 @@ export function LessonSession({
           ))}
         </ol>
       </nav>
-      {!studying && (
-        <h3 ref={heading} tabIndex={-1}>
-          {sectionNames[lesson.section]}
-        </h3>
-      )}
       {lesson.section === 'warmup' ? (
         <Warmup
           key={lesson.revision}
@@ -360,7 +343,6 @@ export function LessonSession({
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}
-      {!studying && exit}
     </div>
   );
 }

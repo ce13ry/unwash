@@ -29,6 +29,12 @@ corepack pnpm --filter @unwash/api curriculum:check schema sentences.json
 
 Run `corepack pnpm --filter @unwash/api curriculum:coverage <track> <version>` to simulate new learners across level ranges, paces and Already Know choices. It fails when any lesson has fewer than three reading sentences. Pass `--minimum` to change that number.
 
+For a Simplified Mandarin release, run `corepack pnpm --filter @unwash/api curriculum:hsk-gaps <version>` to track progress against the November 2025 HSK 3.0 reading lists through HSK 6. For an exact character comparison, use the [pinned syllabus edition](hsk-3-reading-edition.json). Run `python curriculum/extract-hsk-reading.py <official-pdf> <local-json>` with `pypdf` installed, then pass the local file to `curriculum:hsk-gaps` with `--reference <local-json> --json`. Keep the extracted inventory outside the repository.
+
+Preview releases use `intent: "preview"` and run through the [local scenario picker](../docs/runbooks/p5-hand-testing.md#try-sample-reading-goals-locally). The publication command rejects these releases. Record fluent review for draft readings, pronunciation clips and original passages before preparing a publishable successor.
+
+The `hsk-1-6-v1` release combines the syllabus inventory, CC-CEDICT, Tatoeba sentences and two sets of recordings. Its files are generated, one record per line. Change the `hsk-*.ts` scripts and rebuild instead of editing the JSON. See its [review record](../docs/evidence/hsk-1-6-v1-review.md), [how to rebuild it](../docs/runbooks/p5-hand-testing.md#try-the-full-hsk-character-inventory) and [how to review its recordings](../docs/runbooks/p5-hand-testing.md#review-the-recordings).
+
 The structural schema is generated from Zod on demand. The curriculum validator handles reference, span, notation and permission checks across files. Pass `--media-dir ../../curriculum/media` to verify the local files by size and SHA-256. `--require-approvals` requires completed rights, coverage and listening reviews. The command reads local files and emits a report. The project owner approved original content and rights for both tracks. They also approved all 65 final audio clips for both tracks and public playback.
 
 The provider-independent budget module remains available for separately approved synthesis. The licensed recording workflow uses existing human recordings and runs without a synthesis provider account.

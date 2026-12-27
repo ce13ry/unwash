@@ -1,0 +1,13 @@
+{
+  "edition": "November 2025 HSK 3.0 examination syllabus",
+  "url": "https://download.chinesetest.cn/newhsk-site/Syllabus/H_DG_1110.pdf",
+  "sha256": "d8b6646599bc9a0c9616a4cb06d4b37461f8792f70a3171016d00fcd8eda09ad",
+  "levels": [
+    { "level": 1, "firstPdfPage": 356, "lastPdfPage": 357, "required": 246 },
+    { "level": 2, "firstPdfPage": 358, "lastPdfPage": 358, "required": 125 },
+    { "level": 3, "firstPdfPage": 359, "lastPdfPage": 360, "required": 284 },
+    { "level": 4, "firstPdfPage": 361, "lastPdfPage": 363, "required": 441 },
+    { "level": 5, "firstPdfPage": 364, "lastPdfPage": 366, "required": 431 },
+    { "level": 6, "firstPdfPage": 367, "lastPdfPage": 369, "required": 413 }
+  ]
+}

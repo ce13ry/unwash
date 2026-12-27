@@ -321,12 +321,12 @@ describe.runIf(Boolean(testDatabaseUrl))('P1-C learning plan API', () => {
 
   it('records an explicitly saved empty ranking and protects started profiles', async () => {
     let state = await result(await call('getPlan', undefined, traditional));
-    expect(state.targets.map(({ ordinal }) => ordinal)).toEqual([2, 3]);
+    expect(state.targets.map(({ ordinal }) => ordinal)).toEqual([3]);
     expect(
       (
         await call(
           'savePlan',
-          { ...revision(state), target: 1, pace: 5 },
+          { ...revision(state), target: 2, pace: 5 },
           traditional,
         )
       ).status,

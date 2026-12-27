@@ -69,9 +69,7 @@ export function completeContextReading(
         );
         const targets = new Set(
           reading.flatMap(({ spans }) =>
-            spans
-              .filter(({ selectable }) => selectable)
-              .map(({ characterId }) => characterId),
+            spans.map(({ characterId }) => characterId),
           ),
         );
         if (unknown.some((id) => !targets.has(id)))
@@ -86,6 +84,13 @@ export function completeContextReading(
             .filter(({ alreadyKnown }) => !alreadyKnown)
             .map(({ characterId }) => characterId),
         );
+        // A character from a known level gets its first record here.
+        await tx.execute(sql`
+          insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+          select ${userId}, ${trackId}, id, 'learned', 0
+          from jsonb_array_elements_text(${JSON.stringify(unknown)}::jsonb) as id
+          on conflict (user_id, track_id, character_id) do nothing
+        `);
         const learned = [...active].filter((id) => !selected.has(id));
         const changes = [
           ...learned.map((id) => ({
@@ -138,7 +143,7 @@ export function completeContextReading(
         insert into unwash.learning_events (lesson_id, kind, occurred_at)
         values (${lessonId}, 'lesson_completed', ${completionTime})
       `);
-        await awardMilestones(tx, userId, account, lesson);
+        await awardMilestones(tx, userId, account, { ...lesson, completedAt });
         return { lessonId };
       },
     },

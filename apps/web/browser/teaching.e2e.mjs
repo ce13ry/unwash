@@ -33,20 +33,20 @@ async function resume(page, signIn = false) {
   await page.getByRole('button', { name: 'Resume Lesson' }).click();
 }
 
-for (const { subject, glyph, pronunciation, reading, sentence } of [
+for (const { subject, glyph, pronunciation, reading, word } of [
   {
     subject: 'simplified',
     glyph: '车',
     pronunciation: 'zh-Latn-pinyin',
     reading: 'chē',
-    sentence: '车到了。',
+    word: '汽车qì chē - car',
   },
   {
     subject: 'traditional',
     glyph: '車',
     pronunciation: 'zh-Bopo',
     reading: 'ㄔㄜ',
-    sentence: '車到了。',
+    word: '車門ㄔㄜ ㄇㄣˊ - vehicle door',
   },
 ]) {
   test(
@@ -79,10 +79,8 @@ for (const { subject, glyph, pronunciation, reading, sentence } of [
         'aria-valuetext',
         'Card 1 of 5',
       );
-      await expect(card.getByRole('listitem').first()).toBeVisible();
-      await expect(card.getByText(sentence, { exact: true })).toBeHidden();
-      await card.getByText('Example sentence', { exact: true }).press('Enter');
-      await expect(card.getByText(sentence, { exact: true })).toBeVisible();
+      await expect(card.getByRole('listitem').first()).toHaveText(word);
+      await expect(card.getByText('Example sentence')).toHaveCount(0);
       expect(
         await page.evaluate(
           () => globalThis.document.documentElement.scrollWidth,
@@ -90,9 +88,6 @@ for (const { subject, glyph, pronunciation, reading, sentence } of [
       ).toBe(320);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       expect(requests).toEqual([]);
-      const example = card.getByText('Example sentence', { exact: true });
-      if (subject === 'simplified') await example.press('Enter');
-      await example.blur();
       await lesson.screenshot({
         path: info.outputPath(subject + '-teaching.png'),
       });
@@ -217,11 +212,9 @@ test('exhaustion continues to Review and rewinding preserves Already Know', asyn
   const card = page.getByRole('region', { name: 'child' });
   await expect(card.locator('.design-grid')).toHaveText('兒');
   await expect(card.getByText('Example sentence')).toHaveCount(0);
-  await expect(card.getByRole('heading', { name: 'Common words' })).toHaveCount(
-    0,
-  );
+  await expect(card.getByRole('list', { name: 'Common words' })).toHaveCount(0);
   await page.locator('.lesson-session').screenshot({
-    path: info.outputPath('optional-example-absent.png'),
+    path: info.outputPath('common-words-absent.png'),
   });
   await card
     .getByRole('button', { name: 'I Already Know This Character' })

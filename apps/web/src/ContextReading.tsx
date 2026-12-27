@@ -24,9 +24,12 @@ export function ContextReading({
   }, [dirty, onDirty]);
 
   return (
-    <div className="context-reading">
+    <div className="context-reading bottom-action">
       {sentences.length ? (
         <>
+          {sentences.every(({ recognition }) => recognition) && (
+            <p>Read the practice words and characters.</p>
+          )}
           <p>Select any unknown characters.</p>
           <ol className="context-sentences">
             {sentences.map((sentence) => (
@@ -44,7 +47,7 @@ export function ContextReading({
                     }
                   >
                     {group.map(({ start, text, span }) =>
-                      span?.selectable ? (
+                      span ? (
                         <button
                           key={start}
                           type="button"

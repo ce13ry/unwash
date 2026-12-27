@@ -21,12 +21,90 @@ body {
 }
 
 .lesson-session--study {
+  --study-surface: var(--surface-paper);
   inline-size: min(100%, 30rem);
-  padding: clamp(var(--space-12), 4vw, var(--space-24));
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
+  margin-inline: auto;
   gap: var(--space-12);
+}
+
+.lesson-session--study .design-grid {
+  background: var(--surface-card);
+}
+
+/* Phones give the lesson the whole screen. Wider screens frame it. */
+@media (min-width: 40rem) {
+  .lesson-session--study {
+    --study-surface: var(--surface-card);
+    padding: var(--space-24);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background: var(--study-surface);
+  }
+
+  .lesson-session--study .design-grid {
+    background: var(--surface-paper);
+  }
+}
+
+.home-shell {
+  gap: var(--space-12);
+  padding-block-start: var(--space-12);
+}
+
+.bottom-action > .design-button {
+  justify-self: stretch;
+  min-block-size: 3.25rem;
+  font-size: 1.125rem;
+}
+
+/* On phones, the button sits at the bottom of the screen. */
+@media (max-width: 39.99rem) {
+  .home-shell:has(.bottom-action) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-block-size: 100dvh;
+    padding-block-end: var(--space-16);
+  }
+
+  .lesson-session.bottom-action,
+  .lesson-session:has(.bottom-action),
+  .lesson-session .bottom-action {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .bottom-action > :is(.design-button, .learn-actions) {
+    margin-block-start: auto;
+  }
+
+  /* The Learn buttons keep one place whether or not the card scrolls. */
+  .home-shell:has(.learn-actions) {
+    padding-block-end: 0;
+  }
+
+  .lesson-session > .learn-card {
+    order: 1;
+  }
+}
+
+.home-shell h1 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A lesson or practice pass has its own Home button. */
+.home-shell:has(.lesson-session) .design-shell-header {
+  position: absolute;
+}
+
+.home-shell:has(.lesson-session) .account-bar {
+  display: none;
 }
 
 .lesson-session--study .lesson-title {
@@ -91,21 +169,18 @@ body {
 
 .lesson-session--study .lesson-sections button {
   padding-inline: var(--space-8);
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.warmup-card {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-8);
-}
-
-.warmup-card p {
-  margin-block: 0;
-}
-
-.warmup-card [aria-pressed='true'] {
-  background: var(--surface-positive);
-  border-color: var(--action-jade);
+.review-marked {
+  --design-button-background: var(--surface-positive);
+  --design-button-border: var(--action-jade);
+  --design-button-hover: var(--surface-positive);
 }
 
 .learn-card,
@@ -123,12 +198,7 @@ body {
 }
 
 .learn-card h4,
-.learn-card h5,
 .learn-card ul,
-.learn-example p {
-  margin: 0;
-}
-
 .learn-card h4,
 .review-answer :is(h3, h4) {
   margin: 0;
@@ -144,11 +214,22 @@ body {
 
 :is(.learn-card, .review-card) .design-grid {
   justify-self: center;
-  inline-size: min(100%, 11rem);
+  inline-size: min(100%, 13rem);
 }
 
 :is(.learn-card, .review-card) .design-han--display {
-  font-size: min(24vw, 6rem);
+  font-size: min(36vw, 8.25rem);
+}
+
+/* Leave room for the common words on short phones. */
+@media (max-height: 44rem) {
+  :is(.learn-card, .review-card) .design-grid {
+    inline-size: 10rem;
+  }
+
+  :is(.learn-card, .review-card) .design-han--display {
+    font-size: 6.25rem;
+  }
 }
 
 .study-reading .design-audio {
@@ -162,22 +243,70 @@ body {
 }
 
 .review-progress {
-  margin: 0;
-  color: var(--text-muted);
   text-align: center;
 }
 
-.review-card .review-reveal {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: var(--space-12);
-  padding: var(--space-8) 0;
-  border-color: transparent;
+.review-progress p {
+  margin: 0;
 }
 
-.review-answer > .design-button {
-  min-block-size: 3.25rem;
+/* Both sides of a card take the same space, so flipping it moves nothing. */
+.review-card {
+  --review-status: 1.25rem;
+  --review-reading: calc(
+    var(--touch-target) + 2 * var(--space-4) + 2px + var(--review-status)
+  );
+  --review-action: 3.25rem;
+}
+
+.review-card .design-audio-status {
+  block-size: var(--review-status);
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: var(--review-status);
+}
+
+.review-card .review-reveal {
+  --design-button-hover: transparent;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-12);
+  padding: calc(var(--review-reading) + var(--space-12)) 0
+    calc(2 * (var(--review-action) + var(--space-12)));
+  border: 0;
+  background: transparent;
+}
+
+.review-prompt {
+  display: grid;
+  inline-size: 100%;
+  overflow-wrap: normal;
+}
+
+.review-prompt::before {
+  content: attr(data-gloss);
+  visibility: hidden;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.review-prompt::before,
+.review-prompt > span {
+  grid-area: 1 / 1;
+  place-self: center;
+}
+
+.review-answer > :is(.design-button, .review-note) {
+  min-block-size: var(--review-action);
+}
+
+.review-note {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--text-muted);
 }
 
 .context-reading {
@@ -197,8 +326,8 @@ body {
 }
 
 .context-sentences li {
-  font-size: 1.4rem;
-  line-height: 1.85;
+  font-size: 1.6rem;
+  line-height: 1.7;
 }
 
 .context-sentences li:lang(zh-Hans) {
@@ -292,6 +421,16 @@ body {
   margin-block-start: var(--space-8);
 }
 
+.milestone-passage {
+  font-size: 1.5rem;
+  line-height: 1.65;
+}
+
+.milestone-ability summary {
+  cursor: pointer;
+  padding-block: var(--space-12);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .milestone-ability {
     animation: milestone-appear 320ms ease-out both;
@@ -310,6 +449,21 @@ body {
   gap: var(--space-4);
 }
 
+/* Keep Next in reach when a card is taller than the screen. */
+@media (min-height: 36rem) {
+  .learn-actions {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    padding-block: var(--space-8);
+    background: var(--study-surface);
+  }
+
+  html:has(.learn-actions) {
+    scroll-padding-block-end: 8rem;
+  }
+}
+
 .learn-actions .design-button--primary {
   min-block-size: 3.25rem;
   font-size: 1.125rem;
@@ -317,49 +471,103 @@ body {
 
 .learn-actions .learn-known {
   border-color: transparent;
+  background: transparent;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 .learn-words {
-  display: grid;
-  gap: var(--space-8);
+  --word-line: 1.75rem;
+  align-self: center;
+  justify-self: center;
+  max-inline-size: 100%;
+}
+
+/* Wider screens reserve four words so the buttons below stay put. */
+@media (min-width: 40rem) {
+  .learn-words {
+    align-self: start;
+    min-block-size: calc(4 * var(--word-line) + 3 * var(--space-4));
+  }
 }
 
 .learn-words ul {
   display: grid;
   gap: var(--space-4);
   padding-inline-start: 1.25rem;
+  font-size: 1.125rem;
+  line-height: var(--word-line);
+  text-align: start;
 }
 
 .learn-words li > .design-han {
+  line-height: 1;
   margin-inline-end: var(--space-8);
 }
 
-.learn-example summary {
-  cursor: pointer;
-  padding-block: var(--space-8);
-}
-
-.learn-example p {
-  margin-block-start: var(--space-8);
-}
-
-.home-title,
-.home-feature-links {
+.home-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8);
-}
-
-.home-title {
   justify-content: space-between;
+  gap: var(--space-8);
 }
 
 .learning-home h2,
 .learning-home h3 {
   margin-block: 0 var(--space-4);
+}
+
+.home-dashboard {
+  gap: var(--space-12);
+}
+
+.home-dashboard > .design-card {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-16);
+}
+
+.home-dashboard > .design-card > * {
+  margin-block: 0;
+}
+
+.home-dashboard h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+/* Focus moves here for screen readers. The heading is not a control. */
+.home-dashboard h2:focus-visible {
+  outline: none;
+}
+
+.home-settings {
+  border-color: transparent;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.home-plan {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.home-today > .design-button {
+  min-block-size: 3.25rem;
+  font-size: 1.125rem;
+}
+
+.home-feature-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+
+.home-feature-links .design-button {
+  min-block-size: 5rem;
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-card);
 }
 
 .home-week {
@@ -373,24 +581,45 @@ body {
 
 .home-week time {
   display: grid;
-  justify-items: center;
-  padding-block: var(--space-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  gap: var(--space-4);
+  text-align: center;
   font-size: 0.75rem;
 }
 
-.home-week [data-state='completed'] {
-  background: var(--surface-positive);
+.home-day {
+  display: grid;
+  justify-items: center;
+  padding-block: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 
-.home-week [data-state='missed'] {
-  border: 1px dashed var(--border-control);
+.home-week [data-state='missed'] .home-day {
+  border: 1px dashed var(--feedback-missed);
+  color: var(--feedback-missed);
 }
 
 .home-week [aria-current='date'] {
-  border-color: var(--action-jade);
   font-weight: 700;
+}
+
+.home-week [aria-current='date'] .home-day {
+  border: 1px solid var(--action-jade);
+  box-shadow: inset 0 0 0 1px var(--action-jade);
+  color: var(--action-jade);
+}
+
+.home-week [data-state='completed'] .home-day {
+  border-color: var(--action-jade);
+  background: var(--action-jade);
+  color: var(--surface-card);
+}
+
+.home-week [data-state='completed'][aria-current='date'] .home-day {
+  outline: 2px solid var(--action-jade);
+  outline-offset: 1px;
 }
 
 .home-activity {
@@ -501,11 +730,80 @@ body {
   margin-inline-start: 0.5rem;
 }
 
+.home-next-milestone {
+  margin-block-start: var(--space-16);
+}
+
+.home-next-milestone :is(h3, p) {
+  margin: 0;
+}
+
+.home-next-milestone h3,
+.home-next-milestone p:last-child {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.home-next-milestone p:first-of-type {
+  font-weight: 650;
+}
+
+.home-milestone-path summary {
+  inline-size: fit-content;
+  padding-block: var(--space-12);
+  cursor: pointer;
+}
+
 .home-milestones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-24);
-  padding-inline-start: 1.5em;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.35;
+}
+
+.home-milestones li {
+  position: relative;
+  padding-inline-start: var(--space-24);
+  padding-block-end: var(--space-16);
+}
+
+.home-milestones li:last-child {
+  padding-block-end: 0;
+}
+
+.home-milestones :is(span, small) {
+  display: block;
+}
+
+.home-milestones small {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.home-milestones li::before {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 2px solid var(--border-control);
+  border-radius: var(--radius-full);
+  content: '';
+}
+
+.home-milestones li:not(:last-child)::after {
+  position: absolute;
+  inset-block: 1rem -0.25rem;
+  inset-inline-start: calc(0.375rem - 1px);
+  inline-size: 2px;
+  background: var(--border-subtle);
+  content: '';
+}
+
+.home-milestones [data-reached]::before {
+  border-color: var(--action-jade);
+  background: var(--action-jade);
 }
 
 .learning-home input {

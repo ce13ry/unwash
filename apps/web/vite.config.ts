@@ -8,7 +8,12 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
-    build: { sourcemap: 'hidden' },
+    build: {
+      sourcemap: 'hidden',
+      // The Content Security Policy blocks fonts inlined as data URLs.
+      assetsInlineLimit: (file) =>
+        /\.woff2?$/u.test(file) ? false : undefined,
+    },
     server: {
       proxy: {
         '/api': `http://127.0.0.1:${process.env.API_PORT ?? '8787'}`,

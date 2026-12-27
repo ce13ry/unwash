@@ -15,6 +15,8 @@ const apiDirectory = fileURLToPath(new URL('../../api/', import.meta.url));
 const apiScript = fileURLToPath(
   new URL('../../api/test/start-teaching-browser.ts', import.meta.url),
 );
+// The stored release loads by default. Source paths build a fresh one instead.
+const hskRelease = process.env.UNWASH_HSK_RELEASE ?? '1';
 const fixture = fork(apiScript, [], {
   cwd: apiDirectory,
   execArgv: ['--import', 'tsx'],
@@ -25,6 +27,17 @@ const fixture = fork(apiScript, [], {
       'postgresql://postgres:postgres@127.0.0.1:54329/unwash',
     P3_BROWSER_API_PORT: '0',
     UNWASH_MANUAL_FIXTURE_ORIGIN: origin,
+    UNWASH_READING_GOALS_PREVIEW: '1',
+    UNWASH_HSK_RELEASE: hskRelease,
+    // Listening decisions outlive the disposable database.
+    UNWASH_HSK_AUDIO_REVIEWS:
+      process.env.UNWASH_HSK_AUDIO_REVIEWS ??
+      fileURLToPath(
+        new URL(
+          '../../../curriculum/media/pronunciation/reviews.json',
+          import.meta.url,
+        ),
+      ),
   },
 });
 
@@ -53,7 +66,13 @@ try {
       );
     closeWeb = await startFixture({
       projects: [{ use: { baseURL: origin } }],
-      metadata: { fixtureApiPort: ready, manualScenarios: true },
+      metadata: {
+        fixtureApiPort: ready,
+        manualScenarios: true,
+        readingGoalsPreview: true,
+        hskPreview:
+          hskRelease === '1' || Boolean(process.env.UNWASH_HSK_INVENTORY),
+      },
     });
     if (stopping) await closeWeb();
     else {

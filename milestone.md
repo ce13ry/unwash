@@ -1,24 +1,8 @@
 # Unwash Feature-Based Implementation Roadmap
 
-Status: Working draft v0.2\
-Planning model: Phase-based vertical slices with lightweight internal checkpoints\
-Product authority: `features.md`  
-Technical authority: `specs.md`  
+## Using this archive
 
-This roadmap is designed for a solo developer using AI agents. Completed foundation work is recorded as sprints, but future implementation is organized into a small number of end-to-end phases. The phase is the planning unit; its checkpoints are implementation milestones, not separate documentation-heavy sprints. The goal is to keep control of product behavior and data invariants while reaching a usable MVP quickly.
-
-## AI agent usage contract
-
-**Primary audience:** AI agents planning, implementing, reviewing, and verifying the project. This file is the operational control document for implementation scope.
-
-- Read `features.md`, `specs.md`, this roadmap, and relevant accepted decision records before starting a phase checkpoint.
-- Work on exactly one active phase and one named checkpoint at a time. Do not begin a later phase because the current checkpoint finished early.
-- Treat dependencies, exclusions, acceptance criteria, stop gates, and the global definitions of ready/done as enforceable constraints.
-- Do not mark work complete from code inspection alone when the phase requires tests, browser verification, human content review, capacity evidence, or a decision record.
-- Update phase status and evidence only at a checkpoint or phase closeout. Never mark a phase `Done` while required acceptance criteria remain incomplete.
-- Preserve unrelated user work and avoid speculative refactors outside the active sprint.
-- If required information is missing, distinguish a genuine blocker from a decision that is explicitly scheduled for a later sprint. Do not resolve either by silently expanding scope.
-- The prompt-boundary templates in Section 10 are the default execution format for future implementation sessions. A phase may span multiple sessions; each session must leave a runnable, tested checkpoint.
+This roadmap records the phases, checks, and evidence from the original build. Its sequencing rules, gates, and prompt templates describe that process. Use [Product direction](docs/product.md) for current priorities and the [build chat prompt](docs/build-chat.md) for ongoing work. Use the [release checklist](docs/evidence/p5-release-checklist.md) for pending launch checks.
 
 ## 1. How to use this roadmap
 
@@ -1303,6 +1287,8 @@ Execute one checkpoint at a time.
 - **Content.** The launch slice matches its S04 approval hashes, and all 65 live audio clips match their approved bytes. New learners get no reading sentences for their first one to six lessons, depending on placement and pace, and ranges starting at HSK 2 or 3 never get one. The longest path is 13 lessons. A [second draft release](docs/evidence/transit-v2-review.md) closes the sentence gap in simulation. The owner approved it, and it is not yet published to the shared database. The reading selector now counts characters below the starting level as known.
 - **Regression evidence.** All 190 repository tests, the build smoke test and 13 onboarding and curriculum browser tests passed. The 16 learner browser tests passed in both Chrome and Edge.
 - **Checklist.** The [release checklist](docs/evidence/p5-release-checklist.md) records the content gaps, browser and device matrix, hosted checks and owner decisions.
+
+- **HSK 1–6.** The [HSK 1–6 release](docs/evidence/hsk-1-6-v1-review.md) is stored and passed the agent's review and a local publication rehearsal. It is not published. Most of its recordings have not been listened to.
 
 Checkpoint 7 stays open until the approved content is published and the hosted and manual checks are recorded. The live site has no Clerk webhook signing secret, so account deletion cannot finish there yet. Gate E, production changes and public launch remain separate decisions.
 

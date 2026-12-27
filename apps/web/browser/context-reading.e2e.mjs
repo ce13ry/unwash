@@ -47,9 +47,16 @@ test('ordinary lesson completes from reviewed sentences and reopens as a read-on
   const lines = page.locator('.context-sentences li');
   await expect(lines).toHaveCount(3);
   await expect(lines.filter({ hasText: '车门开了，请上车。' })).toHaveCount(1);
-  await expect(
-    page.getByRole('button', { name: '到', exact: true }),
-  ).toHaveCount(0);
+  // Every character can be marked, including one marked Already Know.
+  const characters = await lines.evaluateAll((items) =>
+    items.map((item) => ({
+      text: item.textContent.replace(/[^\p{Script=Han}]/gu, ''),
+      buttons: [...item.querySelectorAll('button')]
+        .map((button) => button.textContent)
+        .join(''),
+    })),
+  );
+  for (const { text, buttons } of characters) expect(buttons).toBe(text);
   const trains = page.getByRole('button', { name: '车', exact: true });
   const trainCount = await trains.count();
   expect(trainCount).toBeGreaterThan(1);
@@ -78,9 +85,16 @@ test('ordinary lesson completes from reviewed sentences and reopens as a read-on
   ).toBe(320);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(audioRequests).toEqual([]);
-  await page
-    .locator('.lesson-session')
-    .screenshot({ path: info.outputPath('context-reading.png') });
+  const session = await page.locator('.lesson-session').boundingBox();
+  const finishBox = await page
+    .getByRole('button', { name: 'Finish', exact: true })
+    .boundingBox();
+  expect(finishBox.width).toBeCloseTo(session.width, 0);
+  expect(finishBox.y + finishBox.height).toBeCloseTo(
+    page.viewportSize().height - 16,
+    0,
+  );
+  await page.screenshot({ path: info.outputPath('context-reading.png') });
 
   const attempts = [];
   await page.route(
@@ -110,9 +124,17 @@ test('ordinary lesson completes from reviewed sentences and reopens as a read-on
   await expect(summary.getByText('Already known')).toHaveCount(1);
   await expect(summary.getByText('Back in To-Learn')).toHaveCount(1);
   await expect(summary.getByText('chē', { exact: true })).toBeVisible();
-  await page
-    .locator('.lesson-session')
-    .screenshot({ path: info.outputPath('ordinary-summary.png') });
+  const list = await summary.boundingBox();
+  const returnHome = await page
+    .getByRole('button', { name: 'Return Home' })
+    .boundingBox();
+  expect(returnHome.x).toBeCloseTo(list.x, 0);
+  expect(returnHome.width).toBeCloseTo(list.width, 0);
+  expect(returnHome.y + returnHome.height).toBeCloseTo(
+    page.viewportSize().height - 16,
+    0,
+  );
+  await page.screenshot({ path: info.outputPath('ordinary-summary.png') });
   await page.getByRole('button', { name: 'Return Home' }).press('Enter');
   await expect(page.getByText('Completed', { exact: true })).toBeVisible();
   await expect(page.getByText(/Next lesson unlocks in/)).toBeVisible();

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unwash listening review</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f2efe0;
+        color: #27261e;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 40rem;
+        margin-inline: auto;
+        padding: clamp(1rem, 5vw, 2.5rem);
+      }
+      h1 {
+        margin-block: 0 0.5rem;
+      }
+      .settings,
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-block: 1rem;
+      }
+      label {
+        display: grid;
+        gap: 0.25rem;
+      }
+      button,
+      select,
+      input {
+        min-height: 2.75rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid #8d876d;
+        border-radius: 0.6rem;
+        background: #fffdf4;
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        color: #66624f;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #355b47;
+        outline-offset: 2px;
+      }
+      #clip {
+        padding: 1.25rem;
+        border: 1px solid #8d876d;
+        border-radius: 0.8rem;
+        background: #fffdf4;
+      }
+      #pinyin {
+        margin: 0;
+        font-size: 2.5rem;
+        line-height: 1.2;
+      }
+      #uses {
+        padding: 0;
+        list-style: none;
+      }
+      #uses span {
+        margin-right: 0.5rem;
+        font-size: 1.75rem;
+      }
+      progress {
+        width: 100%;
+      }
+      fieldset {
+        margin: 1rem 0 0;
+        border: 1px solid #8d876d;
+        border-radius: 0.6rem;
+      }
+    </style>
+    <script type="module" src="/browser/listening.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Listening review</h1>
+      <p>
+        For a fluent Mandarin speaker. Play each recording and check that the
+        sound and tone match the Pinyin for every character listed. Decisions
+        are saved on this computer. Nothing is uploaded.
+      </p>
+      <div class="settings">
+        <label
+          >Reviewer
+          <input
+            id="reviewer"
+            autocomplete="off"
+            placeholder="project-owner"
+            aria-describedby="reviewer-hint"
+          />
+          <small id="reviewer-hint">A short alias in lowercase</small>
+        </label>
+        <label
+          >Level
+          <select id="level"></select>
+        </label>
+        <label
+          >Show
+          <select id="show">
+            <option value="pending">Not reviewed yet</option>
+            <option value="all">All recordings</option>
+          </select>
+        </label>
+      </div>
+      <progress id="progress" aria-label="Recordings reviewed"></progress>
+      <p id="count" role="status">Loading recordings…</p>
+      <section id="clip" aria-labelledby="pinyin" hidden>
+        <h2 id="pinyin" tabindex="-1"></h2>
+        <p id="state"></p>
+        <ul id="uses"></ul>
+        <div class="actions">
+          <button type="button" id="play">Play (space)</button>
+          <button type="button" id="approve">Approve (A)</button>
+          <button type="button" id="reject" aria-expanded="false">
+            Reject (R)
+          </button>
+        </div>
+        <fieldset id="reasons" hidden>
+          <legend>What is wrong?</legend>
+          <div class="actions">
+            <button type="button">Wrong tone</button>
+            <button type="button">Wrong sound</button>
+            <button type="button">Unclear or noisy</button>
+            <button type="button">Cut off</button>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button type="button" id="previous">Previous</button>
+          <button type="button" id="next">Skip</button>
+          <button type="button" id="undo" hidden>Undo decision</button>
+        </div>
+        <small id="credit"></small>
+      </section>
+      <p id="issue" role="alert"></p>
+    </main>
+  </body>
+</html>

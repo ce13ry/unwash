@@ -7,6 +7,7 @@ import {
   type Track,
 } from './api';
 import { AllPractice } from './AllPractice';
+import { confirmSendBack } from './confirm-send-back';
 import { Button, CharacterDisplay, Pronunciation } from './design/primitives';
 import { usePronunciation } from './use-pronunciation';
 
@@ -192,14 +193,7 @@ export function AllFlashcards({
     characterId: string;
     glyph: string;
   }) {
-    if (
-      !window.confirm(
-        'Send ' +
-          glyph +
-          ' back to To-Learn? You will learn it again in an upcoming lesson.',
-      )
-    )
-      return false;
+    if (!confirmSendBack(glyph)) return false;
     const operationId = operations.current.get(characterId) ?? v7();
     operations.current.set(characterId, operationId);
     try {

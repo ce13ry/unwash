@@ -2,17 +2,9 @@
 
 This document proposes the technical foundation for the product in `features.md`. It is intentionally opinionated enough to build from, while marking decisions that can safely wait.
 
-## AI agent usage contract
+## Using this reference
 
-**Primary audience:** AI agents designing, implementing, reviewing, testing, or operating Unwash. Prefer explicit contracts, stable identifiers, bounded assumptions, and verifiable behavior over implicit convention.
-
-- Read `features.md`, this file, and the active portion of `milestone.md` before changing application code.
-- `features.md` is authoritative for product behavior. This file is authoritative for accepted technical constraints and architecture. `milestone.md` controls current implementation scope and sequencing.
-- A decision marked **Accepted** must be followed unless new evidence is documented and the decision is deliberately revised. A decision marked **Proposed** must be validated and may change through a recorded decision.
-- Conceptual table names, API names, JSON samples, and repository layouts express required responsibilities and boundaries; they become exact contracts only when committed as schemas, migrations, types, or tests.
-- Product invariants, authorization boundaries, transactionality, idempotency, portability, and data-retention rules must not be weakened as an implementation shortcut.
-- Do not add infrastructure, dependencies, abstraction layers, or deferred capabilities without a current sprint requirement and a documented justification.
-- When implementation evidence conflicts with this specification, stop the affected work, record the evidence and impact, update the relevant decision/specification, and only then continue.
+Use this document and the [technical decisions](docs/decisions/README.md) when a change touches architecture or data handling. Confirm implemented contracts in schemas, migrations, types, and tests. Use [Product direction](docs/product.md) for current priorities.
 
 ## 1. Goals and constraints
 
@@ -297,7 +289,7 @@ Within one database transaction:
 
 1. Find or create today's lesson instance.
 2. Select eligible queued characters within the locked HSK range.
-3. Order by the user's current milestone priorities, then re-queue priority, curriculum order, and a stable final tie-breaker.
+3. Order by the user's current milestone priorities, then re-queue priority, curriculum order, and a stable final tie-breaker. Then `chooseLessonCharacters` picks from that queue: sent-back characters, then characters that complete sentences within the top goal, then queue order.
 4. Create immutable lesson items up to `daily_bundle_size`.
 5. Mark those characters assigned.
 6. Append assignment events.

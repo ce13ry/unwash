@@ -47,3 +47,23 @@ it('chooses up to three allowed lesson sentences and favors coverage of the new 
     selectReadingSentences([line('gap', ['甲', '丙'])], active, new Set()),
   ).toEqual([]);
 });
+
+it('fills sentences with characters from the current level that were not checked yet', () => {
+  const input = [
+    line('a', ['甲', '丙']),
+    line('b', ['甲', '丁', '戊']),
+    line('c', ['甲', '丁']),
+    line('d', ['甲', '己']),
+    line('e', ['甲', '丁', '戊', '庚']),
+  ];
+  const known = new Set(['丙', '丁', '戊', '己']);
+  // 丙 was already read, and 庚 has not been taught.
+  expect(
+    selectReadingSentences(
+      input,
+      new Set(['甲']),
+      known,
+      new Set(['丁', '戊', '己']),
+    ).map(({ id }) => id),
+  ).toEqual(['a', 'b', 'd']);
+});

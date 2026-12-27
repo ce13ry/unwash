@@ -18,6 +18,7 @@ import {
   isCompleteRanking,
   maxRankedMilestones,
   readPlanContent,
+  targetLevels,
 } from './learning-plan-rules';
 
 const command = {
@@ -130,9 +131,7 @@ export async function loadPlan(
   ) {
     throw new Error('Saved plan does not match the active placement.');
   }
-  const targets = content.levels.filter(
-    ({ ordinal }) => ordinal >= start.ordinal,
-  );
+  const targets = targetLevels(content.levels, start);
   const eligible =
     plan && profile.targetLevelOrdinal !== null
       ? eligibleMilestones(
@@ -179,7 +178,11 @@ export async function getPlan(
     pronunciation: profile.pronunciationSystem,
     start,
     targets,
-    target: plan ? profile.targetLevelOrdinal : null,
+    // A saved target that is no longer offered must be chosen again.
+    target:
+      targets.find(
+        ({ ordinal }) => plan && ordinal === profile.targetLevelOrdinal,
+      )?.ordinal ?? null,
     pace: plan ? profile.dailyBundleSize : null,
     eligible: eligible.map(({ id, goal }) => ({ id, goal })),
     ranking,

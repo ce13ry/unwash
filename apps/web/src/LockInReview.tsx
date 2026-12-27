@@ -1,7 +1,7 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PronunciationSystem, Track } from './api';
 import { Button } from './design/primitives';
-import { requiredPasses, reviewReducer, startReview } from './lock-in-review';
+import { advanceReview, requiredPasses, startReview } from './lock-in-review';
 import { RevealCard, type ReviewCard } from './RevealCard';
 
 export function LockInReview({
@@ -19,11 +19,12 @@ export function LockInReview({
   onDirty: (dirty: boolean) => void;
   onComplete: () => void;
 }) {
-  const [{ queue, revealed, turn }, dispatch] = useReducer(
-    reviewReducer,
-    cards.length,
-    startReview,
+  const [review, setReview] = useState(() =>
+    startReview(cards.length, Math.random),
   );
+  const { queue, revealed, turn } = review;
+  const advance = (action: Parameters<typeof advanceReview>[1]) =>
+    setReview(advanceReview(review, action, Math.random));
   const complete = useRef<HTMLButtonElement>(null);
   const item = queue[0];
   const card = item && cards[item.index];
@@ -40,7 +41,7 @@ export function LockInReview({
 
   if (!card) {
     return (
-      <div className="review-card">
+      <div className="review-card bottom-action">
         <p role="status">
           {cards.length
             ? 'All characters cleared.'
@@ -53,15 +54,25 @@ export function LockInReview({
     );
   }
 
+  const totalPasses = cards.length * requiredPasses;
   const passes =
     (cards.length - queue.length) * requiredPasses +
     queue.reduce((total, item) => total + item.passes, 0);
 
   return (
     <div className="review-card">
-      <p className="review-progress" role="status">
-        {passes} of {cards.length * requiredPasses} correct passes
-      </p>
+      <div className="design-progress review-progress">
+        <p role="status">
+          {cards.length - queue.length} of {cards.length} characters cleared
+        </p>
+        {/* Each character needs several passes, so the bar moves sooner. */}
+        <progress
+          aria-label="Review progress"
+          aria-valuetext={`${passes} of ${totalPasses} correct passes`}
+          value={passes}
+          max={totalPasses}
+        />
+      </div>
       <RevealCard
         card={card}
         track={track}
@@ -69,8 +80,8 @@ export function LockInReview({
         revealed={revealed}
         turn={turn}
         busy={busy}
-        onReveal={() => dispatch('reveal')}
-        onAnswer={dispatch}
+        onReveal={() => advance('reveal')}
+        onAnswer={advance}
       />
     </div>
   );

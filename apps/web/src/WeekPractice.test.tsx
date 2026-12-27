@@ -236,6 +236,14 @@ it('keeps the prompt and the same choice when saving fails', async () => {
   const tried: Pass[] = [];
   open(struggling(), (pass) => tried.push(pass) > 1);
   await answer('Missed');
+  const confirm = vi.fn(() => false);
+  vi.stubGlobal('confirm', confirm);
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Send back to To-Learn' }),
+  );
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(tried).toHaveLength(0);
+  confirm.mockReturnValue(true);
   fireEvent.click(
     await screen.findByRole('button', { name: 'Send back to To-Learn' }),
   );

@@ -20,6 +20,7 @@ import {
   loadLearningAccount,
   lockLearningAccount,
 } from './onboarding-completion';
+import { loadSnapshot } from './release-snapshot';
 
 const operation = z.strictObject({ operationId: z.uuidv7() });
 const pace = z.int().min(5).max(10);
@@ -74,10 +75,9 @@ async function loadMilestones(
     rows: [release],
   } = await database.execute<{
     id: string;
-    snapshot: unknown;
     ranking: string[];
   }>(sql`
-    select release.id, release.snapshot, array(
+    select release.id, array(
       select milestone_id from unwash.user_milestone_priorities
       where user_id = ${userId} order by rank
     ) as ranking
@@ -86,7 +86,10 @@ async function loadMilestones(
     where active.track_id = ${account.trackId}
   `);
   if (!release) return null;
-  const plan = readPlanContent(release.snapshot, account.profile.track);
+  const plan = readPlanContent(
+    await loadSnapshot(database, release.id),
+    account.profile.track,
+  );
   if (
     !plan ||
     !plan.levels.some(({ ordinal }) => ordinal === account.startOrdinal) ||
@@ -103,6 +106,7 @@ async function loadMilestones(
   const order = new Set([...release.ranking, ...[...byId.keys()].sort()]);
   return {
     releaseId: release.id,
+    hasNewMilestones: eligible.some(({ id }) => !release.ranking.includes(id)),
     milestones: [...order].flatMap((id) => {
       const milestone = byId.get(id);
       return milestone ? [milestone] : [];

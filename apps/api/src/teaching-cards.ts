@@ -1,20 +1,26 @@
-import { sql } from 'drizzle-orm';
+import { z } from 'zod';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
+import { commonWords } from './common-words';
 import { approvedReadingAudio } from './reviewed-reading';
+import { loadSnapshot } from './release-snapshot';
 
 const teachingContent = releaseFilesSchema
   .pick({
     characters: true,
     readings: true,
     compounds: true,
-    sentences: true,
     audio: true,
+  })
+  .extend({
+    release: z
+      .object({ intent: z.string(), trackCode: z.string().optional() })
+      .optional(),
   })
   .strip();
 
 export function buildTeachingCards(snapshot: unknown, characterIds: string[]) {
-  const { characters, readings, compounds, sentences, audio } =
+  const { characters, readings, compounds, audio, release } =
     teachingContent.parse(snapshot);
   const byCharacter = new Map(
     characters.map((character) => [character.id, character]),
@@ -28,25 +34,46 @@ export function buildTeachingCards(snapshot: unknown, characterIds: string[]) {
       throw new Error(
         'Teaching card is missing its pinned character or reading.',
       );
+    // The list is Simplified only, and many glyphs are shared by both scripts.
+    const familiar =
+      release?.trackCode === 'mandarin-simplified'
+        ? commonWords.get(character.glyph)
+        : undefined;
     return {
       characterId,
       glyph: character.glyph,
       gloss: character.gloss,
       pinyin: reading.pinyin,
       zhuyin: reading.zhuyin,
-      audioKey: approvedReadingAudio(character.glyph, reading, byAudio),
-      compounds: compounds
-        .flatMap(({ id, text, pinyin, zhuyin, cards }) => {
-          const link = cards.find((card) => card.characterId === characterId);
-          return link ? [{ id, text, pinyin, zhuyin, order: link.order }] : [];
-        })
-        .sort((a, b) => a.order - b.order),
-      example:
-        sentences.find(
-          ({ purpose, spans }) =>
-            purpose === 'lesson' &&
-            spans.some((span) => span.readingId === reading.id),
-        )?.text ?? null,
+      audioKey: approvedReadingAudio(
+        character.glyph,
+        reading,
+        byAudio,
+        release?.intent === 'preview',
+      ),
+      compounds:
+        familiar?.map(({ id, text, pinyin, zhuyin, gloss }) => ({
+          id,
+          text,
+          pinyin,
+          zhuyin,
+          gloss,
+        })) ??
+        compounds
+          .flatMap(({ id, text, pinyin, zhuyin, gloss, cards }) => {
+            const link = cards.find((card) => card.characterId === characterId);
+            return link
+              ? [{ id, text, pinyin, zhuyin, gloss, order: link.order }]
+              : [];
+          })
+          .sort((a, b) => a.order - b.order)
+          .map(({ id, text, pinyin, zhuyin, gloss }) => ({
+            id,
+            text,
+            pinyin,
+            zhuyin,
+            gloss: gloss ?? null,
+          })),
     };
   });
 }
@@ -57,12 +84,10 @@ export async function getTeachingCards(
   characterIds: string[],
 ) {
   if (!characterIds.length) return [];
-  const {
-    rows: [release],
-  } = await database.execute<{ snapshot: unknown }>(sql`
-    select snapshot from unwash.curriculum_releases where id = ${releaseId}
-  `);
-  return buildTeachingCards(release?.snapshot, characterIds);
+  return buildTeachingCards(
+    await loadSnapshot(database, releaseId),
+    characterIds,
+  );
 }
 
 export const teachingCharacterId =

@@ -30,7 +30,8 @@ export async function claimAchievement(
         throw new TRPCError({ code: 'CONFLICT', message: 'LESSON_INCOMPLETE' });
 
       const claimed = await tx.execute(sql`
-        update unwash.user_milestone_completions set presented_at = clock_timestamp()
+        update unwash.user_milestone_completions
+        set presented_at = greatest(clock_timestamp(), completed_at)
         where user_id = ${userId} and lesson_id = ${lessonId} and presented_at is null
       `);
       return { lessonId, presented: Boolean(claimed.rowCount) };
@@ -43,15 +44,35 @@ export async function claimAchievement(
     id: string;
     goal: string;
     action: string;
+    challenge: {
+      text: string;
+      language: string;
+      prompt: string;
+      answer: string;
+      sample: boolean;
+    } | null;
   }>(sql`
-    select award.milestone_id as id, milestone ->> 'goal' as goal, milestone ->> 'action' as action
+    select award.milestone_id as id, milestone ->> 'goal' as goal, milestone ->> 'action' as action,
+      case when passage is not null then jsonb_build_object(
+        'text', passage ->> 'text',
+        'language', release.snapshot #>> '{track,languageTag}',
+        'prompt', milestone #>> '{challenge,prompt}',
+        'answer', milestone #>> '{challenge,answer}',
+        'sample', release.snapshot #>> '{release,intent}' = 'preview'
+      ) end as challenge
     from unwash.user_milestone_completions as award
     join unwash.lesson_instances as lesson on lesson.id = award.lesson_id
     join unwash.curriculum_releases as release on release.id = lesson.release_id
     cross join lateral jsonb_array_elements(release.snapshot -> 'milestones') as milestone
+    left join lateral jsonb_array_elements(release.snapshot -> 'sentences') as passage
+      on passage ->> 'id' = milestone #>> '{challenge,sentenceId}'
     where award.user_id = ${userId} and award.lesson_id = ${result.lessonId}
       and milestone ->> 'id' = award.milestone_id
     order by award.rank, award.milestone_id
   `);
-  return { achievements: rows };
+  return {
+    achievements: rows.map(({ challenge, ...award }) =>
+      challenge ? { ...award, challenge } : award,
+    ),
+  };
 }

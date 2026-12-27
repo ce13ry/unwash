@@ -4,6 +4,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import { approvedReadingAudio } from './reviewed-reading';
+import { loadSnapshot } from './release-snapshot';
 
 const characterIds = releaseFilesSchema.shape.characters.element.shape.id;
 export const requeueInput = z
@@ -22,6 +23,7 @@ const warmupContent = z.object({
   characters: releaseFilesSchema.shape.characters,
   readings: releaseFilesSchema.shape.readings,
   audio: releaseFilesSchema.shape.audio,
+  release: z.object({ intent: z.string() }).optional(),
 });
 
 export async function initializeWarmup(
@@ -77,23 +79,30 @@ export async function getWarmup(
   const releaseIds = [...new Set(items.map(({ releaseId }) => releaseId))];
   const { rows: releases } = await database.execute<{
     id: string;
-    snapshot: unknown;
   }>(sql`
-    select id, snapshot from unwash.curriculum_releases
+    select id from unwash.curriculum_releases
     where track_id = ${trackId} and id in (${sql.join(
       releaseIds.map((id) => sql`${id}`),
       sql`, `,
     )})
   `);
+  const loaded = await Promise.all(
+    releases.map(async ({ id }) => ({
+      id,
+      snapshot: await loadSnapshot(database, id),
+    })),
+  );
   const content = new Map(
-    releases.map(({ id, snapshot }) => {
-      const { characters, readings, audio } = warmupContent.parse(snapshot);
+    loaded.map(({ id, snapshot }) => {
+      const { characters, readings, audio, release } =
+        warmupContent.parse(snapshot);
       return [
         id,
         {
           characters: new Map(characters.map((entry) => [entry.id, entry])),
           readings: new Map(readings.map((entry) => [entry.id, entry])),
           audio: new Map(audio.map((entry) => [entry.id, entry])),
+          preview: release?.intent === 'preview',
         },
       ];
     }),
@@ -116,7 +125,12 @@ export async function getWarmup(
       gloss: character.gloss,
       pinyin: reading.pinyin,
       zhuyin: reading.zhuyin,
-      audioKey: approvedReadingAudio(character.glyph, reading, source.audio),
+      audioKey: approvedReadingAudio(
+        character.glyph,
+        reading,
+        source.audio,
+        source.preview,
+      ),
       requeued: requeued.has(characterId),
     };
   });

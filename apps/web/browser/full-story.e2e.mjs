@@ -88,7 +88,7 @@ for (const viewport of [
       await question(5);
       await activate('I recognize all characters');
       await activate('Confirm starting level');
-      await page.getByLabel('Target level').selectOption({ label: 'HSK 2' });
+      await page.getByLabel('Target level').selectOption({ label: 'HSK 3' });
       await page.getByLabel('New characters per day').selectOption('5');
       await activate('Continue to milestones');
       await expect(heading('Rank your milestones')).toBeFocused();
@@ -161,7 +161,7 @@ for (const viewport of [
       await activate('Start review');
       for (let card = 1; card <= 5; card += 1) {
         await expect(page.getByText(`Character ${card} of 5`)).toBeVisible();
-        await button('Reveal').press('Space');
+        await reveal.press('Space');
         if (card === 1) await checkScreen('Sunday review');
         if (card < 5) await activate('Next character');
       }
