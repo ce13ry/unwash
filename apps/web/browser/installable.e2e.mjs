@@ -272,3 +272,47 @@ test('Home does not scroll when everything fits on the phone', async ({
   expect(bottom).toBeLessThanOrEqual(852 - 34);
   expect(scrollable).toBe(0);
 });
+
+for (const top of [0, 59])
+  test(`a solid strip backs the status bar in the installed app with a ${top}px inset`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await setInsets(page, { top, right: 0, bottom: 34, left: 0 });
+    await openHome(page);
+    const settings = page.getByRole('button', { name: 'Settings' });
+    await expect(settings).toBeVisible();
+    const backing = page.locator('.status-bar-backing');
+    await expect(backing).toBeHidden();
+
+    // Chromium cannot emulate an installed app, so turn on its styles directly.
+    const rules = await page.evaluate(() => {
+      const installed = [...globalThis.document.styleSheets]
+        .flatMap(({ cssRules }) => [...cssRules])
+        .filter(({ media }) => media?.mediaText.includes('standalone'));
+      for (const { media } of installed) media.mediaText = 'all';
+      return installed.length;
+    });
+    expect(rules).toBe(1);
+    await expect(backing).toBeVisible();
+    await expect(backing).toHaveCSS('position', 'fixed');
+    const height = Math.max(top, 12);
+    expect(await backing.boundingBox()).toEqual({
+      x: 0,
+      y: 0,
+      width: 393,
+      height,
+    });
+    // iOS picks the element at the middle of the top edge and needs it opaque.
+    expect(
+      await backing.evaluate((element) => ({
+        onTop: globalThis.document.elementFromPoint(196, 4) === element,
+        matchesPage:
+          globalThis.getComputedStyle(element).backgroundColor ===
+          globalThis.getComputedStyle(globalThis.document.documentElement)
+            .backgroundColor,
+      })),
+    ).toEqual({ onTop: true, matchesPage: true });
+    expect((await settings.boundingBox()).y).toBeGreaterThanOrEqual(height);
+    await page.screenshot({ path: info.outputPath('installed-home.png') });
+  });
