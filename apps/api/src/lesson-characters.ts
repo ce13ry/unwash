@@ -7,6 +7,9 @@ const maxBorrowed = 2;
 const lookAhead = 40;
 const wantedSentences = 3;
 
+/** Three of every seven new characters come from outside the ranked goals. */
+const coreShare = 3 / 7;
+
 type Candidate = { id: string; glyph: string };
 type Sentence = {
   id: string;
@@ -28,6 +31,7 @@ export function chooseLessonCharacters<T extends Candidate>({
   rankOf,
   sentBack = () => false,
   active = [],
+  keepOrder = false,
 }: {
   candidates: readonly T[];
   sentences: readonly Sentence[];
@@ -38,6 +42,8 @@ export function chooseLessonCharacters<T extends Candidate>({
   sentBack?: (id: string) => boolean;
   /** Characters already in the lesson, when choosing a replacement. */
   active?: readonly Candidate[];
+  /** Fills spare slots in queue order, so common characters are not put off. */
+  keepOrder?: boolean;
 }): T[] {
   const chosen = candidates.filter(({ id }) => sentBack(id)).slice(0, slots);
   const lesson = new Set([...active, ...chosen].map(({ id }) => id));
@@ -92,9 +98,9 @@ export function chooseLessonCharacters<T extends Candidate>({
     if (readable >= wantedSentences) {
       // Spend spare slots on characters that few sentences use. Otherwise they
       // pile up into lessons with nothing to read at the end of a goal.
-      const [hardest] = [...near].sort(
-        (a, b) => (uses.get(a) ?? 0) - (uses.get(b) ?? 0),
-      );
+      const [hardest] = keepOrder
+        ? near
+        : [...near].sort((a, b) => (uses.get(a) ?? 0) - (uses.get(b) ?? 0));
       take(hardest!);
       continue;
     }
@@ -145,4 +151,85 @@ export function chooseLessonCharacters<T extends Candidate>({
     } else take(waiting[0]!.id);
   }
   return chosen;
+}
+
+/**
+ * Splits a lesson between ranked goals and core characters, the ones no ranked
+ * goal needs. Either side fills in when the other runs short, and sent-back
+ * characters still come first. A replacement restores the lesson's split.
+ * Beginners know too little for every mix, so reading beats the split.
+ */
+export function chooseMixedLesson<T extends Candidate>({
+  isCore,
+  ...options
+}: Parameters<typeof chooseLessonCharacters<T>>[0] & {
+  isCore: (id: string) => boolean;
+}): T[] {
+  const {
+    candidates,
+    sentences,
+    known,
+    slots,
+    rankOf,
+    sentBack = () => false,
+    active = [],
+  } = options;
+  const top = candidates.find(({ id }) => !sentBack(id));
+  // An everyday character borrowed from a later goal counts as core too.
+  const supports = ({ id, glyph }: Candidate) =>
+    isCore(id) ||
+    (top !== undefined && common.has(glyph) && rankOf(id) > rankOf(top.id));
+  const chosen: T[] = [];
+  const add = (from: readonly T[], count: number, keepOrder = false) => {
+    if (count <= 0) return;
+    const taken = new Set(chosen.map(({ id }) => id));
+    chosen.push(
+      ...chooseLessonCharacters({
+        ...options,
+        candidates: from.filter(({ id }) => !taken.has(id)),
+        slots: count,
+        active: [...active, ...chosen],
+        keepOrder,
+      }),
+    );
+  };
+  const returning = candidates.filter(({ id }) => sentBack(id)).length;
+  const core = Math.max(
+    0,
+    Math.min(
+      Math.floor((active.length + slots) * coreShare) -
+        active.filter(supports).length,
+      candidates.filter(({ id }) => isCore(id)).length,
+      slots - returning,
+    ),
+  );
+  add(candidates, slots - core);
+  add(
+    candidates.filter(({ id }) => isCore(id)),
+    core - chosen.filter(supports).length,
+    true,
+  );
+  add(
+    candidates.filter(({ id }) => !isCore(id)),
+    slots - chosen.length,
+  );
+  add(candidates, slots - chosen.length);
+  const readable = (rows: readonly Candidate[]) => {
+    const lesson = new Set([...active, ...rows].map(({ id }) => id));
+    return sentences.filter(({ purpose, prerequisiteIds, spans }) => {
+      const needs = [
+        ...spans.map(({ characterId }) => characterId),
+        ...prerequisiteIds,
+      ];
+      return (
+        purpose === 'lesson' &&
+        needs.some((id) => lesson.has(id)) &&
+        needs.every((id) => lesson.has(id) || known.has(id))
+      );
+    }).length;
+  };
+  const found = readable(chosen);
+  if (found >= wantedSentences) return chosen;
+  const unmixed = chooseLessonCharacters(options);
+  return readable(unmixed) > found ? unmixed : chosen;
 }

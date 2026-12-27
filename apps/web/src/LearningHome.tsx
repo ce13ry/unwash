@@ -47,6 +47,7 @@ type Dashboard = { profile: Profile } & (
         learned: number;
         target: number;
         milestones: { id: string; goal: string; remaining: number }[];
+        levels?: { label: string; learned: number; target: number }[];
       } | null;
     }
 );
@@ -469,6 +470,15 @@ export function LearningHome({
               />
             ) : (
               <p>0 / 0 characters learned</p>
+            )}
+            {progress.levels && progress.levels.length > 1 && (
+              <ul className="home-levels" aria-label="Characters by level">
+                {progress.levels.map(({ label, learned, target }) => (
+                  <li key={label}>
+                    {label}: {learned} / {target}
+                  </li>
+                ))}
+              </ul>
             )}
             {nextMilestone && (
               <div className="home-next-milestone">

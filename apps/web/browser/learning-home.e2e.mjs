@@ -19,6 +19,10 @@ const day = {
     learned: 2,
     target: 20,
     milestones: [{ id: 'transit', goal: 'Read transit signs', remaining: 4 }],
+    levels: [
+      { label: 'HSK 1', learned: 2, target: 12 },
+      { label: 'HSK 2', learned: 0, target: 8 },
+    ],
   },
   week: Array.from({ length: 7 }, (_, index) => ({
     weekday: index + 1,

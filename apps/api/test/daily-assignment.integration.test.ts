@@ -2449,6 +2449,6 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     );
     expect(
       next.items.map(({ characterId }) => glyphs.get(characterId)).join(''),
-    ).toBe('到我儿哪你');
+    ).toBe('到我儿从前');
   });
 });

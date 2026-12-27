@@ -1,9 +1,10 @@
 import { selectReadingSentences } from '../../src/context-reading';
-import { chooseLessonCharacters } from '../../src/lesson-characters';
+import { chooseMixedLesson } from '../../src/lesson-characters';
 import {
   compareTeachingOrder,
   easiestFirst,
   eligibleMilestones,
+  isCoreCharacter,
   milestoneRank,
 } from '../../src/learning-plan-rules';
 import type { CompiledRelease } from './compile';
@@ -87,13 +88,14 @@ export function simulateLessons(
   while (queue.length) {
     const active: typeof queue = [];
     while (queue.length && active.length < pace) {
-      const chosen = chooseLessonCharacters({
+      const chosen = chooseMixedLesson({
         candidates: queue,
         sentences,
         known: readable,
         // The first draw fills the lesson. Replacements arrive one at a time.
         slots: active.length ? 1 : pace,
         rankOf: (id) => milestoneRank(ranks, id),
+        isCore: (id) => isCoreCharacter(ranks, id),
         active,
       });
       const taken = new Set(chosen.map(({ id }) => id));

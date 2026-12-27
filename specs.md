@@ -289,7 +289,7 @@ Within one database transaction:
 
 1. Find or create today's lesson instance.
 2. Select eligible queued characters within the locked HSK range.
-3. Order by the user's current milestone priorities, then re-queue priority, curriculum order, and a stable final tie-breaker. Then `chooseLessonCharacters` picks from that queue: sent-back characters, then characters that complete sentences within the top goal, then queue order.
+3. Order by the user's current milestone priorities, then re-queue priority, curriculum order, and a stable final tie-breaker. Then `chooseMixedLesson` picks from that queue: sent-back characters, then characters that complete sentences within the top goal, then queue order. It keeps floor(3/7) of the lesson for core characters that no ranked goal needs. Either side fills in when the other runs short, and the split is dropped when it would leave fewer readable sentences than needed.
 4. Create immutable lesson items up to `daily_bundle_size`.
 5. Mark those characters assigned.
 6. Append assignment events.

@@ -127,10 +127,10 @@ it('gives both goal orders a readable path through the preview and the family me
   expect(
     simulateLessons(snapshot, { ...learner, ranking: [family, transit] })[0]
       ?.glyphs,
-  ).toBe('我到家了儿');
+  ).toBe('我到了吃饭');
   expect(
     simulateLessons(snapshot, { ...learner, ranking: [transit, family] })[0]
       ?.glyphs,
-  ).toBe('车门开了进');
+  ).toBe('车到了吃饭');
   expect(findReadingGaps(snapshot, 3)).toEqual([]);
 });

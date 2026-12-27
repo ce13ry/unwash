@@ -742,6 +742,17 @@ body {
   margin-block: 0;
 }
 
+.home-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 .home-next-milestone {
   margin-block-start: var(--space-16);
 }

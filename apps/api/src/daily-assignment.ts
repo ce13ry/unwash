@@ -119,6 +119,7 @@ export function getDashboard(
           learned: queue.learned,
           target: queue.target,
           milestones: queue.progress,
+          levels: queue.levels,
         },
       };
     },

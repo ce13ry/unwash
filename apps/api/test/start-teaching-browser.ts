@@ -440,7 +440,7 @@ const storyDays = new Map(
     createApp({ ...dependencies, clock: () => new Date(instant) }),
   ]),
 );
-const readingGoalsWeek = Array.from({ length: 8 }, (_, day) =>
+const readingGoalsWeek = Array.from({ length: 15 }, (_, day) =>
   createApp({
     ...dependencies,
     clock: () => new Date(Date.UTC(2030, 0, 7 + day, 12)),
@@ -495,7 +495,7 @@ const server = serve(
           );
         if (readingGoalsDay + 1 >= readingGoalsWeek.length)
           return Response.json(
-            { error: 'End of the preview week.' },
+            { error: 'End of the preview.' },
             { status: 409 },
           );
         readingGoalsDays.set(subject, readingGoalsDay + 1);

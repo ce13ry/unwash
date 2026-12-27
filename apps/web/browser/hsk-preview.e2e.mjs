@@ -8,7 +8,7 @@ const hsk2 = new Set(
   JSON.parse(
     readFileSync(
       new URL(
-        '../../../curriculum/releases/mandarin-simplified/hsk-1-6-v2/characters.json',
+        '../../../curriculum/releases/mandarin-simplified/hsk-1-6-v3/characters.json',
         import.meta.url,
       ),
       'utf8',
@@ -109,7 +109,7 @@ test('starts with HSK 5 situations and moves up to HSK 6 after the character che
   await button('Continue to Learn').click();
   for (const [index, glyph] of [
     // Sentences decide which of the goal's characters come together.
-    ...(hasSentences ? '爆犯撤毒夺' : '爆撤毒夺犯'),
+    ...(hasSentences ? '州兵杀王官' : '州兵击王官'),
   ].entries()) {
     const card = page.locator('.learn-card');
     await expect(card.locator('.design-han').first()).toHaveText(glyph);
@@ -211,7 +211,7 @@ test('places an HSK 2 reader who picks HSK 3 at HSK 2', async ({ page }) => {
   await button('Continue to milestones').click();
   await expect(page.locator('.plan-rank-goal')).toHaveText([
     'Find your way around a city.',
-    'Read common dishes and drinks on a menu.',
+    'Recognize basic foods and drinks.',
   ]);
   await button('Save learning plan').click();
   await button('Confirm and finish setup').click();
@@ -221,7 +221,7 @@ test('places an HSK 2 reader who picks HSK 3 at HSK 2', async ({ page }) => {
   ).toHaveAttribute('aria-valuetext', '0 / 285 characters learned');
   await button('Start').click();
   await button('Continue to Learn').click();
-  for (const [index, glyph] of [...'丈汽河街层'].entries()) {
+  for (const [index, glyph] of [...'丈汽角行银'].entries()) {
     await expect(page.locator('.learn-card .design-han').first()).toHaveText(
       glyph,
     );

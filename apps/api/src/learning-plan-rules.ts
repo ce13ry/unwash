@@ -68,9 +68,14 @@ export function easiestFirst<
   );
 }
 
-/** Characters outside every ranked goal come after all of them. */
+/** Core characters, outside every ranked goal, sort after all of them. */
 export const milestoneRank = (ranks: ReadonlyMap<string, number>, id: string) =>
   ranks.get(id) ?? maxRankedMilestones + 1;
+
+export const isCoreCharacter = (
+  ranks: ReadonlyMap<string, number>,
+  id: string,
+) => !ranks.has(id);
 
 /** Orders new characters by ranked milestone, then sent-back priority, then teaching rank. */
 export function compareTeachingOrder(
