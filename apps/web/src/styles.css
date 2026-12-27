@@ -51,7 +51,8 @@ body {
 
 .home-shell {
   gap: var(--space-12);
-  padding-block-start: calc(var(--space-12) + var(--safe-top));
+  padding-block: calc(var(--space-12) + var(--safe-top))
+    max(var(--space-16), var(--safe-bottom));
 }
 
 .bottom-action > .design-button {
