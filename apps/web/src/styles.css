@@ -902,7 +902,8 @@ body {
   gap: var(--space-4);
 }
 
-.plan-choices select {
+.plan-choices select,
+.plan-rank select {
   min-block-size: var(--touch-target);
   max-inline-size: 100%;
   padding: var(--space-8);
@@ -915,13 +916,51 @@ body {
 
 .plan-rank {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--space-8);
   margin: 0;
-  padding-inline-start: 1.5em;
+  padding: 0;
+  list-style: none;
 }
 
-.plan-rank .diagnosis-actions {
-  margin-block-start: var(--space-8);
+.plan-rank li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.plan-rank select {
+  min-inline-size: var(--touch-target);
+}
+
+.plan-rank-dragged {
+  position: relative;
+  z-index: 1;
+  background: var(--surface-card);
+}
+
+/* A swipe on the handle drags the row. A swipe elsewhere scrolls the page. */
+.plan-rank-handle {
+  min-inline-size: var(--touch-target);
+  min-block-size: var(--touch-target);
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+  color: var(--text-charcoal);
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+.plan-rank-dragged .plan-rank-handle {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-rank li {
+    transition: none !important;
+  }
 }
 
 .plan-announcement {
