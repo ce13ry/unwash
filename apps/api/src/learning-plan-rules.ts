@@ -56,6 +56,18 @@ export function eligibleMilestones<T extends { min: number; max: number }>(
   return milestones.filter(({ min, max }) => min >= start && max <= target);
 }
 
+/** The order a new ranking starts in: easiest first. */
+export function easiestFirst<
+  T extends { id: string; min: number; max: number },
+>(milestones: readonly T[]): T[] {
+  return [...milestones].sort(
+    (a, b) =>
+      a.min - b.min ||
+      a.max - b.max ||
+      (a.id < b.id ? -1 : Number(a.id > b.id)),
+  );
+}
+
 /** Characters outside every ranked goal come after all of them. */
 export const milestoneRank = (ranks: ReadonlyMap<string, number>, id: string) =>
   ranks.get(id) ?? maxRankedMilestones + 1;
