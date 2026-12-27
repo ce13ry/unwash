@@ -25,6 +25,8 @@ import {
   probeAuthorized,
   type ObservabilityOptions,
 } from './observability';
+import { createPushSender } from './push';
+import { sendDueReminders } from './reminder-sender';
 import { appRouter } from './trpc';
 
 type Variables = {
@@ -286,6 +288,33 @@ export function createApp(dependencies: AppDependencies = {}) {
       }
     }
     return context.body(null, 204);
+  });
+
+  // The daily-reminder schedule in scripts/build-vercel.mjs calls this path.
+  app.post('/api/reminders/send', async (context) => {
+    const {
+      CRON_SECRET: secret,
+      VAPID_PUBLIC_KEY: publicKey,
+      VAPID_PRIVATE_KEY: privateKey,
+    } = context.env;
+    if (!probeAuthorized(context.req.header('authorization') ?? null, secret))
+      return context.json(
+        errorBody(
+          'UNAUTHORIZED',
+          'This path is for scheduled runs.',
+          context.get('requestId'),
+        ),
+        401,
+      );
+    if (!publicKey || !privateKey)
+      return context.json({ status: 'unavailable' }, 503);
+    const counts = await sendDueReminders(
+      database(validateServerEnvironment(context.env).databaseUrl),
+      createPushSender({ publicKey, privateKey }),
+      dependencies.clock,
+    );
+    console.info(JSON.stringify({ code: 'DAILY_REMINDERS_SENT', ...counts }));
+    return context.json(counts);
   });
 
   app.all('/api/trpc/*', async (context) => {

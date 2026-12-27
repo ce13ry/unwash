@@ -89,6 +89,13 @@ await writeJson(new URL('config.json', output), {
   overrides: {
     'manifest.webmanifest': { contentType: 'application/manifest+json' },
   },
+  // The free plan can start each run up to 15 minutes late.
+  schedules: {
+    'daily-reminder': {
+      schedule: '*/15 * * * *',
+      path: '/api/reminders/send',
+    },
+  },
   routes: [
     { src: '^/.*$', headers: deploymentHeaders(), continue: true },
     // API paths never fall through to the web app.

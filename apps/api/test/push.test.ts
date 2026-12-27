@@ -24,7 +24,7 @@ it('builds a valid, short-lived reminder request', async () => {
     // The library rejects malformed keys, contacts, topics and options here.
     const request = webPush.generateRequestDetails(
       subscription,
-      payload,
+      payload as string,
       options,
     ) as webPush.RequestDetails;
     expect(request.endpoint).toBe(target.endpoint);

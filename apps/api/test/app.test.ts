@@ -25,6 +25,52 @@ describe('S01 API contract', () => {
     expect(await response.json()).toEqual({ status: 'ok' });
   });
 
+  it('sends reminders only for the schedule and reports only counts', async () => {
+    const secret = 'fixture-cron-secret-0123456789-0123456789';
+    const configured = {
+      ...bindings,
+      CRON_SECRET: secret,
+      VAPID_PUBLIC_KEY: 'public',
+      VAPID_PRIVATE_KEY: 'private',
+    };
+    const execute = vi.fn(async () => ({ rows: [] }));
+    const app = createApp({ database: () => ({ execute }) as never });
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    const run = (authorization: string | null, env: ServerBindings) =>
+      app.request(
+        '/api/reminders/send',
+        {
+          method: 'POST',
+          headers: authorization ? { authorization } : {},
+        },
+        env,
+      );
+
+    expect((await run(null, configured)).status).toBe(401);
+    expect((await run('Bearer wrong', configured)).status).toBe(401);
+    expect((await run('Bearer ', { ...bindings })).status).toBe(401);
+    expect((await run('Bearer undefined', { ...bindings })).status).toBe(401);
+    expect(
+      (await run('Bearer short', { ...configured, CRON_SECRET: 'short' }))
+        .status,
+    ).toBe(401);
+    expect(
+      (await run('Bearer ' + secret, { ...bindings, CRON_SECRET: secret }))
+        .status,
+    ).toBe(503);
+    expect(execute).not.toHaveBeenCalled();
+
+    info.mockClear();
+    const response = await run('Bearer ' + secret, configured);
+    expect(response.status).toBe(200);
+    const counts = { claimed: 0, sent: 0, gone: 0, failed: 0 };
+    expect(await response.json()).toEqual(counts);
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(info.mock.calls).toEqual([
+      [JSON.stringify({ code: 'DAILY_REMINDERS_SENT', ...counts })],
+    ]);
+  });
+
   it('returns JSON for unmatched API paths', async () => {
     const createRequestId = vi.fn(() => requestId);
     const app = createApp({ createRequestId });

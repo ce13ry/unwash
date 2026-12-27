@@ -137,6 +137,18 @@ try {
     assert.equal(response.headers.get('cache-control'), 'no-store', path);
   }
 
+  // Vercel calls this path every 15 minutes with the schedule's secret.
+  assert.deepEqual(config.schedules, {
+    'daily-reminder': {
+      schedule: '*/15 * * * *',
+      path: '/api/reminders/send',
+    },
+  });
+  const unsigned = await fetch(origin + '/api/reminders/send', {
+    method: 'POST',
+  });
+  assert.equal(unsigned.status, 401);
+
   const { routes } = config;
   const target = (path) =>
     routes.find(({ src, dest }) => dest && new RegExp(src).test(path))?.dest;
