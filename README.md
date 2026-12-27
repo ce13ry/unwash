@@ -54,14 +54,6 @@ This comparison uses each app's public website or store listing as of December 2
 
 Unwash also has no points, hearts, or leaderboards.
 
-### Current limits
-
-- We haven't measured learning results, and the placement threshold hasn't been calibrated with learners.
-- An AI agent reviewed the course content. A fluent speaker hasn't checked all of it.
-- Some example words still have dictionary-style definitions, and a few readings have no recording.
-- Review follows a fixed daily and weekly schedule, not spaced repetition.
-- There's no Traditional track, handwriting practice, or offline mode yet.
-
 ## Try it locally
 
 You need Node.js 24, Corepack, and Docker. From the repository root:
