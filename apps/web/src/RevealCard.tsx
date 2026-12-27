@@ -105,7 +105,10 @@ export function RevealCard({
       onClick={onReveal}
     >
       {grid}
-      <span>Tap to Reveal</span>
+      {/* CSS reserves the meaning's space without exposing it as text. */}
+      <span className="review-prompt" data-gloss={card.gloss}>
+        <span>Tap to Reveal</span>
+      </span>
     </Button>
   );
 }

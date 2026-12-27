@@ -2,11 +2,11 @@ export type ReadingSpan = {
   start: number;
   end: number;
   characterId: string;
-  selectable: boolean;
 };
 export type ReadingSentence = {
   id: string;
   text: string;
+  recognition?: true;
   spans: ReadingSpan[];
 };
 type ReadingSegment = { start: number; text: string; span?: ReadingSpan };

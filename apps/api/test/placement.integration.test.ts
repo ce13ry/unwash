@@ -129,6 +129,11 @@ describe.runIf(Boolean(testDatabaseUrl))(
         ['hsk-1', 'hsk-2', fixture.simplified],
       );
       await db.pool.query(
+        `insert into unwash.levels (track_id, ordinal, code, label)
+          values ($1, 3, 'hsk-3', 'HSK 3') on conflict do nothing`,
+        [fixture.simplified],
+      );
+      await db.pool.query(
         `insert into unwash.curriculum_releases (id, track_id, version, snapshot, content_hash, publication_evidence)
       values ($1, $2, $3, $4, $5, jsonb_build_object('candidateHash', $5::text, 'reportHash', repeat('c', 64), 'reviewer', 'test'))`,
         [
@@ -324,7 +329,7 @@ describe.runIf(Boolean(testDatabaseUrl))(
       const savedPlan = await call('savePlan', {
         placementRevision: state.revision,
         revision: null,
-        target: 2,
+        target: 3,
         pace: 6,
         operationId: v7(),
       });

@@ -1,16 +1,8 @@
 # Unwash Product Specification — Working Draft v2.3 (Web App MVP)
 
-## AI agent usage contract
+## Using this reference
 
-**Primary audience:** AI agents performing product planning, design, implementation, review, or testing. Human readability is important but secondary to precision and consistent interpretation.
-
-- This file is the authoritative source for **what the product must do and feel like**. Read it completely before product-facing work.
-- `specs.md` defines the current technical approach. `milestone.md` defines permitted implementation order and scope. Neither may silently override product behavior here.
-- Detailed rules in Section 2 and the character lifecycle in Section 3 are normative. User stories summarize intent and do not override the detailed rules.
-- `MUST`/`must` means required for the stated scope. `SHOULD`/`should` means the default unless a documented reason justifies deviation. `MAY`/`may` means optional.
-- Examples illustrate behavior unless explicitly marked as fixed data. Do not treat example HSK ranges, character counts, copy, or milestone names as complete production content.
-- When behavior is ambiguous or contradictory, do not silently invent a product decision. Record the ambiguity and request or create an explicit decision before implementing the affected behavior.
-- Preserve the v1 exclusions in Section 6. Do not implement deferred features merely because the architecture could support them.
+Use [Product direction](docs/product.md) to choose what to build. This document preserves the detailed feature design. Check the running app and tests for current behavior, and follow the owner's latest direction when it changes the design.
 
 ## 1. Product Overview
 
@@ -50,26 +42,28 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 
 3. **Three-Step Reading Diagnosis:**
 * **Step 1 — Approximate HSK Level:** Ask which HSK level the user believes they are around. Include a clear **`I don’t know`** option so prior familiarity with HSK is not required.
-* **Step 2 — Practical Reading Questions:** Ask a short sequence of plain-language questions about recognizable situations, such as whether the user can read text messages, menus, family messages, or signs. Use these responses to narrow the estimated reading band.
-* **Step 3 — Edge Sentences:** Present short sentences near the edge of the estimated band. The user reads each sentence and taps every unknown character to fine-tune the recommended starting point.
+* **Step 2 — Practical Reading Questions:** Ask a short sequence of plain-language questions about recognizable situations, such as whether the user can read text messages, menus, family messages, or signs. Use these responses to narrow the estimated reading band. Match the situations to the level being checked, for example family texts at HSK 1 and bank announcements at HSK 5.
+* **Step 3 — Edge Sentences:** Present short sentences near the edge of the estimated band. The user reads each sentence and taps every unknown character to fine-tune the recommended starting point. Use three sentences per level: one that mixes in the level below, one centered on the level, and one that mixes in the level above.
 * Present the resulting recommended starting level for confirmation. The recommendation guides placement without framing the result as a score or test grade.
 * Present one question or sentence task per screen. A simple progress bar shows how many items remain so the diagnosis feels guided and finite.
 * Once onboarding is completed and learning begins, placement is permanent for the MVP and the diagnosis cannot be retaken.
 
 
 4. **Learning Plan:**
-* Confirm the diagnosed starting level and select a target **HSK range** (e.g., `HSK 1 – HSK 4`).
+* Confirm the diagnosed starting level and select a target **HSK range** (e.g., `HSK 1 – HSK 4`). The target must be above the starting level, unless the learner already starts at the highest available level.
 * Set daily bundle size (**5–10 new characters per day**).
 * Daily bundle size may be changed later from Settings; the new size applies to future daily lessons.
 
 
 5. **HSK-Scoped Milestone Prioritization:**
 * Available real-world categories are filtered strictly to the user’s selected **`[Start HSK, Target HSK]`** range:
-* Categories **below** the starting level are treated as *assumed mastered* and excluded.
+* Categories **below** the starting level are treated as *assumed mastered* and excluded. When placement tests the starting level itself, that level also counts as known and lessons teach the levels above it, plus any characters the learner missed in placement. HSK 1 is always taught, since a learner placed there may be a beginner.
 * Categories **above** the target level are treated as *out of scope* and hidden.
 
 
 * After diagnosis and learning-plan setup, users rank all **eligible milestones** within their range by reordering a short list (typically around five milestones). The ordering determines character draw priority, but every eligible milestone must eventually be covered to complete the target HSK range. This ensures that even if a user stops before finishing the target level, they have already worked toward their highest-priority real-world outcomes.
+* Each lesson picks its characters when it opens. Sent-back characters come first. Within the top-ranked goal, the lesson prefers characters that form real sentences with what the learner can already read, and may borrow up to two everyday characters such as 我 or 是 from later in the queue. Spare slots go to characters that few sentences use. The same rule picks an *Already Know* replacement. Sentences come from a shared bank and belong to no particular lesson.
+* A milestone needs enough characters to support the ability it names. Finishing one lesson with a single related character must not unlock it.
 * Users may reorder eligible milestones later. Reordering changes the priority of future character selection only: characters already learned remain learned, and characters not yet learned remain unlearned.
 
 
@@ -118,7 +112,7 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 * Header: Home icon, `Today's Lesson`, and progress bar (e.g., `1 / 10`).
 * Content: **Pinyin or Zhuyin + Audio button** pill, large character in a grid box (`田字格`), core English gloss, and **common spoken compound words** (e.g., *名字, 汉字, 文字, 打字, 写字*).
 * Audio never autoplays. Pronunciation plays only when the user deliberately selects the audio button.
-* Optional example sentence toggle on demand.
+* Each compound shows as `[word] [Pinyin or Zhuyin] - [English]`, using about four everyday spoken words that help the learner recognize the character. The card has no example sentence.
 * **`Next`** button advances to the next card.
 * **`I Already Know This Character`** skips the Lock-In Review and In-Context Reading for that character, immediately places it in the *Learned Pile*, and pulls a replacement into today’s bundle so it does not consume a daily slot.
 * The skipped character is added to This Week’s Flashcards, the next available 2-Day Review, and the Sunday Weekly Review. These later appearances verify retention and allow the user to return it to the *To-Learn Queue* if needed.
@@ -130,16 +124,17 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 * **Pass-3x Total Rule:** Each character tracks a `pass_count` (target: `3`) using round-based rotation:
 * **`Got it`** increments `pass_count` by 1; once it reaches `3`, the character is cleared from the review loop.
 * **`Missed`** leaves `pass_count` unchanged and moves the character to the back of the remaining queue.
-* Consecutive repeats only occur naturally at the end if a single character remains under `3` passes.
+* Each round shows the remaining characters in a new random order. The same character never appears twice in a row unless it is the only one left.
 
 
 
 
 4. **In-Context Reading *(ref: Beta UI Screen 5)*:**
 * Displays ~3 short sentences built from today’s characters combined with previously learned characters.
-* Prompt: *"Select any unknown characters"*. Tapped characters highlight in red with an underline. Tapping is reserved exclusively for marking or unmarking a character as unknown; sentence characters do not play audio.
+* The sentences also look for gaps in the learner's current level. Favor sentences whose other characters come from that level and have not appeared in an earlier lesson's reading, so a learner starting at HSK 2 finds the HSK 2 characters they don't know while learning HSK 3.
+* Prompt: *"Select any unknown characters"*. Tapped characters highlight in red with an underline. Tapping is reserved exclusively for marking or unmarking a character as unknown; sentence characters do not play audio. Every character can be marked, including ones below the starting level and ones marked *Already Know*.
 * **`Finish`** button:
-* Highlighted (forgotten) characters → returned to the *To-Learn Queue*.
+* Highlighted characters → sent to the *To-Learn Queue* ahead of other characters, including ones from a level assumed known.
 * Unhighlighted (recognized in context) characters → promoted to the *Learned Pile*.
 
 

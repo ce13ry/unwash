@@ -12,9 +12,9 @@ import {
 } from './design/primitives';
 
 type Answer = string | number[];
-type Question = { id: string; prompt: string } & (
+type Question = { id: string; prompt: string; level?: number } & (
   | {
-      step: 'self-estimate' | 'practical';
+      step: 'self-estimate' | 'practical' | 'level-choice';
       options: { id: string; label: string }[];
     }
   | { step: 'edge'; text: string; positions: number[] }
@@ -25,8 +25,12 @@ type DiagnosisState = {
   revision: string | null;
   track: Track;
   questions: Question[];
+  totalQuestions?: number;
   answers: Record<string, Answer>;
+  startLevels?: { ordinal: number; label: string }[];
+  canChooseStart?: true;
   recommendation: {
+    ordinal: number;
     label: string;
     atUpperLimit: boolean;
     confirmed: boolean;
@@ -54,12 +58,29 @@ export function Diagnosis({
   const [position, setPosition] = useState(0);
   const [reload, setReload] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [startingLevel, setStartingLevel] = useState<number | undefined>();
   const [issue, setIssue] = useState<string | null>(null);
   const pending = useRef<{ key: string; operationId: string } | null>(null);
   const inFlight = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = state?.questions[position];
   const recommendation = state?.recommendation;
+  const choosingStart = Boolean(
+    state?.canChooseStart && !checking && !recommendation,
+  );
+  const answered =
+    state?.questions.filter(({ id }) => Object.hasOwn(state.answers, id))
+      .length ?? 0;
+  // HSK 1 and HSK 6 are taught in full. Other tested levels count as known.
+  const nextLevel =
+    recommendation && recommendation.ordinal > 1 && recommendation.ordinal < 6
+      ? 'HSK ' + (recommendation.ordinal + 1)
+      : null;
+  const totalQuestions = state?.totalQuestions ?? state?.questions.length ?? 0;
+  const confirmedStart =
+    recommendation?.confirmed &&
+    (startingLevel === undefined || startingLevel === recommendation.ordinal);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,7 +93,11 @@ export function Diagnosis({
       .then((data) => {
         if (controller.signal.aborted) return;
         setState(data);
-        setPosition(nextQuestion(data));
+        setPosition(
+          data.recommendation?.confirmed
+            ? data.questions.length
+            : nextQuestion(data),
+        );
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -90,14 +115,14 @@ export function Diagnosis({
 
   useEffect(() => {
     heading.current?.focus();
-  }, [position, question?.id, recommendation?.label]);
+  }, [position, question?.id, recommendation?.label, choosingStart]);
 
   function refresh() {
     setState(null);
     setReload((value) => value + 1);
   }
 
-  async function submit(action: Action) {
+  async function submit(action: Action, startLevel?: number) {
     if (!state || inFlight.current) return;
     inFlight.current = true;
     setSaving(true);
@@ -107,6 +132,7 @@ export function Diagnosis({
       revision: state.revision,
       preferenceRevision: state.preferenceRevision,
       ...action,
+      ...(startLevel !== undefined && { startLevel }),
     };
     const key = JSON.stringify(input);
     const operationId =
@@ -145,6 +171,29 @@ export function Diagnosis({
     }
   }
 
+  const levelPicker = state?.startLevels && (
+    <div className="preference-form">
+      <label htmlFor="preview-start-level">Starting level</label>
+      <select
+        id="preview-start-level"
+        value={startingLevel ?? recommendation?.ordinal ?? ''}
+        disabled={saving}
+        onChange={(event) => setStartingLevel(Number(event.target.value))}
+      >
+        {choosingStart && (
+          <option value="" disabled>
+            Choose a level
+          </option>
+        )}
+        {state.startLevels.map(({ ordinal, label }) => (
+          <option key={ordinal} value={ordinal}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
   return (
     <div className="diagnosis">
       {issue && <p role="alert">{issue}</p>}
@@ -166,14 +215,58 @@ export function Diagnosis({
         ) : (
           <p role="status">Loading placement…</p>
         )
+      ) : choosingStart ? (
+        <>
+          <h2 ref={heading} tabIndex={-1}>
+            Choose your starting level
+          </h2>
+          {levelPicker}
+          <div className="diagnosis-actions">
+            <Button
+              disabled={saving || startingLevel === undefined}
+              onClick={() => void submit(null, startingLevel)}
+            >
+              {saving ? 'Saving…' : 'Confirm starting level'}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={saving}
+              onClick={() => {
+                setStartingLevel(undefined);
+                setChecking(true);
+              }}
+            >
+              {answered
+                ? 'Resume beginner check'
+                : 'Take the HSK 1–2 reading check'}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={saving}
+              onClick={onPreferences}
+            >
+              Back to preferences
+            </Button>
+          </div>
+        </>
       ) : question ? (
         <>
-          <ProgressIndicator
-            value={Object.keys(state.answers).length}
-            max={state.questions.length}
-            label="Placement progress"
-            valueText={`Question ${position + 1} of ${state.questions.length} · ${state.questions.length - Object.keys(state.answers).length} left`}
-          />
+          {question.step !== 'level-choice' && (
+            <ProgressIndicator
+              value={answered}
+              max={totalQuestions}
+              label="Placement progress"
+              valueText={`Question ${position + 1} of ${totalQuestions} · ${totalQuestions - answered} left`}
+            />
+          )}
+          {question.level !== undefined && (
+            <p>
+              HSK {question.level} ·{' '}
+              {question.step === 'edge'
+                ? 'Character check'
+                : 'Everyday reading'}
+            </p>
+          )}
           <h2 ref={heading} tabIndex={-1}>
             {question.prompt}
           </h2>
@@ -187,47 +280,82 @@ export function Diagnosis({
               void submit({ questionId: question.id, answer })
             }
           />
-          <Button
-            variant="secondary"
-            disabled={saving}
-            onClick={() =>
-              position ? setPosition(position - 1) : onPreferences()
-            }
-          >
-            {position ? 'Previous question' : 'Back to preferences'}
-          </Button>
+          <div className="diagnosis-actions">
+            {position > 0 && (
+              <Button
+                variant="secondary"
+                disabled={saving}
+                onClick={() => setPosition(position - 1)}
+              >
+                Previous question
+              </Button>
+            )}
+            {state.canChooseStart && !recommendation ? (
+              <Button
+                variant="secondary"
+                disabled={saving}
+                onClick={() => setChecking(false)}
+              >
+                Choose a starting level
+              </Button>
+            ) : (
+              position === 0 && (
+                <Button
+                  variant="secondary"
+                  disabled={saving}
+                  onClick={onPreferences}
+                >
+                  Back to preferences
+                </Button>
+              )
+            )}
+          </div>
         </>
       ) : (
         recommendation && (
           <>
             <h2 ref={heading} tabIndex={-1}>
-              Recommended start: {recommendation.label}
+              {state.canChooseStart && recommendation.confirmed
+                ? 'Starting level'
+                : 'Recommended start'}
+              : {recommendation.label}
             </h2>
             <p>
               {recommendation.atUpperLimit
                 ? 'Your answers support this starting point. It is the highest level this placement can recommend.'
-                : 'This starting point gives you time to build familiarity with the characters you met here.'}
+                : state.totalQuestions
+                  ? nextLevel
+                    ? `This level is based on the situations you can read and your character checks. Lessons teach ${nextLevel} and up, plus any ${recommendation.label} characters you marked as unknown.`
+                    : 'This starting level is based on the situations you can read and your character checks.'
+                  : recommendation.confirmed
+                    ? 'You can change your starting level before you finish setup.'
+                    : 'This starting point gives you time to build familiarity with the characters you met here.'}
             </p>
+            {levelPicker}
             <div className="diagnosis-actions">
               <Button
                 disabled={saving}
                 onClick={() =>
-                  recommendation.confirmed ? onConfirmed() : void submit(null)
+                  confirmedStart
+                    ? onConfirmed()
+                    : void submit(null, startingLevel)
                 }
               >
                 {saving
                   ? 'Saving…'
-                  : recommendation.confirmed
+                  : confirmedStart
                     ? 'Continue'
                     : 'Confirm starting level'}
               </Button>
-              <Button
-                variant="secondary"
-                disabled={saving}
-                onClick={() => setPosition(0)}
-              >
-                Review answers
-              </Button>
+              {answered > 0 && (
+                <Button
+                  variant="secondary"
+                  disabled={saving}
+                  onClick={() => setPosition(0)}
+                >
+                  Review answers
+                </Button>
+              )}
             </div>
           </>
         )

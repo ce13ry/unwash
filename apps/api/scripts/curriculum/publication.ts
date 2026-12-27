@@ -98,6 +98,8 @@ export async function publishRelease(
   const report = releaseDiff(candidate, parent);
   const { snapshot } = candidate;
   const { releaseId, version } = snapshot.release;
+  if (snapshot.release.intent === 'preview')
+    throw new Error('Preview content cannot be published.');
   if (candidate.pending.length)
     throw new Error(
       'Resolve every pending content, rights and pronunciation review before publication.',

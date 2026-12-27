@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
+export function pronunciationUrl(audioKey: string) {
+  return (
+    ((import.meta.env.DEV && import.meta.env.VITE_UNWASH_PREVIEW_MEDIA) ||
+      'https://unwash-audio.ubcguessr.com/') + audioKey
+  );
+}
+
 export function usePronunciation(audioKey: string | null) {
   const [status, setStatus] = useState<
     'ready' | 'loading' | 'playing' | 'unavailable'
@@ -16,7 +23,7 @@ export function usePronunciation(audioKey: string | null) {
 
   function play() {
     if (!audioKey || player.current) return;
-    const audio = new Audio('https://unwash-audio.ubcguessr.com/' + audioKey);
+    const audio = new Audio(pronunciationUrl(audioKey));
     player.current = audio;
     setStatus('loading');
     function finish(next: 'ready' | 'unavailable') {

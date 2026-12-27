@@ -64,7 +64,7 @@ function open(
     />,
   );
 }
-const press = async (name: string) =>
+const press = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }));
 
 it('shows a saved report without a review', async () => {
@@ -100,11 +100,12 @@ it('uses a new operation when the choices change after a failed save', async () 
     saves.push(input);
     return reply({}, 500);
   });
-  await press('Reveal');
+  await press(/Tap to Reveal/);
   await press('See weekly report');
   await screen.findByRole('alert');
   await press('See weekly report');
   await screen.findByRole('alert');
+  vi.stubGlobal('confirm', () => true);
   await press('Send back to To-Learn');
   await press('See weekly report');
   await screen.findByRole('alert');
@@ -117,7 +118,8 @@ it('says when another device saved the report first', async () => {
   open(review(['车']), () =>
     reply({ result: { data: { action: 'report', created: false, report } } }),
   );
-  await press('Reveal');
+  await press(/Tap to Reveal/);
+  vi.stubGlobal('confirm', () => true);
   await press('Send back to To-Learn');
   await press('See weekly report');
   expect(
@@ -127,7 +129,7 @@ it('says when another device saved the report first', async () => {
 
 it('stops when the review can no longer be saved', async () => {
   open(review(['车']), () => reply({}, 409));
-  await press('Reveal');
+  await press(/Tap to Reveal/);
   await press('See weekly report');
   expect((await screen.findByRole('alert')).textContent).toMatch(
     /can no longer be saved/,

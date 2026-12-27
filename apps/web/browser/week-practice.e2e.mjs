@@ -112,9 +112,7 @@ test('the week’s flashcards open after the lesson, repeat, and save in batches
     await page.getByRole('button', { name: 'Got it' }).press('Enter');
   }
   await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
-  await expect(
-    page.getByRole('heading', { name: 'Your learning profile is ready' }),
-  ).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Progress' })).toBeFocused();
   await expect(page.getByText('Completed', { exact: true })).toBeVisible();
   await expect.poll(() => passes.length).toBe(3);
   expect(passes[2].attempts.map(({ result }) => result)).toEqual([
@@ -144,6 +142,7 @@ test('the week’s flashcards open after the lesson, repeat, and save in batches
   await page
     .locator('.lesson-session')
     .screenshot({ path: info.outputPath('difficulty-prompt.png') });
+  page.once('dialog', (dialog) => dialog.accept());
   await page
     .getByRole('button', { name: 'Send back to To-Learn' })
     .press('Enter');

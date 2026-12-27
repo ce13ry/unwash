@@ -9,6 +9,7 @@ import {
   lockLearningAccount,
 } from './onboarding-completion';
 import { buildTeachingCards, teachingCharacterId } from './teaching-cards';
+import { loadSnapshot } from './release-snapshot';
 
 const pageSize = 50;
 const compoundExamples = 3;
@@ -73,12 +74,7 @@ const maxCachedReleases = 4;
 export async function loadContent(database: NodePgDatabase, releaseId: string) {
   const cached = releases.get(releaseId);
   if (cached) return cached;
-  const {
-    rows: [release],
-  } = await database.execute<{ snapshot: unknown }>(sql`
-    select snapshot from unwash.curriculum_releases where id = ${releaseId}
-  `);
-  const content = buildContent(release?.snapshot);
+  const content = buildContent(await loadSnapshot(database, releaseId));
   if (releases.size >= maxCachedReleases)
     releases.delete(releases.keys().next().value!);
   releases.set(releaseId, content);

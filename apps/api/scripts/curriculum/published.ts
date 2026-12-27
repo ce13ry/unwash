@@ -1,0 +1,41 @@
+/**
+ * Simplified Mandarin releases in publication order. Each approval matches one
+ * exact release and its difference from the release before it.
+ */
+export const firstRelease = 's04-transit-v1';
+export const approvedReleases = [
+  {
+    // Owner approval recorded in docs/evidence/transit-v2-review.md.
+    version: 'transit-v2',
+    approval: {
+      reviewer: 'project-owner',
+      reviewedAt: '2026-12-27T01:31:00Z',
+      compilerVersion: 1,
+      candidateHash:
+        'dd6eecd0a69ffdb8eac558f67073a6fa7d704b88022db37985ec21110be2d2b7',
+      reportHash:
+        'a270830df7336608a82d40b7fd4fb61ab49bbef00a32945ee2e9d5dee790c367',
+      parentHash:
+        'c673fcefb69448e8df8dd2360c22f43bc57408c67a750335d80a0d9d65175523',
+      expectedActiveReleaseId: '019b54a0-2000-7000-8000-000000000401',
+      activate: true,
+    },
+  },
+  {
+    // Agent review recorded in docs/evidence/hsk-1-6-v1-review.md.
+    version: 'hsk-1-6-v1',
+    approval: {
+      reviewer: 'ai-agent',
+      reviewedAt: '2026-12-27T09:00:00Z',
+      compilerVersion: 1,
+      candidateHash:
+        '05853b7c6e21755282ea223f04432dead96b0ed04a6624d3f1aa2d87f4b178eb',
+      reportHash:
+        'c87710ff69b7e0b72e167554770813eb97e1671b016f40348f4264f59c1c96c3',
+      parentHash:
+        'dd6eecd0a69ffdb8eac558f67073a6fa7d704b88022db37985ec21110be2d2b7',
+      expectedActiveReleaseId: '01a2b511-9a06-7530-847b-385dfcc30340',
+      activate: true,
+    },
+  },
+] as const;

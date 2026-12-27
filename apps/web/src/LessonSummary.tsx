@@ -30,7 +30,7 @@ export function LessonSummary({
   const script =
     track === 'mandarin-traditional' ? 'traditional' : 'simplified';
   return (
-    <div className="lesson-session lesson-session--study">
+    <div className="lesson-session lesson-session--study bottom-action">
       <h2 ref={heading} tabIndex={-1}>
         Lesson complete
       </h2>

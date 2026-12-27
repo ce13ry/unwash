@@ -21,6 +21,27 @@
     "hskBand": "3"
   },
   {
+    "trackCode": "mandarin-simplified",
+    "code": "hsk-4",
+    "ordinal": 4,
+    "label": "HSK 4",
+    "hskBand": "4"
+  },
+  {
+    "trackCode": "mandarin-simplified",
+    "code": "hsk-5",
+    "ordinal": 5,
+    "label": "HSK 5",
+    "hskBand": "5"
+  },
+  {
+    "trackCode": "mandarin-simplified",
+    "code": "hsk-6",
+    "ordinal": 6,
+    "label": "HSK 6",
+    "hskBand": "6"
+  },
+  {
     "trackCode": "mandarin-traditional",
     "code": "hsk-1",
     "ordinal": 1,

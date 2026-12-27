@@ -1,14 +1,18 @@
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { releaseFilesSchema } from '../scripts/curriculum/schemas';
+import {
+  levelsSchema,
+  releaseFilesSchema,
+} from '../scripts/curriculum/schemas';
 import { eligibleMilestones, readPlanContent } from './learning-plan-rules';
 import type { lockLearningAccount } from './onboarding-completion';
+import { loadSnapshot } from './release-snapshot';
 
 export async function awardMilestones(
   database: NodePgDatabase,
   userId: string,
   account: Awaited<ReturnType<typeof lockLearningAccount>>,
-  lesson: { id: string; releaseId: string },
+  lesson: { id: string; releaseId: string; completedAt: string },
 ) {
   const { rows: priorities } = await database.execute<{
     milestone_id: string;
@@ -18,19 +22,17 @@ export async function awardMilestones(
     where user_id = ${userId}
   `);
   if (!priorities.length) return;
-  const {
-    rows: [release],
-  } = await database.execute<{ snapshot: { milestones: unknown } }>(sql`
-    select snapshot from unwash.curriculum_releases
-    where id = ${lesson.releaseId} and track_id = ${account.trackId}
-  `);
-  const plan = readPlanContent(release?.snapshot, account.profile.track);
+  const snapshot = await loadSnapshot(database, lesson.releaseId);
+  const plan = readPlanContent(snapshot, account.profile.track);
   if (!plan)
     throw new Error(
       'Milestone eligibility is missing from the pinned release.',
     );
   const milestones = releaseFilesSchema.shape.milestones.parse(
-    release?.snapshot.milestones,
+    snapshot?.milestones,
+  );
+  const characters = releaseFilesSchema.shape.characters.parse(
+    snapshot?.characters,
   );
   const requiredByMilestone = new Map(
     milestones.map(({ id, characterIds }) => [id, characterIds]),
@@ -42,23 +44,37 @@ export async function awardMilestones(
       account.targetOrdinal,
     ).map(({ id }) => id),
   );
-  const { rows: learned } = await database.execute<{
+  const { rows: records } = await database.execute<{
     character_id: string;
+    learned: boolean;
     learned_here: boolean;
   }>(sql`
-    select character.character_id, exists (
+    select character.character_id, character.state = 'learned' as learned, exists (
       select from unwash.learning_events as event
       where event.lesson_id = ${lesson.id} and event.character_id = character.character_id
         and event.kind in ('character_learned', 'marked_already_known')
     ) as learned_here
     from unwash.user_characters as character
     where character.user_id = ${userId} and character.track_id = ${account.trackId}
-      and character.state = 'learned'
   `);
-  const learnedIds = new Set(learned.map(({ character_id }) => character_id));
+  const learnedIds = new Set(
+    records.flatMap(({ character_id, learned }) =>
+      learned ? [character_id] : [],
+    ),
+  );
+  // Characters from known levels have no record unless the learner missed them.
+  const recorded = new Set(records.map(({ character_id }) => character_id));
+  const levelOf = new Map(
+    levelsSchema
+      .parse(snapshot?.levels)
+      .map(({ code, ordinal }) => [code, ordinal]),
+  );
+  for (const { id, level } of characters)
+    if (levelOf.get(level)! <= account.knownOrdinal && !recorded.has(id))
+      learnedIds.add(id);
   const learnedHere = new Set(
-    learned
-      .filter(({ learned_here }) => learned_here)
+    records
+      .filter(({ learned, learned_here }) => learned && learned_here)
       .map(({ character_id }) => character_id),
   );
   const earned = priorities.filter(({ milestone_id }) => {
@@ -73,8 +89,8 @@ export async function awardMilestones(
   if (!earned.length) return;
 
   await database.execute(sql`
-    insert into unwash.user_milestone_completions (user_id, milestone_id, lesson_id, rank)
-    select ${userId}, milestone_id, ${lesson.id}, rank
+    insert into unwash.user_milestone_completions (user_id, milestone_id, lesson_id, rank, completed_at)
+    select ${userId}, milestone_id, ${lesson.id}, rank, ${lesson.completedAt}::timestamptz
     from jsonb_to_recordset(${JSON.stringify(earned)}::jsonb) as chosen(milestone_id text, rank smallint)
     on conflict (user_id, milestone_id) do nothing
   `);

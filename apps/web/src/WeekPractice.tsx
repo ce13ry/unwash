@@ -5,6 +5,7 @@ import {
   type PronunciationSystem,
   type Track,
 } from './api';
+import { confirmSendBack } from './confirm-send-back';
 import { Button, CharacterDisplay } from './design/primitives';
 import {
   isRepeatedDifficulty,
@@ -278,7 +279,10 @@ export function WeekPractice({
           {prompt.choice !== 'keep_practicing' && (
             <Button
               disabled={deciding}
-              onClick={() => void decide(prompt, 'send_back')}
+              onClick={() => {
+                if (confirmSendBack(prompt.glyph))
+                  void decide(prompt, 'send_back');
+              }}
             >
               Send back to To-Learn
             </Button>

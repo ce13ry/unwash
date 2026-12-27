@@ -43,6 +43,8 @@ For HSK 1 alone, later lessons get at most one sentence, and one of them still g
 
 **Fix drafted:** the [second Simplified draft](transit-v2-review.md) gives every simulated lesson three sentences and has owner approval. The reading selector now also counts characters below the starting level as known, so the live content gives HSK 2 and 3 starters some sentences once this branch deploys. The tables above describe the candidate before that change. The draft also adds the missing example words. Wider curriculum and more milestones can follow a small trial.
 
+**Changes since this candidate, not merged or deployed:** the target level must now be above the starting level. The live content and the second draft have no milestone for HSK 2–3, so learners in that range would have none to rank. Review order, reading selection and milestone awards also changed. The [HSK 1–6 release](hsk-1-6-v1-review.md) is stored and its placement test works outside local, but it is not published. The results below do not cover these changes.
+
 ## Automated checks
 
 Run on Windows 11 with Node 24 and a disposable PostgreSQL 17.12 cluster.

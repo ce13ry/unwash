@@ -10,3 +10,7 @@ Wei Gao's clips are from **Base Audio Libre de Mots Chinois**, Wei Gao and Nicol
 The Audio-CMN maintainer lists [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/) for the distributed recordings and gives the requested credits in its [license section](https://github.com/hugolpz/audio-cmn/tree/3b48e380c5eb5d23c1d3d815d52c182a812c81c8#license). The retained fallback files use the published Audio-CMN bytes. Keep credits, source and license accessible with delivered files. Use the applicable ShareAlike terms if adapting a fallback recording.
 
 The project owner approved the 65 selected files on 2026-12-24. For any replacement, record a real reviewer decision against each final hash and intended use before release. Retain earlier clips in the review trail so replacements can be compared.
+
+## HSK 1–6 recordings
+
+The `hsk-1-6-v1` release uses the same two credited collections. Wei Gao's single-character recordings come first and also serve other characters with the same syllable and tone. Audio-CMN syllables fill the gaps. Nobody has listened to the new clips. The AI agent checked only their files and labels, and marks them `ai-agent-file-check-not-listened`. The [listening page](../../docs/runbooks/p5-hand-testing.md#review-the-recordings) saves decisions in `pronunciation/reviews.json`, keyed by clip hash and the readings each approval covers.

@@ -69,6 +69,10 @@ async function revealAndRate(page, rating = 'Got it') {
 test('five cards reveal on demand, restart, and checkpoint once after three passes', async ({
   page,
 }, info) => {
+  // Keep lesson order so that each step can name its card.
+  await page.addInitScript(() => {
+    globalThis.Math.random = () => 0.999;
+  });
   await page.setViewportSize({ width: 320, height: 900 });
   const media = [];
   const checkpointCommands = [];
@@ -91,8 +95,13 @@ test('five cards reveal on demand, restart, and checkpoint once after three pass
     .locator('.lesson-session')
     .screenshot({ path: info.outputPath('five-card-front.png') });
 
+  const box = (selector) => page.locator(selector).boundingBox();
+  const frontSize = [await box('.review-card'), await box('.design-grid')];
   await front(page).press('Enter');
   await expect(page.getByRole('group', { name: 'vehicle' })).toBeFocused();
+  expect([await box('.review-card'), await box('.design-grid')]).toEqual(
+    frontSize,
+  );
   expect(
     await page.evaluate(() => globalThis.document.documentElement.scrollWidth),
   ).toBe(320);
@@ -106,14 +115,20 @@ test('five cards reveal on demand, restart, and checkpoint once after three pass
   await expect(play).toBeEnabled();
   await page.getByRole('button', { name: 'Missed' }).press('Enter');
   await expect(front(page)).toBeFocused();
-  await expect(front(page)).toHaveAccessibleName(/上.*Tap to Reveal/);
-  await expect(page.getByText('0 of 15 correct passes')).toBeVisible();
+  await expect(front(page)).toHaveAccessibleName(/了.*Tap to Reveal/);
+  await expect(page.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuetext',
+    '0 of 15 correct passes',
+  );
 
   await page.reload();
   await page.getByRole('button', { name: 'Resume Lesson' }).click();
   await expect(front(page)).toHaveAccessibleName(/车.*Tap to Reveal/);
   await revealAndRate(page);
-  await expect(page.getByText('1 of 15 correct passes')).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuetext',
+    '1 of 15 correct passes',
+  );
   page.once('dialog', async (dialog) => {
     expect(dialog.message()).toContain('restart Review');
     await dialog.accept();
@@ -121,7 +136,10 @@ test('five cards reveal on demand, restart, and checkpoint once after three pass
   await page.getByRole('button', { name: 'Back to Home' }).click();
   await resume(page);
   await expect(front(page)).toHaveAccessibleName(/车.*Tap to Reveal/);
-  await expect(page.getByText('0 of 15 correct passes')).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuetext',
+    '0 of 15 correct passes',
+  );
 
   await page.route('**/api/trpc/lesson.moveCheckpoint', async (route) => {
     const input = route.request().postDataJSON();
@@ -167,19 +185,19 @@ test('five cards reveal on demand, restart, and checkpoint once after three pass
   await expect(front(page)).toHaveAccessibleName(/车.*Tap to Reveal/);
 });
 
-test('ten cards retain assignment order through three full rounds', async ({
+test('ten cards appear once per round in a changing order', async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await start(page, 'review-ten', 10);
-  const firstRound = [];
+  const seen = [];
   for (let round = 0; round < 3; round += 1) {
     for (let index = 0; index < 10; index += 1) {
       const glyph = await front(page).locator('.design-han').textContent();
-      if (round === 0) firstRound.push(glyph);
-      else expect(glyph).toBe(firstRound[index]);
+      expect(glyph).not.toBe(seen.at(-1));
+      seen.push(glyph);
       await front(page).press('Enter');
-      if (round === 0 && index === 0) {
+      if (glyph === '车' && round === 0) {
         await expect(
           page.locator('.study-reading [lang="zh-Bopo"]'),
         ).toHaveText('ㄔㄜ');
@@ -191,8 +209,15 @@ test('ten cards retain assignment order through three full rounds', async ({
       await page.getByRole('button', { name: 'Got it' }).press('Enter');
     }
   }
-  expect(new Set(firstRound).size).toBe(10);
+  const rounds = [0, 10, 20].map((start) => seen.slice(start, start + 10));
+  for (const round of rounds) expect(new Set(round).size).toBe(10);
+  expect(new Set(rounds.map((round) => round.join(''))).size).toBe(3);
   await expect(page.getByText('All characters cleared.')).toBeVisible();
+  const session = await page.locator('.lesson-session').boundingBox();
+  const next = await reading(page).boundingBox();
+  expect(next.width).toBeCloseTo(session.width, 0);
+  expect(next.y + next.height).toBeCloseTo(page.viewportSize().height - 16, 0);
+  await page.screenshot({ path: test.info().outputPath('review-cleared.png') });
   await reading(page).click();
   await expect(
     page.getByRole('heading', { name: 'Read', exact: true }),

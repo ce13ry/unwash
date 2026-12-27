@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { v7 } from 'uuid';
 import { AccountRequestError, requestAccountProcedure } from './api';
+import { Credits } from './Credits';
 import { Button } from './design/primitives';
 
 type TimezoneSettings = {
@@ -10,7 +11,11 @@ type TimezoneSettings = {
 type Milestone = { id: string; goal: string };
 type Settings = TimezoneSettings & {
   pace: number;
-  ranking: { releaseId: string; milestones: Milestone[] } | null;
+  ranking: {
+    releaseId: string;
+    milestones: Milestone[];
+    hasNewMilestones?: boolean;
+  } | null;
 };
 type Save =
   | { procedure: 'updateBundleSize'; input: { pace: number } }
@@ -169,9 +174,11 @@ export function LearningSettings({
     setNotice(`${next[target]!.goal} moved to position ${target + 1}.`);
   }
 
-  const orderChanged = milestones.some(
-    ({ id }, index) => id !== settings?.ranking?.milestones[index]?.id,
-  );
+  const orderChanged =
+    settings?.ranking?.hasNewMilestones ||
+    milestones.some(
+      ({ id }, index) => id !== settings?.ranking?.milestones[index]?.id,
+    );
   const pending = settings?.pending;
   return (
     <section
@@ -241,6 +248,12 @@ export function LearningSettings({
             }}
           >
             <h3>Milestone order</h3>
+            {settings.ranking?.hasNewMilestones && (
+              <p>
+                New reading goals are available. Save this order to add them to
+                your plan.
+              </p>
+            )}
             {settings.ranking && milestones.length ? (
               <>
                 <ol className="settings-ranking">
@@ -350,6 +363,7 @@ export function LearningSettings({
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}
+      <Credits />
       {accountData}
     </section>
   );

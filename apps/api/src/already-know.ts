@@ -84,7 +84,7 @@ export function markAlreadyKnown(
 
       const queue = await selectQueue(tx, userId, account, lesson);
       if (!queue) throw new Error('The pinned teaching queue is unavailable.');
-      const replacementId = queue.candidates[0]?.id ?? null;
+      const replacementId = queue.choose(1)[0]?.id ?? null;
       if (replacementId) {
         await tx.execute(sql`
           insert into unwash.lesson_items (lesson_id, position, character_id, replaces_position)

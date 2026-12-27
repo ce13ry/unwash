@@ -16,9 +16,11 @@ export type TeachingCard = Reading & {
   glyph: string;
   gloss: string;
   audioKey: string | null;
-  compounds: (Reading & { id: string; text: string })[];
-  example: string | null;
+  compounds: (Reading & { id: string; text: string; gloss: string | null })[];
 };
+
+// The Learn card reserves room for this many words in styles.css.
+const maxWords = 4;
 
 export function Learn({
   cards,
@@ -60,7 +62,7 @@ export function Learn({
 
   if (!card) {
     return (
-      <div className="learn-card">
+      <div className="learn-card bottom-action">
         <h4 tabIndex={-1} ref={heading}>
           No more characters to learn in this lesson
         </h4>
@@ -73,7 +75,7 @@ export function Learn({
 
   const last = index === cards.length - 1;
   return (
-    <Card className="learn-card" headingId={headingId}>
+    <Card className="learn-card bottom-action" headingId={headingId}>
       <ProgressIndicator
         label="Card progress"
         value={index + 1}
@@ -95,30 +97,22 @@ export function Learn({
       <h4 id={headingId} tabIndex={-1} ref={heading}>
         {card.gloss}
       </h4>
-      {card.compounds.length > 0 && (
-        <div className="learn-words">
-          <h5>Common words</h5>
-          <ul>
-            {card.compounds.map((compound) => (
+      <div className="learn-words">
+        {card.compounds.length > 0 && (
+          <ul aria-label="Common words">
+            {card.compounds.slice(0, maxWords).map((compound) => (
               <li key={compound.id}>
                 <CharacterDisplay text={compound.text} script={script} />
                 <Pronunciation
                   system={pronunciation}
                   text={compound[pronunciation]}
                 />
+                {compound.gloss && ` - ${compound.gloss}`}
               </li>
             ))}
           </ul>
-        </div>
-      )}
-      {card.example && (
-        <details key={card.characterId} className="learn-example">
-          <summary>Example sentence</summary>
-          <p>
-            <CharacterDisplay text={card.example} script={script} />
-          </p>
-        </details>
-      )}
+        )}
+      </div>
       <div className="learn-actions">
         <Button
           disabled={busy}

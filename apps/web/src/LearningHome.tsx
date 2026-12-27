@@ -3,12 +3,11 @@ import { v7 } from 'uuid';
 import {
   AccountRequestError,
   requestAccountProcedure,
-  trackNames,
-  pronunciationNames,
   type Track,
   type PronunciationSystem,
 } from './api';
-import { Button, ProgressIndicator } from './design/primitives';
+import { Button, Card, ProgressIndicator } from './design/primitives';
+import { isReadingGoalsPreview } from './reading-goals-preview';
 import { ActivityHistory } from './ActivityHistory';
 import { LessonSession, type LessonSessionData } from './LessonSession';
 import { AllFlashcards } from './AllFlashcards';
@@ -82,6 +81,10 @@ function detectTimezone() {
   } catch {
     return undefined;
   }
+}
+
+function charactersCount(count: number) {
+  return `${count} ${count === 1 ? 'character' : 'characters'}`;
 }
 
 function unlockCountdown(seconds: number) {
@@ -310,12 +313,14 @@ export function LearningHome({
 
   if (!dashboard)
     return issue ? (
-      <>
+      <Card>
         <p role="alert">{issue}</p>
         <Button onClick={onAccountChange}>Try again</Button>
-      </>
+      </Card>
     ) : (
-      <p role="status">Loading Home…</p>
+      <Card>
+        <p role="status">Loading Home…</p>
+      </Card>
     );
 
   if (lesson)
@@ -372,30 +377,34 @@ export function LearningHome({
 
   if (view === 'settings')
     return (
-      <LearningSettings
-        getToken={getToken}
-        accountData={accountData}
-        effectiveTimezone={
-          dashboard.action === 'timezone_required' ? null : dashboard.timezone
-        }
-        onExit={() => {
-          restoreFocus.current = 'settings';
-          setView(null);
-          refresh();
-        }}
-      />
+      <Card>
+        <LearningSettings
+          getToken={getToken}
+          accountData={accountData}
+          effectiveTimezone={
+            dashboard.action === 'timezone_required' ? null : dashboard.timezone
+          }
+          onExit={() => {
+            restoreFocus.current = 'settings';
+            setView(null);
+            refresh();
+          }}
+        />
+      </Card>
     );
 
   if (view === 'history' && dashboard.action !== 'timezone_required')
     return (
-      <ActivityHistory
-        getToken={getToken}
-        initialMonth={dashboard.localDate.slice(0, 7)}
-        onExit={() => {
-          restoreFocus.current = 'history';
-          setView(null);
-        }}
-      />
+      <Card>
+        <ActivityHistory
+          getToken={getToken}
+          initialMonth={dashboard.localDate.slice(0, 7)}
+          onExit={() => {
+            restoreFocus.current = 'history';
+            setView(null);
+          }}
+        />
+      </Card>
     );
 
   const { profile } = dashboard;
@@ -405,30 +414,26 @@ export function LearningHome({
     ({ remaining }) => remaining > 0,
   );
   return (
-    <div className="learning-home">
-      <div className="home-title">
-        <h2 ref={heading} tabIndex={-1}>
-          Your learning profile is ready
-        </h2>
-        <Button
-          ref={settingsButton}
-          variant="secondary"
-          disabled={busy}
-          aria-label="Settings"
-          onClick={() => setView('settings')}
-        >
-          ⚙
-        </Button>
-      </div>
-      <section aria-labelledby="home-progress">
-        <h3 id="home-progress">Progress</h3>
-        <p>
+    <div className="learning-home home-dashboard">
+      <Card headingId="home-progress">
+        <div className="home-title">
+          <h2 id="home-progress" ref={heading} tabIndex={-1}>
+            Progress
+          </h2>
+          <Button
+            ref={settingsButton}
+            variant="secondary"
+            className="home-settings"
+            disabled={busy}
+            aria-label="Settings"
+            onClick={() => setView('settings')}
+          >
+            ⚙
+          </Button>
+        </div>
+        <p className="home-plan">
           {profile.start} to {profile.target} · {profile.pace} new characters
           per day
-        </p>
-        <p>
-          {trackNames[profile.track]} ·{' '}
-          {pronunciationNames[profile.pronunciation]}
         </p>
         {progress && (
           <>
@@ -447,75 +452,89 @@ export function LearningHome({
             ) : (
               <p>0 / 0 characters learned</p>
             )}
-            {progress.milestones.length > 0 && (
-              <ol
-                className="home-milestones"
-                aria-label="Prioritized milestones"
-              >
-                {progress.milestones.map(({ id, goal, remaining }) => (
-                  <li key={id}>
-                    {goal}
-                    {remaining === 0 && ' ✓'}
-                  </li>
-                ))}
-              </ol>
-            )}
             {nextMilestone && (
-              <p>
-                {nextMilestone.remaining}{' '}
-                {nextMilestone.remaining === 1 ? 'character' : 'characters'} to
-                the next milestone
-              </p>
+              <div className="home-next-milestone">
+                <h3>Next milestone</h3>
+                <p>{nextMilestone.goal}</p>
+                <p>{charactersCount(nextMilestone.remaining)} to go</p>
+              </div>
+            )}
+            {(progress.milestones.length > 1 ||
+              (progress.milestones.length === 1 && !nextMilestone)) && (
+              <details className="home-milestone-path">
+                <summary>
+                  {nextMilestone
+                    ? `All milestones (${progress.milestones.length})`
+                    : 'All milestones reached'}
+                </summary>
+                <ol
+                  className="home-milestones"
+                  aria-label="Prioritized milestones"
+                >
+                  {progress.milestones.map(({ id, goal, remaining }) => (
+                    <li key={id} data-reached={remaining === 0 || undefined}>
+                      <span>{goal}</span>
+                      <small>
+                        {remaining === 0
+                          ? 'Reached ✓'
+                          : `${charactersCount(remaining)} left`}
+                      </small>
+                    </li>
+                  ))}
+                </ol>
+              </details>
             )}
           </>
         )}
-      </section>
+      </Card>
       {dashboard.action === 'timezone_required' ? (
-        <form
-          className="preference-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setBusy(true);
-            setIssue('');
-            void saveTimezone(zone.trim())
-              .then(refresh)
-              .catch((error: unknown) => {
-                setIssue(
-                  error instanceof AccountRequestError && error.status === 400
-                    ? 'Choose a valid time zone such as America/Vancouver.'
-                    : 'The time zone could not be saved. Try again.',
-                );
-              })
-              .finally(() => setBusy(false));
-          }}
-        >
-          <label htmlFor="learning-timezone">Time zone</label>
-          <input
-            id="learning-timezone"
-            name="timezone"
-            list="learning-timezones"
-            placeholder="America/Vancouver"
-            required
-            maxLength={100}
-            value={zone}
-            onChange={(event) => setZone(event.target.value)}
-          />
-          <datalist id="learning-timezones">
-            {['UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])].map(
-              (value) => (
-                <option key={value} value={value} />
-              ),
-            )}
-          </datalist>
-          <Button type="submit" disabled={busy}>
-            Save time zone
-          </Button>
-        </form>
+        <Card>
+          <form
+            className="preference-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setBusy(true);
+              setIssue('');
+              void saveTimezone(zone.trim())
+                .then(refresh)
+                .catch((error: unknown) => {
+                  setIssue(
+                    error instanceof AccountRequestError && error.status === 400
+                      ? 'Choose a valid time zone such as America/Vancouver.'
+                      : 'The time zone could not be saved. Try again.',
+                  );
+                })
+                .finally(() => setBusy(false));
+            }}
+          >
+            <label htmlFor="learning-timezone">Time zone</label>
+            <input
+              id="learning-timezone"
+              name="timezone"
+              list="learning-timezones"
+              placeholder="America/Vancouver"
+              required
+              maxLength={100}
+              value={zone}
+              onChange={(event) => setZone(event.target.value)}
+            />
+            <datalist id="learning-timezones">
+              {['UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])].map(
+                (value) => (
+                  <option key={value} value={value} />
+                ),
+              )}
+            </datalist>
+            <Button type="submit" disabled={busy}>
+              Save time zone
+            </Button>
+          </form>
+        </Card>
       ) : (
         <>
-          <section aria-labelledby="home-activity" className="home-activity">
+          <Card headingId="home-activity" className="home-activity">
             <div className="home-title">
-              <h3 id="home-activity">This week</h3>
+              <h2 id="home-activity">This week</h2>
               <Button
                 ref={historyButton}
                 variant="secondary"
@@ -534,19 +553,22 @@ export function LearningHome({
                     aria-label={weekdays[weekday - 1] + ', ' + activity[state]}
                     data-state={state}
                   >
-                    {weekdays[weekday - 1]?.slice(0, 3)}{' '}
-                    <span aria-hidden="true">{icons[state]}</span>
+                    <span>{weekdays[weekday - 1]?.slice(0, 3)}</span>
+                    <span className="home-day">
+                      <span>{Number(date.slice(-2))}</span>
+                      <span aria-hidden="true">{icons[state]}</span>
+                    </span>
                   </time>
                 </li>
               ))}
             </ul>
-          </section>
-          <section aria-labelledby="home-today">
-            <h3 id="home-today">
+          </Card>
+          <Card headingId="home-today" className="home-today">
+            <h2 id="home-today">
               {dashboard.action === 'sunday'
                 ? 'Sunday Review'
                 : 'Today’s Lesson'}
-            </h3>
+            </h2>
             {dashboard.action === 'start' ||
             dashboard.action === 'resume' ||
             pendingStart ? (
@@ -606,7 +628,7 @@ export function LearningHome({
                   Continue previous lesson
                 </Button>
               )}
-          </section>
+          </Card>
           <div className="home-feature-links">
             <Button
               variant="secondary"
@@ -630,6 +652,38 @@ export function LearningHome({
             </Button>
           </div>
         </>
+      )}
+      {isReadingGoalsPreview() && (
+        <section aria-label="Reading goals preview">
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setIssue('');
+              try {
+                const token = await getToken();
+                const result = await fetch('/api/__fixtures/advance', {
+                  method: 'POST',
+                  headers: { Authorization: 'Bearer ' + token },
+                });
+                if (result.status === 409) {
+                  setIssue('You reached the end of the preview week.');
+                } else if (!result.ok) {
+                  throw new Error('Could not advance preview day.');
+                } else {
+                  refresh();
+                }
+              } catch {
+                setIssue('The preview could not advance. Try again.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Advance preview day
+          </Button>
+        </section>
       )}
       {issue && <p role="alert">{issue}</p>}
     </div>

@@ -173,13 +173,26 @@ export function validateRelease(
   }
 
   function checkAsset(
-    item: { id: string; audioId: string | null; numbered: string },
+    item: {
+      id: string;
+      audioId: string | null;
+      numbered: string;
+      silentReason?: 'neutral-tone' | 'no-recording' | undefined;
+    },
     kind: 'reading' | 'compound',
     glyph: string | undefined,
     at: string,
   ) {
+    check(
+      !item.silentReason ||
+        (!item.audioId &&
+          item.numbered.endsWith('5') ===
+            (item.silentReason === 'neutral-tone')),
+      at,
+      'The silent reason does not match the reading.',
+    );
     if (!item.audioId) {
-      if (kind === 'reading')
+      if (kind === 'reading' && !item.silentReason)
         pending.push(`${at}: Audio is required for every reading.`);
       return;
     }
@@ -198,14 +211,13 @@ export function validateRelease(
     );
     if (asset.review.status !== 'approved') {
       pending.push(`${at}: Audio requires approval.`);
-    } else {
-      check(
-        asset.review.uses.some(
-          (use) => use.kind === kind && use.id === item.id,
-        ),
-        at,
-        'Audio approval does not cover this use.',
-      );
+    } else if (
+      !asset.review.uses.some((use) => use.kind === kind && use.id === item.id)
+    ) {
+      // A preview may try a clip on another character before that use is approved.
+      if (release.intent === 'preview')
+        pending.push(`${at}: Audio requires approval for this use.`);
+      else check(false, at, 'Audio approval does not cover this use.');
     }
   }
 
@@ -417,6 +429,23 @@ export function validateRelease(
         `Character ${id} must be in the milestone range.`,
       );
     }
+    if (row.challenge) {
+      const passage = sentenceById.get(row.challenge.sentenceId);
+      check(
+        passage?.purpose === 'milestone',
+        at,
+        'A challenge must reference a milestone passage.',
+      );
+      if (passage) {
+        const required = new Set(row.characterIds);
+        check(
+          passage.spans.every(({ characterId }) => required.has(characterId)) &&
+            passage.prerequisiteIds.every((id) => required.has(id)),
+          at,
+          'Every challenge character and prerequisite must be required by the milestone.',
+        );
+      }
+    }
   }
 
   for (const row of audio) {
@@ -484,7 +513,7 @@ export function validateRelease(
       check(
         sentence?.purpose === 'placement' && sentence.level === row.level,
         at,
-        'Edge question must reference a placement sentence at its level.',
+        'The question must reference a placement sentence at its level.',
       );
       continue;
     }
@@ -589,8 +618,11 @@ export function validateRelease(
       at + ' sunday',
       'Expected each learned character once in first-seen order.',
     );
+    const placementSteps = placement.some(({ step }) => step === 'level-choice')
+      ? ['level-choice', 'practical', 'edge']
+      : ['self-estimate', 'practical', 'edge'];
     check(
-      ['self-estimate', 'practical', 'edge'].every((step) =>
+      placementSteps.every((step) =>
         placement.some((row) => row.step === step),
       ),
       'placement.json',

@@ -35,6 +35,7 @@ import {
   Pronunciation,
 } from './design/primitives';
 import { validatePublicEnvironment } from './environment';
+import { isReadingGoalsPreview } from './reading-goals-preview';
 import { Diagnosis } from './Diagnosis';
 import { LearningPlan } from './LearningPlan';
 import { LearningHome } from './LearningHome';
@@ -225,7 +226,13 @@ function SignedInAccount() {
     <PageShell
       title={step === 'home' ? 'Home' : 'Set up your account'}
       header={actions}
+      className={step === 'home' ? 'home-shell' : ''}
     >
+      {isReadingGoalsPreview() && (
+        <div>
+          <small>Sample · local preview</small>
+        </div>
+      )}
       {signOutFailed && <p role="alert">Sign-out failed. Try again.</p>}
       {issue === 'expired' ? (
         <Card>
@@ -269,136 +276,144 @@ function SignedInAccount() {
           {issue === 'save' && (
             <p role="alert">Saving failed. Select Continue to try again.</p>
           )}
-          <Card>
-            {(step === 'track' || step === 'pronunciation') && (
-              <ProgressIndicator
-                value={step === 'track' ? 1 : 2}
-                max={2}
-                label="Account preferences"
-              />
-            )}
-            {step === 'track' && (
-              <>
-                <h2 ref={heading} tabIndex={-1}>
-                  Choose your Mandarin track
-                </h2>
-                {account.availableTracks.length ? (
-                  <ChoiceForm<Track>
-                    key={account.revision ?? 'new'}
-                    label="Mandarin track"
-                    choice={account.track}
-                    saving={saving}
-                    options={account.availableTracks.map((track) => ({
-                      value: track,
-                      label: trackNames[track],
-                      example:
-                        track === 'mandarin-simplified' ? (
-                          <CharacterDisplay script="simplified" text="汉字" />
-                        ) : (
-                          <CharacterDisplay script="traditional" text="漢字" />
-                        ),
-                    }))}
-                    onSubmit={(track) => save({ step: 'track', track })}
-                  />
-                ) : (
-                  <p>No Mandarin track is available right now.</p>
-                )}
-              </>
-            )}
-            {step === 'pronunciation' && (
-              <>
-                <h2 ref={heading} tabIndex={-1}>
-                  Choose how pronunciation is shown
-                </h2>
-                <ChoiceForm<PronunciationSystem>
-                  key={account.revision ?? 'new'}
-                  label="Pronunciation display"
-                  choice={account.pronunciation}
-                  saving={saving}
-                  options={[
-                    {
-                      value: 'pinyin',
-                      label: 'Pinyin',
-                      example: <Pronunciation system="pinyin" text="hàn zì" />,
-                    },
-                    {
-                      value: 'zhuyin',
-                      label: 'Zhuyin',
-                      example: (
-                        <Pronunciation system="zhuyin" text="ㄏㄢˋ ㄗˋ" />
-                      ),
-                    },
-                  ]}
-                  onSubmit={(pronunciation) =>
-                    save({ step: 'pronunciation', pronunciation })
-                  }
+          {step === 'home' ? (
+            <LearningHome
+              getToken={getToken}
+              onAccountChange={refresh}
+              accountId={String(userId)}
+              onLessonDirty={setLessonDirty}
+              accountData={accountData}
+            />
+          ) : (
+            <Card>
+              {(step === 'track' || step === 'pronunciation') && (
+                <ProgressIndicator
+                  value={step === 'track' ? 1 : 2}
+                  max={2}
+                  label="Account preferences"
                 />
-                <Button
-                  variant="secondary"
-                  disabled={saving}
-                  onClick={() => navigate('track')}
-                >
-                  Back to track
-                </Button>
-              </>
-            )}
-            {step === 'placement' && account.track && account.pronunciation && (
-              <>
+              )}
+              {step === 'track' && (
+                <>
+                  <h2 ref={heading} tabIndex={-1}>
+                    Choose your Mandarin track
+                  </h2>
+                  {account.availableTracks.length ? (
+                    <ChoiceForm<Track>
+                      key={account.revision ?? 'new'}
+                      label="Mandarin track"
+                      choice={account.track}
+                      saving={saving}
+                      options={account.availableTracks.map((track) => ({
+                        value: track,
+                        label: trackNames[track],
+                        example:
+                          track === 'mandarin-simplified' ? (
+                            <CharacterDisplay script="simplified" text="汉字" />
+                          ) : (
+                            <CharacterDisplay
+                              script="traditional"
+                              text="漢字"
+                            />
+                          ),
+                      }))}
+                      onSubmit={(track) => save({ step: 'track', track })}
+                    />
+                  ) : (
+                    <p>No Mandarin track is available right now.</p>
+                  )}
+                </>
+              )}
+              {step === 'pronunciation' && (
+                <>
+                  <h2 ref={heading} tabIndex={-1}>
+                    Choose how pronunciation is shown
+                  </h2>
+                  <ChoiceForm<PronunciationSystem>
+                    key={account.revision ?? 'new'}
+                    label="Pronunciation display"
+                    choice={account.pronunciation}
+                    saving={saving}
+                    options={[
+                      {
+                        value: 'pinyin',
+                        label: 'Pinyin',
+                        example: (
+                          <Pronunciation system="pinyin" text="hàn zì" />
+                        ),
+                      },
+                      {
+                        value: 'zhuyin',
+                        label: 'Zhuyin',
+                        example: (
+                          <Pronunciation system="zhuyin" text="ㄏㄢˋ ㄗˋ" />
+                        ),
+                      },
+                    ]}
+                    onSubmit={(pronunciation) =>
+                      save({ step: 'pronunciation', pronunciation })
+                    }
+                  />
+                  <Button
+                    variant="secondary"
+                    disabled={saving}
+                    onClick={() => navigate('track')}
+                  >
+                    Back to track
+                  </Button>
+                </>
+              )}
+              {step === 'placement' &&
+                account.track &&
+                account.pronunciation && (
+                  <>
+                    <h2 ref={heading} tabIndex={-1}>
+                      Preferences saved
+                    </h2>
+                    <p>
+                      {trackNames[account.track]} ·{' '}
+                      {pronunciationNames[account.pronunciation]}
+                    </p>
+                    <p>Placement is the next step in setup.</p>
+                    <Button onClick={() => navigate('diagnosis')}>
+                      Start placement
+                    </Button>{' '}
+                    <Button
+                      variant="secondary"
+                      onClick={() => navigate('pronunciation')}
+                    >
+                      Edit preferences
+                    </Button>
+                  </>
+                )}
+              {step === 'diagnosis' && (
+                <Diagnosis
+                  getToken={getToken}
+                  onConfirmed={() => {
+                    navigate('plan');
+                    refresh();
+                  }}
+                  onPreferences={() => navigate('pronunciation')}
+                />
+              )}
+              {step === 'plan' && (
+                <LearningPlan
+                  getToken={getToken}
+                  onPlacement={() => navigate('diagnosis')}
+                  onCompleted={() => {
+                    completionChannel.current?.postMessage('completed');
+                    navigate('home');
+                    refresh();
+                  }}
+                />
+              )}
+              {step === 'locked' && (
                 <h2 ref={heading} tabIndex={-1}>
-                  Preferences saved
+                  Your preferences are saved
                 </h2>
-                <p>
-                  {trackNames[account.track]} ·{' '}
-                  {pronunciationNames[account.pronunciation]}
-                </p>
-                <p>Placement is the next step in setup.</p>
-                <Button onClick={() => navigate('diagnosis')}>
-                  Start placement
-                </Button>{' '}
-                <Button
-                  variant="secondary"
-                  onClick={() => navigate('pronunciation')}
-                >
-                  Edit preferences
-                </Button>
-              </>
-            )}
-            {step === 'diagnosis' && (
-              <Diagnosis
-                getToken={getToken}
-                onConfirmed={() => {
-                  navigate('plan');
-                  refresh();
-                }}
-                onPreferences={() => navigate('pronunciation')}
-              />
-            )}
-            {step === 'plan' && (
-              <LearningPlan
-                getToken={getToken}
-                onPlacement={() => navigate('diagnosis')}
-                onCompleted={() => {
-                  completionChannel.current?.postMessage('completed');
-                  navigate('home');
-                  refresh();
-                }}
-              />
-            )}
-            {step === 'home' && (
-              <LearningHome
-                getToken={getToken}
-                onAccountChange={refresh}
-                accountId={String(userId)}
-                onLessonDirty={setLessonDirty}
-                accountData={accountData}
-              />
-            )}
-            {step === 'locked' && (
-              <h2 ref={heading} tabIndex={-1}>
-                Your preferences are saved
-              </h2>
-            )}
-          </Card>
+              )}
+            </Card>
+          )}
           {step !== 'home' && <Card>{accountData}</Card>}
         </>
       )}

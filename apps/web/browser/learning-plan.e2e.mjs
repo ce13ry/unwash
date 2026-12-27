@@ -227,13 +227,9 @@ test('protects Home, retries final confirmation, and sends a second tab to the c
   );
   await page.getByRole('button', { name: 'Confirm and finish setup' }).click();
   await expect(page).toHaveURL(/\/home$/);
-  await expect(
-    page.getByRole('heading', { name: 'Your learning profile is ready' }),
-  ).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Progress' })).toBeFocused();
   expect(attempts).toEqual([attempts[0], attempts[0]]);
-  await expect(
-    other.getByRole('heading', { name: 'Your learning profile is ready' }),
-  ).toBeVisible();
+  await expect(other.getByRole('heading', { name: 'Progress' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await other.goto('/onboarding/placement');

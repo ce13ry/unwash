@@ -49,16 +49,16 @@ const snapshot = {
 const glyphs = (lessons: ReturnType<typeof simulateLessons>) =>
   lessons.map((lesson) => lesson.glyphs);
 
-it('draws milestone characters first, then teaching rank', () => {
+it('draws milestone characters first, then ones that form sentences', () => {
   expect(
     glyphs(simulateLessons(snapshot, { start: 1, target: 2, pace: 2 })),
-  ).toEqual(['丙甲', '乙丁']);
+  ).toEqual(['丙甲', '丁乙']);
 });
 
 it('ignores a milestone that does not fit inside the learner’s range', () => {
   expect(
     glyphs(simulateLessons(snapshot, { start: 1, target: 1, pace: 2 })),
-  ).toEqual(['甲乙', '丙']);
+  ).toEqual(['丙甲', '乙']);
 });
 
 it('counts characters below the starting level as readable', () => {
@@ -67,7 +67,7 @@ it('counts characters below the starting level as readable', () => {
   ).toMatchObject([{ glyphs: '丁', sentences: ['b'] }]);
 });
 
-it('replaces an Already Know character with the next one in the queue', () => {
+it('replaces an Already Know character with one that can be read', () => {
   expect(
     simulateLessons(snapshot, {
       start: 1,
@@ -77,8 +77,8 @@ it('replaces an Already Know character with the next one in the queue', () => {
     }),
   ).toMatchObject([
     { glyphs: '丙', sentences: ['a'] },
-    { glyphs: '乙', sentences: [] },
     { glyphs: '丁', sentences: ['b'] },
+    { glyphs: '乙', sentences: [] },
   ]);
 });
 
@@ -114,4 +114,23 @@ it('gives every character in the transit-v2 draft an example word', async () => 
       .filter(({ id }) => !taught.has(id))
       .map(({ glyph }) => glyph),
   ).toEqual([]);
+});
+
+it('gives both goal orders a readable path through the preview and the family meals batch', async () => {
+  const { snapshot } = await compileRelease(
+    root,
+    join(root, 'releases', 'mandarin-simplified', 'reading-goals-preview-v1'),
+  );
+  const family = 'read-family-messages';
+  const transit = 'read-transit-signs';
+  const learner = { start: 1, target: 2, pace: 5 };
+  expect(
+    simulateLessons(snapshot, { ...learner, ranking: [family, transit] })[0]
+      ?.glyphs,
+  ).toBe('我到家了儿');
+  expect(
+    simulateLessons(snapshot, { ...learner, ranking: [transit, family] })[0]
+      ?.glyphs,
+  ).toBe('车门开了进');
+  expect(findReadingGaps(snapshot, 3)).toEqual([]);
 });

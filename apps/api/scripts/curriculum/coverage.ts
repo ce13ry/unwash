@@ -2,7 +2,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { compileRelease } from './compile';
-import { findReadingGaps, simulateLessons } from './reading-coverage';
+import {
+  findReadingGaps,
+  readingRankings,
+  simulateLessons,
+} from './reading-coverage';
 
 const registry = fileURLToPath(
   new URL('../../../../curriculum/', import.meta.url),
@@ -29,22 +33,29 @@ try {
     join(registry, 'releases', track, version),
   );
   const ordinals = snapshot.levels.map(({ ordinal }) => ordinal);
-  const lessons = simulateLessons(snapshot, {
-    start: Math.min(...ordinals),
-    target: Math.max(...ordinals),
-    pace: 5,
-  });
-  console.log(`${track} ${version}, all levels at five characters per day`);
-  for (const [index, { glyphs, sentences }] of lessons.entries()) {
-    const text = snapshot.sentences
-      .filter(({ id }) => sentences.includes(id))
-      .map((sentence) => sentence.text);
-    console.log(`${index + 1}. ${glyphs}  ${text.join(' ') || '(none)'}`);
+  const start = Math.min(...ordinals);
+  const target = Math.max(...ordinals);
+  for (const ranking of readingRankings(snapshot, start, target)) {
+    const lessons = simulateLessons(snapshot, {
+      start,
+      target,
+      pace: 5,
+      ranking,
+    });
+    console.log(
+      `${track} ${version}, all levels at five characters per day (${ranking.join(', ') || 'no eligible goals'})`,
+    );
+    for (const [index, { glyphs, sentences }] of lessons.entries()) {
+      const text = snapshot.sentences
+        .filter(({ id }) => sentences.includes(id))
+        .map((sentence) => sentence.text);
+      console.log(`${index + 1}. ${glyphs}  ${text.join(' ') || '(none)'}`);
+    }
   }
   const gaps = findReadingGaps(snapshot, minimum);
   for (const gap of gaps)
     console.log(
-      `Gap: levels ${gap.start}-${gap.target}, ${gap.pace} per day, known ${gap.known}, lesson ${gap.lesson} (${gap.glyphs}) has ${gap.found}`,
+      `Gap: levels ${gap.start}-${gap.target}, ${gap.pace} per day, known ${gap.known}, ranking ${gap.ranking.join(', ')}, lesson ${gap.lesson} (${gap.glyphs}) has ${gap.found}`,
     );
   console.log(`${gaps.length} lessons have fewer than ${minimum} sentences.`);
   if (gaps.length) process.exitCode = 1;

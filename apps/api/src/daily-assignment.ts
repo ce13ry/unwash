@@ -146,7 +146,7 @@ export async function getToday(
       if (day.weekday === 7) return { action: 'sunday' };
       const queue = await selectQueue(tx, userId, account);
       if (!queue) return { action: 'unavailable' };
-      const items = queue.candidates.slice(0, account.profile.pace);
+      const items = queue.choose(account.profile.pace);
       if (!items.length) return { action: 'empty' };
 
       const lessonId = v7();

@@ -4,10 +4,23 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { applyOperation } from './database/idempotency';
-import { learningProfiles, levels, tracks, users } from './database/schema';
+import {
+  curriculumReleases,
+  diagnosisSessions,
+  learningProfiles,
+  levels,
+  tracks,
+  users,
+} from './database/schema';
 import type { AppEnvironment } from './environment';
 import { loadPlan } from './learning-plan';
-import { isCompleteRanking } from './learning-plan-rules';
+import { isCompleteRanking, knownThrough } from './learning-plan-rules';
+import {
+  adaptivePlacementVersion,
+  testsStartingLevel,
+} from './adaptive-placement';
+import { placementProgress, readPlacementContent } from './placement-rubric';
+import { placementSnapshot } from './release-snapshot';
 
 export const confirmOnboardingInput = z.strictObject({
   operationId: z.uuidv7(),
@@ -47,10 +60,18 @@ export async function loadLearningAccount(
       trackId: learningProfiles.trackId,
       startOrdinal: learningProfiles.startLevelOrdinal,
       targetOrdinal: learningProfiles.targetLevelOrdinal,
+      placementVersion: diagnosisSessions.contentVersion,
     })
     .from(users)
     .leftJoin(learningProfiles, eq(learningProfiles.userId, users.id))
     .leftJoin(tracks, eq(tracks.id, learningProfiles.trackId))
+    .leftJoin(
+      diagnosisSessions,
+      and(
+        eq(diagnosisSessions.userId, users.id),
+        eq(diagnosisSessions.trackId, learningProfiles.trackId),
+      ),
+    )
     .leftJoin(
       start,
       and(
@@ -103,6 +124,11 @@ export async function loadLearningAccount(
     trackId,
     startOrdinal,
     targetOrdinal,
+    knownOrdinal: knownThrough(
+      startOrdinal,
+      targetOrdinal,
+      testsStartingLevel(record.placementVersion),
+    ),
     timezone,
     startedAt: record.started!,
   };
@@ -126,6 +152,52 @@ export async function lockLearningAccount(
     .for('no key update');
   if (!user) throw new TRPCError({ code: 'UNAUTHORIZED' });
   return loadLearningAccount(database, userId);
+}
+
+/** Queues characters from known levels that the learner missed in placement. */
+async function queueMissedCharacters(
+  database: NodePgDatabase,
+  userId: string,
+  {
+    trackId,
+    startOrdinal,
+    targetOrdinal,
+  }: {
+    trackId: string;
+    startOrdinal: number;
+    targetOrdinal: number;
+  },
+) {
+  const [session] = await database
+    .select({
+      answers: diagnosisSessions.answers,
+      snapshot: placementSnapshot,
+    })
+    .from(diagnosisSessions)
+    .innerJoin(
+      curriculumReleases,
+      eq(curriculumReleases.id, diagnosisSessions.releaseId),
+    )
+    .where(
+      and(
+        eq(diagnosisSessions.userId, userId),
+        eq(diagnosisSessions.trackId, trackId),
+        eq(diagnosisSessions.contentVersion, adaptivePlacementVersion),
+      ),
+    );
+  const content = session && readPlacementContent(session.snapshot);
+  if (!content) return;
+  const known = knownThrough(startOrdinal, targetOrdinal, true);
+  const progress = placementProgress(content, session.answers);
+  const missed = [...progress.missed].flatMap(([id, ordinal]) =>
+    ordinal <= known ? [id] : [],
+  );
+  await database.execute(sql`
+    insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+    select ${userId}, ${trackId}, id, 'queued', 1
+    from jsonb_array_elements_text(${JSON.stringify(missed)}::jsonb) as id
+    on conflict (user_id, track_id, character_id) do nothing
+  `);
 }
 
 export async function confirmOnboarding(
@@ -198,6 +270,11 @@ export async function confirmOnboarding(
         const now = clock
           ? sql`${clock().toISOString()}::timestamptz`
           : sql`statement_timestamp()`;
+        await queueMissedCharacters(tx, userId, {
+          trackId: placement.trackId,
+          startOrdinal: profile.startLevelOrdinal!,
+          targetOrdinal: profile.targetLevelOrdinal!,
+        });
         await tx
           .update(learningProfiles)
           .set({

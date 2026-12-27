@@ -4,12 +4,23 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
 import { v7 } from 'uuid';
-import { compileRelease } from '../scripts/curriculum/compile';
+import {
+  compileRelease,
+  releaseDiff,
+  verifyLocalMedia,
+} from '../scripts/curriculum/compile';
+import {
+  compileHskPreview,
+  hskPreviewSources,
+} from '../scripts/curriculum/hsk-preview';
+import { hskReleaseVersion } from '../scripts/curriculum/hsk-release';
 import { publishRelease } from '../scripts/curriculum/publication';
+import { approvedReleases } from '../scripts/curriculum/published';
 import { loadMigrations, runMigrations } from '../scripts/migration-runner';
 import { createApp } from '../src/app';
 import { getToday } from '../src/daily-assignment';
 import { completeReview, openReview } from '../src/weekly';
+import { listeningReview } from './listening-review';
 import { disposableDatabase, testDatabaseUrl } from './database-fixtures';
 
 if (!testDatabaseUrl)
@@ -20,8 +31,17 @@ const database = drizzle(runtime);
 const root = fileURLToPath(new URL('../../../curriculum/', import.meta.url));
 const subjects = new Set<string>();
 const manualOrigin = process.env.UNWASH_MANUAL_FIXTURE_ORIGIN;
+const readingGoalsPreview =
+  Boolean(manualOrigin) && process.env.UNWASH_READING_GOALS_PREVIEW === '1';
+// The stored HSK 1–6 release, unless source paths ask for a fresh build.
+const storedHsk =
+  readingGoalsPreview &&
+  process.env.UNWASH_HSK_RELEASE === '1' &&
+  !hskPreviewSources(process.env);
+const readingGoalsDays = new Map<string, number>();
 const manualScenarios = [
   'onboarding',
+  ...(readingGoalsPreview ? ['reading-goals', 'family-meals'] : []),
   'flashcards',
   'sunday',
   'report',
@@ -30,6 +50,7 @@ let simplifiedFixture: {
   trackId: string;
   snapshot: Awaited<ReturnType<typeof compileRelease>>['snapshot'];
 };
+let readingGoalsParent: Awaited<ReturnType<typeof compileRelease>>;
 // The Sunday learners always see the most recent Sunday, whatever today is.
 const sundaySubjects = new Set(['sunday', 'sunday-empty', 'history']);
 const sunday = new Date();
@@ -87,9 +108,25 @@ async function launchScenario(request: Request) {
     return Response.json({ error: 'Unknown scenario.' }, { status: 400 });
 
   const subject = 'manual-' + v7();
-  if (scenario === 'onboarding') {
+  if (scenario === 'onboarding' || scenario === 'reading-goals') {
     subjects.add(subject);
+    if (scenario === 'reading-goals') readingGoalsDays.set(subject, 0);
     return Response.json({ subject, destination: '/onboarding/track' });
+  }
+  if (scenario === 'family-meals') {
+    const { trackId } = simplifiedFixture;
+    const learner = await seedAccount(subject, trackId);
+    const known = readingGoalsParent.snapshot.characters
+      .filter(({ level }) => level === 'hsk-1' || level === 'hsk-2')
+      .map(({ id }) => id);
+    await db.pool.query(
+      `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+       select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id`,
+      [learner, trackId, known],
+    );
+    subjects.add(subject);
+    readingGoalsDays.set(subject, 0);
+    return Response.json({ subject, destination: '/home' });
   }
   const { trackId, snapshot } = simplifiedFixture;
   const learner = await seedAccount(subject, trackId);
@@ -267,6 +304,97 @@ async function seed() {
       );
     }
   }
+  if (readingGoalsPreview) await seedReadingGoals();
+}
+
+async function seedReadingGoals() {
+  const track = 'mandarin-simplified';
+  const media = join(root, 'media');
+  const parent = await compileRelease(
+    root,
+    join(root, 'releases', track, 'transit-v2'),
+  );
+  readingGoalsParent = parent;
+  await publishRelease(
+    db.pool,
+    parent,
+    approvedReleases[0].approval,
+    media,
+    await compileRelease(root, join(root, 'releases', track, 's04-transit-v1')),
+  );
+  if (storedHsk) {
+    const release = await compileRelease(
+      root,
+      join(root, 'releases', track, hskReleaseVersion),
+    );
+    await publishRelease(
+      db.pool,
+      release,
+      approvedReleases[1].approval,
+      media,
+      parent,
+    );
+    console.log(
+      `Published ${hskReleaseVersion} locally with ${release.snapshot.characters.length} characters.`,
+    );
+    return;
+  }
+  const preview = await compileRelease(
+    root,
+    join(root, 'releases', track, 'reading-goals-preview-v1'),
+  );
+  await verifyLocalMedia(preview, media);
+  await seedPreviewSnapshot(preview, parent);
+  const inputPaths = hskPreviewSources(process.env);
+  if (inputPaths) {
+    const expanded = await compileHskPreview(root, inputPaths);
+    // Its other clips were hashed from the local files just now.
+    await seedPreviewSnapshot(expanded, preview);
+    console.log(
+      `Loaded HSK 1–6 preview with ${expanded.snapshot.characters.length} characters.`,
+    );
+  }
+}
+
+async function seedPreviewSnapshot(
+  preview: Awaited<ReturnType<typeof compileRelease>>,
+  parent: Awaited<ReturnType<typeof compileRelease>>,
+) {
+  if (preview.snapshot.release.intent !== 'preview')
+    throw new Error(
+      'Expected a preview release for the reading goals scenario.',
+    );
+  const report = releaseDiff(preview, parent);
+  const { releaseId, version } = preview.snapshot.release;
+  for (const { ordinal, code, label } of preview.snapshot.levels) {
+    await db.pool.query(
+      `insert into unwash.levels (track_id, ordinal, code, label) values ($1, $2, $3, $4)
+       on conflict (track_id, ordinal) do nothing`,
+      [simplifiedFixture.trackId, ordinal, code, label],
+    );
+  }
+  // This database is disposable. Sample content has no publication approval.
+  await db.pool.query(
+    `with release as (
+       insert into unwash.curriculum_releases
+         (id, track_id, version, snapshot, content_hash, publication_evidence)
+       values ($1, $2, $3, $4, $5, $6) returning id
+     )
+     update unwash.active_curriculum_releases set release_id = release.id
+     from release where track_id = $2`,
+    [
+      releaseId,
+      simplifiedFixture.trackId,
+      version,
+      preview.snapshot,
+      preview.hash,
+      {
+        candidateHash: preview.hash,
+        reportHash: report.reportHash,
+        reviewer: 'local-fixture',
+      },
+    ],
+  );
 }
 
 try {
@@ -314,6 +442,20 @@ const storyDays = new Map(
     createApp({ ...dependencies, clock: () => new Date(instant) }),
   ]),
 );
+const readingGoalsWeek = Array.from({ length: 8 }, (_, day) =>
+  createApp({
+    ...dependencies,
+    clock: () => new Date(Date.UTC(2030, 0, 7 + day, 12)),
+  }),
+);
+const listeningSources = readingGoalsPreview
+  ? hskPreviewSources(process.env)
+  : undefined;
+const listening = listeningSources?.audio
+  ? listeningReview(listeningSources, () =>
+      compileHskPreview(root, listeningSources),
+    )
+  : undefined;
 const server = serve(
   {
     hostname: '127.0.0.1',
@@ -333,13 +475,42 @@ const server = serve(
           );
         }
       }
+      if (
+        listening &&
+        new URL(request.url).pathname === '/api/__fixtures/listening'
+      )
+        return listening(request, manualOrigin!);
       const subject = subjectOf(request) ?? '';
+      const readingGoalsDay = readingGoalsDays.get(subject);
+      if (
+        readingGoalsPreview &&
+        new URL(request.url).pathname === '/api/__fixtures/advance'
+      ) {
+        if (
+          request.method !== 'POST' ||
+          request.headers.get('origin') !== manualOrigin ||
+          readingGoalsDay === undefined
+        )
+          return Response.json(
+            { error: 'Open the reading goals scenario first.' },
+            { status: 403 },
+          );
+        if (readingGoalsDay + 1 >= readingGoalsWeek.length)
+          return Response.json(
+            { error: 'End of the preview week.' },
+            { status: 409 },
+          );
+        readingGoalsDays.set(subject, readingGoalsDay + 1);
+        return Response.json({ day: readingGoalsDay + 1 });
+      }
       const storyApp =
         manualOrigin && subject.startsWith('manual-')
           ? storyDays.get(request.headers.get('x-unwash-story-day') ?? '')
           : undefined;
       const selected =
-        storyApp ?? (sundaySubjects.has(subject) ? sundayApp : app);
+        readingGoalsDay === undefined
+          ? (storyApp ?? (sundaySubjects.has(subject) ? sundayApp : app))
+          : readingGoalsWeek[readingGoalsDay]!;
       return selected.fetch(request, {
         APP_ENV: 'local',
         CLERK_AUTHORIZED_PARTIES: manualOrigin ?? 'http://127.0.0.1:5182',

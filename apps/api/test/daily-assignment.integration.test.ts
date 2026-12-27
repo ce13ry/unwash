@@ -16,6 +16,7 @@ import {
 import { isNamedTimezone, readLearningDay } from '../src/learning-day';
 import type { getLessonSession } from '../src/lesson-session';
 import { getWeekDeck } from '../src/practice';
+import { getSettings, reorderMilestones } from '../src/settings';
 import {
   disposableDatabase,
   fixture,
@@ -440,9 +441,10 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect(short).toMatchObject({
       action: 'lesson',
       lesson: { releaseId: laterRelease, localDate: '2026-03-09' },
+      // Both are left, and a sentence can use the later one first.
       items: [
-        { characterId: higherRank, position: 1 },
-        { characterId: lowerRank, position: 2 },
+        { characterId: lowerRank, position: 1 },
+        { characterId: higherRank, position: 2 },
       ],
     });
     await db.pool.query(
@@ -1290,12 +1292,10 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
             expect.objectContaining({
               start: 0,
               characterId: train!.characterId,
-              selectable: true,
             }),
             expect.objectContaining({
               start: 7,
               characterId: train!.characterId,
-              selectable: true,
             }),
           ]),
         }),
@@ -1307,14 +1307,6 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect((await call('lesson.completeContextReading', finish)).status).toBe(
       404,
     );
-    expect(
-      (
-        await request('lesson.completeContextReading', {
-          ...finish,
-          unknown: [knownArrival!.characterId],
-        })
-      ).status,
-    ).toBe(400);
     expect(
       (
         await request('lesson.completeContextReading', {
@@ -1710,7 +1702,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect(await countAwards()).toBe(1);
   });
 
-  it('reads sentences with characters below the starting level without offering them for re-queue', async () => {
+  it('reads sentences with characters below the starting level and teaches the ones marked unknown', async () => {
     const subject = 'user_hsk_two_start';
     const learner = await seedCompletedLearner(subject, 2);
     await activate(reviewed.snapshot.release.releaseId);
@@ -1759,18 +1751,95 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     );
     expect(session.reading.length).toBeGreaterThan(0);
     expect(assumed.length).toBeGreaterThan(0);
-    expect(assumed.every(({ selectable }) => !selectable)).toBe(true);
-    expect(spans.some(({ selectable }) => selectable)).toBe(true);
+    const unknown = assumed[0]!.characterId;
+    const before = await getDashboard(database, learner, saturday);
 
     expect(
       (
         await request('lesson.completeContextReading', {
           revision,
           operationId: v7(),
-          unknown: [spans.find(({ selectable }) => selectable)!.characterId],
+          unknown: [unknown],
         })
       ).status,
     ).toBe(200);
+    expect(
+      (
+        await db.pool.query(
+          `select state, queue_priority from unwash.user_characters
+           where user_id = $1 and character_id = $2`,
+          [learner, unknown],
+        )
+      ).rows,
+    ).toEqual([{ state: 'queued', queue_priority: 1 }]);
+    const after = await getDashboard(database, learner, saturday);
+    expect(after.progress!.target).toBe(before.progress!.target + 1);
+
+    const next = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      at('2026-03-16T18:00Z'),
+    );
+    if (next.action !== 'lesson') throw new Error('Expected a lesson.');
+    expect(next.items[0]!.characterId).toBe(unknown);
+  });
+
+  it('sends back a character marked Already Know when reading shows it is unknown', async () => {
+    const subject = 'user_known_then_unknown';
+    const learner = await seedCompletedLearner(subject);
+    await activate(reviewed.snapshot.release.releaseId);
+    const read = () =>
+      getToday(database, learner, { operationId: v7() }, saturday);
+    const request = async (procedure: string, input: object) => {
+      const session = await read();
+      if (session.action !== 'lesson') throw new Error('Expected a lesson.');
+      const response = await call(
+        procedure,
+        {
+          lessonId: session.lesson.id,
+          revision: session.lesson.revision,
+          operationId: v7(),
+          ...input,
+        },
+        subject,
+      );
+      expect(response.status).toBe(200);
+    };
+    const opened = await read();
+    if (opened.action !== 'lesson') throw new Error('Expected a lesson.');
+    // Knowing the other characters makes the reviewed sentences readable.
+    await db.pool.query(
+      `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
+       select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id
+       on conflict do nothing`,
+      [
+        learner,
+        fixture.simplified,
+        reviewed.snapshot.characters.map(({ id }) => id),
+      ],
+    );
+    await request('lesson.moveCheckpoint', { action: 'complete_warmup' });
+    const marked = opened.items[0]!.characterId;
+    await request('lesson.markAlreadyKnown', { characterId: marked });
+    await request('lesson.moveCheckpoint', { action: 'complete_learn' });
+    await request('lesson.moveCheckpoint', { action: 'complete_review' });
+    const reading = await read();
+    if (reading.action !== 'lesson') throw new Error('Expected a lesson.');
+    expect(
+      reading.reading.flatMap(({ spans }) =>
+        spans.map(({ characterId }) => characterId),
+      ),
+    ).toContain(marked);
+    await request('lesson.completeContextReading', { unknown: [marked] });
+    const done = await read();
+    if (done.action !== 'lesson') throw new Error('Expected a lesson.');
+    expect(done.summary).toContainEqual(
+      expect.objectContaining({
+        characterId: marked,
+        outcome: 'character_requeued',
+      }),
+    );
   });
 
   it('waits for Finish when the last required character was marked Already Know', async () => {
@@ -2315,5 +2384,71 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       [learner],
     );
     expect(await deckAt(saturday)).toEqual({ action: 'timezone_required' });
+  });
+
+  it('adds an eligible goal without changing assigned lessons or prior learning', async () => {
+    const trackReleases = join(root, 'releases', 'mandarin-simplified');
+    const [parent, preview] = await Promise.all(
+      ['transit-v2', 'reading-goals-preview-v1'].map((version) =>
+        compileRelease(root, join(trackReleases, version)),
+      ),
+    );
+    const releaseId = await insertRelease(parent!.snapshot, parent!.hash);
+    const nextReleaseId = await insertRelease(preview!.snapshot, preview!.hash);
+    await activate(releaseId);
+    const learner = await seedCompletedLearner('user_preview_upgrade');
+    const transit = 'read-transit-signs';
+    const family = 'read-family-messages';
+    await db.pool.query(
+      'insert into unwash.learning_plans (user_id, track_id, release_id, revision, ranking_saved) values ($1, $2, $3, $4, true)',
+      [learner, fixture.simplified, releaseId, v7()],
+    );
+    await db.pool.query(
+      'insert into unwash.user_milestone_priorities (user_id, milestone_id, rank) values ($1, $2, 1)',
+      [learner, transit],
+    );
+    const due = () =>
+      getToday(database, learner, { operationId: v7() }, monday);
+    const assigned = await due();
+    if (assigned.action !== 'lesson')
+      throw new Error('Expected an assigned lesson.');
+
+    await activate(nextReleaseId);
+    const settings = await getSettings(database, learner, monday);
+    expect(settings.ranking).toMatchObject({
+      releaseId: nextReleaseId,
+      hasNewMilestones: true,
+      milestones: [{ id: transit }, { id: family }],
+    });
+    const save = (ranking: string[]) =>
+      reorderMilestones(database, learner, {
+        operationId: v7(),
+        releaseId: nextReleaseId,
+        ranking,
+      });
+    await save([transit, family]);
+    expect(
+      (await getSettings(database, learner, monday)).ranking?.hasNewMilestones,
+    ).toBe(false);
+    await save([family, transit]);
+    expect(await due()).toEqual(assigned);
+    await finish(learner, assigned.lesson.id, monday().toISOString());
+    const next = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      at('2026-03-10T07:00:00Z'),
+    );
+    expect(next).toMatchObject({
+      action: 'lesson',
+      lesson: { releaseId: nextReleaseId },
+    });
+    if (next.action !== 'lesson') throw new Error('Expected a new lesson.');
+    const glyphs = new Map(
+      preview!.snapshot.characters.map(({ id, glyph }) => [id, glyph]),
+    );
+    expect(
+      next.items.map(({ characterId }) => glyphs.get(characterId)).join(''),
+    ).toBe('到我儿哪你');
   });
 });

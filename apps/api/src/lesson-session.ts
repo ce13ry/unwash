@@ -74,6 +74,7 @@ async function getCompletionSummary(
     select character_id, kind from unwash.learning_events
     where lesson_id = ${lesson.id}
       and (kind in ('character_learned', 'marked_already_known') or reason = 'context')
+    order by id
   `);
   const outcomes = new Map(
     rows.map(({ character_id, kind }) => [character_id, kind]),

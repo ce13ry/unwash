@@ -50,19 +50,51 @@ describe.each(['mandarin-simplified', 'mandarin-traditional'])(
       expect(
         buildTeachingCards(mismatched, [character.id])[0]?.audioKey,
       ).toBeNull();
+      // Only a preview release, which cannot be published, plays a pending clip.
+      mismatched.release.intent = 'preview';
+      expect(buildTeachingCards(mismatched, [character.id])[0]?.audioKey).toBe(
+        'pronunciation/sha256/' + primary.audioId + '.mp3',
+      );
+      mismatched.audio.find(({ id }) => id === primary.audioId)!.review = {
+        status: 'rejected',
+        reviewer: 'fixture',
+        reviewedAt: '2026-12-26T00:00:00Z',
+        reason: 'Wrong tone.',
+      };
+      expect(
+        buildTeachingCards(mismatched, [character.id])[0]?.audioKey,
+      ).toBeNull();
     });
 
-    it('projects compounds in card order and uses only curated optional examples', () => {
+    it('gives each card translated words and no example sentence', () => {
       const [train] = buildTeachingCards(snapshot, ['han-8eca']);
-      expect(train?.example).toBeTruthy();
-      expect(train?.compounds.length).toBeGreaterThan(1);
-      const orders = train!.compounds.map(({ order }) => order);
-      expect(orders).toEqual([...orders].sort((a, b) => a - b));
+      expect(train).not.toHaveProperty('example');
+      expect(train?.compounds.map(({ text }) => text)).toEqual(
+        track === 'mandarin-simplified'
+          ? ['汽车', '开车', '火车', '上车']
+          : snapshot.compounds
+              .flatMap(({ text, cards }) =>
+                cards
+                  .filter(({ characterId }) => characterId === 'han-8eca')
+                  .map(({ order }) => ({ text, order })),
+              )
+              .sort((a, b) => a.order - b.order)
+              .map(({ text }) => text),
+      );
       const cards = buildTeachingCards(
         snapshot,
         snapshot.characters.map(({ id }) => id),
       );
-      expect(cards.some(({ example }) => example === null)).toBe(true);
+      if (track === 'mandarin-simplified')
+        for (const { glyph, compounds } of cards) {
+          expect(compounds, glyph).toHaveLength(4);
+          expect(new Set(compounds.map(({ text }) => text)).size).toBe(4);
+          for (const { text, pinyin, gloss } of compounds) {
+            expect(text).toContain(glyph);
+            expect(pinyin.split(' ')).toHaveLength([...text].length);
+            expect(gloss).toBeTruthy();
+          }
+        }
       expect(cards.every(({ audioKey }) => audioKey !== null)).toBe(true);
     });
   },

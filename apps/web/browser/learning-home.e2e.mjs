@@ -125,14 +125,18 @@ test('saves detection, retries a lost lesson response after refresh, and resumes
   await expect(
     page.getByRole('heading', { name: 'Warmup', exact: true }),
   ).toBeFocused();
-  await expect(page.getByText('5 new characters assigned for')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Warmup', exact: true }),
+  ).toBeVisible();
   expect(starts).toHaveLength(2);
   expect(starts[1]).toBe(starts[0]);
 
   const other = await context.newPage();
   await other.goto('/home');
   await other.getByRole('button', { name: 'Resume Lesson' }).click();
-  await expect(other.getByText('5 new characters assigned for')).toBeVisible();
+  await expect(
+    other.getByRole('heading', { name: 'Warmup', exact: true }),
+  ).toBeVisible();
   expect(starts).toHaveLength(3);
   expect(starts[2]).not.toBe(starts[0]);
   expect(timezoneWrites).toBe(1);
@@ -265,7 +269,9 @@ test('warns before exit or rewinding, resumes the saved section, and reconciles 
     section: 'warmup',
     confirmed: true,
   });
-  await expect(page.getByText('5 new characters assigned for')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Warmup', exact: true }),
+  ).toBeVisible();
 });
 
 test('uses server time for the completed state and refreshes at the next unlock', async ({
@@ -394,8 +400,17 @@ test('reveals each warmup card once, restarts after exit, and retries an explici
   await page.getByRole('button', { name: 'Play pronunciation' }).press('Enter');
   await expect.poll(() => audioRequests).toBe(1);
   const requeue = page.getByRole('button', { name: 'Send back to To-Learn' });
+  const undo = page.getByRole('button', { name: 'Will be sent back · Undo' });
+  page.once('dialog', (dialog) => dialog.dismiss());
   await requeue.press('Enter');
-  await expect(requeue).toHaveAttribute('aria-pressed', 'true');
+  await expect(undo).toHaveCount(0);
+  page.once('dialog', (dialog) => dialog.accept());
+  await requeue.press('Enter');
+  await undo.press('Enter');
+  await expect(requeue).toBeFocused();
+  page.once('dialog', (dialog) => dialog.accept());
+  await requeue.press('Enter');
+  await expect(undo).toBeVisible();
   await page.getByRole('button', { name: 'Next character' }).press('Enter');
   await expect(page.getByText('Character 2 of 2')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reveal' })).toBeFocused();
@@ -406,7 +421,8 @@ test('reveals each warmup card once, restarts after exit, and retries an explici
   await expect(page.getByText('Character 1 of 2')).toBeVisible();
   await expect(page.getByText('Vehicle')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reveal' }).press('Enter');
-  await expect(requeue).toHaveAttribute('aria-pressed', 'false');
+  await expect(undo).toHaveCount(0);
+  page.once('dialog', (dialog) => dialog.accept());
   await requeue.press('Enter');
   await page.getByRole('button', { name: 'Next character' }).click();
   await page.getByRole('button', { name: 'Reveal' }).click();
@@ -431,3 +447,151 @@ test('reveals each warmup card once, restarts after exit, and retries an explici
   await expect(page.getByText('Sent back to To-Learn.')).toBeVisible();
   await expect(requeue).toHaveCount(0);
 });
+
+test('shows the next milestone and expands the full path on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  let milestones = [
+    { id: 'city', goal: 'Find your way around a city.', remaining: 0 },
+    {
+      id: 'chat',
+      goal: 'Follow a group chat about weekend plans.',
+      remaining: 17,
+    },
+    {
+      id: 'menu',
+      goal: 'Read common dishes and drinks on a menu.',
+      remaining: 1,
+    },
+    { id: 'delivery', goal: 'Read messages about deliveries.', remaining: 30 },
+  ];
+  await page.route('**/api/trpc/*', (route) => {
+    const procedure = new URL(route.request().url()).pathname.split('/').at(-1);
+    return result(
+      route,
+      procedure === 'onboarding.getState'
+        ? { nextStep: 'home' }
+        : {
+            ...day,
+            action: 'start',
+            progress: { ...day.progress, milestones },
+          },
+    );
+  });
+  await page.goto('/home');
+  await page.getByRole('button', { name: 'Sign in fixture' }).click();
+  const next = page.locator('.home-next-milestone');
+  await expect(next).toContainText('Follow a group chat about weekend plans.');
+  await expect(next).toContainText('17 characters to go');
+  const path = page.getByRole('list', { name: 'Prioritized milestones' });
+  await expect(path).toBeHidden();
+
+  await page.getByText('All milestones (4)', { exact: true }).press('Enter');
+  const items = path.getByRole('listitem');
+  await expect(items).toContainText([
+    'Reached',
+    '17 characters left',
+    '1 character left',
+    '30 characters left',
+  ]);
+  const boxes = await items.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, top, bottom } = element.getBoundingClientRect();
+      return { left, top, bottom };
+    }),
+  );
+  for (let index = 1; index < boxes.length; index += 1) {
+    expect(boxes[index].left).toBe(boxes[0].left);
+    expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
+  }
+  expect(
+    await page.evaluate(() => globalThis.document.documentElement.scrollWidth),
+  ).toBe(320);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('milestones.png') });
+
+  milestones = milestones.map((item) => ({ ...item, remaining: 0 }));
+  await page.reload();
+  await expect(page.getByText('All milestones reached')).toBeVisible();
+  await expect(next).toHaveCount(0);
+});
+
+for (const [width, height] of [
+  [320, 900],
+  [390, 600],
+  [390, 900],
+  [1024, 900],
+])
+  test(`keeps the Learn buttons still between cards at ${width}x${height}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width, height });
+    const words = [
+      ['汽车', 'qì chē', 'car'],
+      ['汽水', 'qì shuǐ', 'soda; soft drink'],
+      ['汽油', 'qì yóu', 'gasoline'],
+      ['蒸汽', 'zhēng qì', 'steam'],
+      ['汽船', 'qì chuán', 'steamboat'],
+    ].map(([text, pinyin, gloss]) => ({
+      id: text,
+      text,
+      pinyin,
+      zhuyin: pinyin,
+      gloss,
+    }));
+    const teaching = [0, 1, 3, 4, 5].map((count, index) => ({
+      characterId: 'card-' + index,
+      glyph: '汽',
+      gloss: 'steam ' + index,
+      pinyin: 'qì',
+      zhuyin: 'ㄑㄧˋ',
+      audioKey: null,
+      compounds: words.slice(0, count),
+    }));
+    await page.route('**/api/trpc/*', (route) => {
+      const procedure = new URL(route.request().url()).pathname
+        .split('/')
+        .at(-1);
+      return result(
+        route,
+        procedure === 'onboarding.getState'
+          ? { nextStep: 'home' }
+          : procedure === 'home.getDashboard'
+            ? { ...day, action: 'resume' }
+            : {
+                ...lesson,
+                lesson: { ...lesson.lesson, section: 'learn' },
+                teaching,
+              },
+      );
+    });
+    await page.goto('/home');
+    await page.getByRole('button', { name: 'Sign in fixture' }).click();
+    await page.getByRole('button', { name: 'Resume Lesson' }).click();
+    const next = page.locator('.learn-actions .design-button--primary');
+    const known = page.getByRole('button', {
+      name: 'I Already Know This Character',
+    });
+    const positions = [];
+    for (const [index, count] of [0, 1, 3, 4, 4].entries()) {
+      await expect(
+        page.getByRole('heading', { name: 'steam ' + index }),
+      ).toBeVisible();
+      await expect(page.locator('.learn-words li')).toHaveCount(count);
+      positions.push(
+        [await next.boundingBox(), await known.boundingBox()].map(({ y }) =>
+          Math.round(y),
+        ),
+      );
+      await page.screenshot({ path: info.outputPath(`learn-${count}.png`) });
+      if (index < 4) await next.click();
+    }
+    expect(positions).toEqual(positions.map(() => positions[0]));
+    expect(
+      await page.evaluate(
+        () => globalThis.document.documentElement.scrollWidth,
+      ),
+    ).toBe(width);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });

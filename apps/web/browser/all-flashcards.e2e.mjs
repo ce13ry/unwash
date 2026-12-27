@@ -126,7 +126,5 @@ test('library filters, audio, endless practice and send back work from Home', as
   await expect(page.getByText('60 characters', { exact: true })).toBeFocused();
   await expect(page.getByText(next + ' is back in To-Learn.')).toBeVisible();
   await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
-  await expect(
-    page.getByRole('heading', { name: 'Your learning profile is ready' }),
-  ).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Progress' })).toBeFocused();
 });

@@ -2,8 +2,8 @@
   --font-ui:
     'Unwash Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-han-simplified:
-    'Unwash Noto Serif SC', 'SimSun', 'Songti SC', 'Microsoft YaHei',
-    'PingFang SC', serif;
+    'Unwash Noto Serif SC', 'Noto Serif SC', 'SimSun', 'Songti SC',
+    'Microsoft YaHei', 'PingFang SC', serif;
   --font-han-traditional:
     'Unwash Noto Serif TC', 'PMingLiU', 'Songti TC', 'Microsoft JhengHei',
     'PingFang TC', serif;
