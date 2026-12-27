@@ -4,10 +4,13 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installClientErrorReporting } from './client-errors';
 import { shouldLoadS01PreviewHarness } from './entry';
+import { watchInstallPrompt } from './install';
 
 const root = document.getElementById('root');
 
 if (!root) throw new Error('Missing application root.');
+
+watchInstallPrompt();
 
 const errorHandlers =
   import.meta.env.VITE_OBSERVABILITY_ENABLED === '1'

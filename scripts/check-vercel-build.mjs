@@ -38,6 +38,71 @@ assert.ok(
     (name) => !name.endsWith('.map'),
   ),
 );
+
+// A missing static file falls through to index.html with a 200, so a mistyped
+// manifest or icon path would otherwise fail without an error.
+const staticFile = (path) => readFile(new URL('static/' + path, output));
+const config = JSON.parse(
+  await readFile(new URL('config.json', output), 'utf8'),
+);
+const page = await staticFile('index.html').then(String);
+const linked = [...page.matchAll(/(?:href|src)="\/([^"]+)"/gu)].map(
+  ([, path]) => path,
+);
+for (const path of linked) await staticFile(path);
+for (const path of [
+  'manifest.webmanifest',
+  'favicon.png',
+  'apple-touch-icon.png',
+])
+  assert.ok(linked.includes(path), `index.html links ${path}`);
+assert.match(page, /name="viewport"[^>]*viewport-fit=cover/u);
+
+const pngSize = (bytes, path) => {
+  assert.equal(bytes.toString('latin1', 1, 4), 'PNG', path);
+  return `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`;
+};
+assert.equal(
+  pngSize(await staticFile('apple-touch-icon.png'), 'apple-touch-icon.png'),
+  '180x180',
+);
+
+const manifest = JSON.parse(await staticFile('manifest.webmanifest'));
+assert.equal(
+  config.overrides['manifest.webmanifest'].contentType,
+  'application/manifest+json',
+);
+assert.equal(manifest.id, '/');
+assert.equal(manifest.name, 'Unwash');
+assert.ok(manifest.short_name && manifest.description);
+assert.equal(manifest.display, 'standalone');
+const manifestUrl = 'https://unwash.example/manifest.webmanifest';
+for (const key of ['start_url', 'scope'])
+  assert.equal(
+    new URL(manifest[key], manifestUrl).href,
+    'https://unwash.example/',
+    key,
+  );
+const tokens = await readFile(
+  new URL('../apps/web/src/design/tokens.css', import.meta.url),
+  'utf8',
+);
+const paper = /--surface-paper: (#[0-9a-f]{6});/u.exec(tokens)[1];
+assert.equal(manifest.theme_color, paper);
+assert.equal(manifest.background_color, paper);
+assert.ok(page.includes(`name="theme-color" content="${paper}"`));
+for (const { src, sizes, type } of manifest.icons) {
+  assert.doesNotMatch(src, /^(?:\/|https?:)/u, 'Icon paths stay relative');
+  assert.equal(type, 'image/png');
+  assert.equal(pngSize(await staticFile(src), src), sizes, src);
+}
+const iconSizes = (purpose) =>
+  manifest.icons
+    .filter((icon) => (icon.purpose ?? 'any') === purpose)
+    .map(({ sizes }) => sizes);
+assert.deepEqual(iconSizes('any'), ['192x192', '512x512']);
+assert.deepEqual(iconSizes('maskable'), ['512x512']);
+
 const copy = await mkdtemp(join(tmpdir(), 'unwash-api-'));
 Object.assign(process.env, {
   APP_ENV: 'preview',
@@ -72,9 +137,7 @@ try {
     assert.equal(response.headers.get('cache-control'), 'no-store', path);
   }
 
-  const { routes } = JSON.parse(
-    await readFile(new URL('config.json', output), 'utf8'),
-  );
+  const { routes } = config;
   const target = (path) =>
     routes.find(({ src, dest }) => dest && new RegExp(src).test(path))?.dest;
   assert.equal(target('/api'), '/api');
@@ -97,6 +160,7 @@ try {
   );
   assert.doesNotMatch(headers['Content-Security-Policy'], /'unsafe-eval'/u);
   console.log('Built API function starts and answers correctly.');
+  console.log('Web app manifest and icons are valid.');
 } finally {
   server.close();
   await rm(copy, { force: true, recursive: true });

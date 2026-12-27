@@ -86,6 +86,9 @@ await writeJson(new URL('.vc-config.json', apiFunction), {
 
 await writeJson(new URL('config.json', output), {
   version: 3,
+  overrides: {
+    'manifest.webmanifest': { contentType: 'application/manifest+json' },
+  },
   routes: [
     { src: '^/.*$', headers: deploymentHeaders(), continue: true },
     // API paths never fall through to the web app.

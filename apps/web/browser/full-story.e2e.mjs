@@ -1,11 +1,13 @@
 import { URL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { smallTouchTargets } from './touch-targets.mjs';
 
 test.use({ timezoneId: 'UTC', reducedMotion: 'reduce', actionTimeout: 8_000 });
 
 for (const viewport of [
   { width: 320, height: 800 },
+  { width: 390, height: 844 },
   { width: 1440, height: 900 },
 ]) {
   test.describe(`release story at ${viewport.width}px`, () => {
@@ -30,6 +32,8 @@ for (const viewport of [
               .locator('html')
               .evaluate((element) => element.scrollWidth),
           ).toBe(viewport.width);
+          if (viewport.width < 640)
+            expect.soft(await smallTouchTargets(page), name).toEqual([]);
         });
       }
 

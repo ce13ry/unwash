@@ -8,6 +8,7 @@ export default defineConfig({
     'placement.e2e.mjs',
     'learning-plan.e2e.mjs',
     'learning-home.e2e.mjs',
+    'installable.e2e.mjs',
   ],
   globalSetup: './browser/start-p1-fixture.mjs',
   use: {

@@ -1,5 +1,8 @@
 body {
   margin: 0;
+  /* Keeps iPhones from enlarging text when the screen rotates. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .learning-home,
@@ -48,7 +51,7 @@ body {
 
 .home-shell {
   gap: var(--space-12);
-  padding-block-start: var(--space-12);
+  padding-block-start: calc(var(--space-12) + var(--safe-top));
 }
 
 .bottom-action > .design-button {
@@ -64,7 +67,7 @@ body {
     flex-direction: column;
     align-items: center;
     min-block-size: 100dvh;
-    padding-block-end: var(--space-16);
+    padding-block-end: calc(var(--space-16) + var(--safe-bottom));
   }
 
   .lesson-session.bottom-action,
@@ -82,6 +85,10 @@ body {
   /* The Learn buttons keep one place whether or not the card scrolls. */
   .home-shell:has(.learn-actions) {
     padding-block-end: 0;
+  }
+
+  .learn-actions {
+    padding-block-end: var(--safe-bottom);
   }
 
   .lesson-session > .learn-card {
@@ -465,12 +472,12 @@ body {
     position: sticky;
     inset-block-end: 0;
     z-index: 1;
-    padding-block: var(--space-8);
+    padding-block: var(--space-8) calc(var(--space-8) + var(--safe-bottom));
     background: var(--study-surface);
   }
 
   html:has(.learn-actions) {
-    scroll-padding-block-end: 8rem;
+    scroll-padding-block-end: calc(8rem + var(--safe-bottom));
   }
 }
 
@@ -711,9 +718,10 @@ body {
   padding-block: 0.75rem;
 }
 
-.account-data summary {
+:is(.account-data, .learning-settings) summary {
   cursor: pointer;
   width: fit-content;
+  padding-block: var(--space-12);
 }
 
 .learning-settings form :is(h3, p, ol) {
@@ -722,6 +730,16 @@ body {
 
 .learning-settings form > button {
   justify-self: start;
+}
+
+.install-help {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+}
+
+.install-help :is(h3, p) {
+  margin-block: 0;
 }
 
 .home-next-milestone {
