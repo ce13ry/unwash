@@ -70,16 +70,54 @@ To run all the checks, use `corepack pnpm check`.
 
 ## Under the hood
 
-Unwash is a TypeScript monorepo:
+Unwash is a TypeScript monorepo deployed as one Vercel project: a static web app and a single API function.
+
+```mermaid
+flowchart LR
+  Web["Web app<br/>React, Vite"] -->|"tRPC + session token"| API["API<br/>Hono, tRPC"]
+  Web -->|sign-in| Clerk
+  API -->|verify session| Clerk
+  API -->|Drizzle| DB[("PostgreSQL<br/>Supabase")]
+  Web -->|recordings| R2["Cloudflare R2"]
+  Cron["Vercel cron"] -->|every 15 min| API
+  API -->|reminders| Push["Browser push services"]
+```
 
 | Path | Contents |
 | --- | --- |
 | [`apps/web`](apps/web) | React and Vite web app |
-| [`apps/api`](apps/api) | Hono and tRPC API, lesson logic, and curriculum tools |
+| [`apps/api`](apps/api) | Hono and tRPC API, lesson logic, migrations, and curriculum tools |
 | [`packages`](packages) | Shared configuration and design tokens |
 | [`curriculum`](curriculum/README.md) | Versioned course content and recordings |
 
-Data lives in PostgreSQL on Supabase, Clerk handles sign-in, and Vercel hosts the app. The server decides what you've learned, so you can stop partway through a lesson and resume at the same step. Published course versions never change, which keeps lessons you've already started stable.
+### Requests
+
+The browser sends a Clerk session token with each learning request. The API verifies the token, checks the input with Zod, and finds the learner's account. The browser never queries the database directly.
+
+The server decides what you've learned, so you can stop partway through a lesson and resume at the same step. Lesson actions carry a unique operation ID, and the API saves each result in the same transaction as the change. If a phone loses its connection and retries, the action still happens only once.
+
+### Data
+
+PostgreSQL holds two kinds of data:
+
+- **Course releases:** each published version is a snapshot that never changes. A lesson stays tied to the release it started with, so a course update can't alter it midway.
+- **Learner records:** placement, goal rankings, lessons, the state of each character, practice results, and weekly reports.
+
+### Choosing a lesson
+
+[The lesson picker](apps/api/src/lesson-characters.ts) follows fixed rules and uses no AI model:
+
+1. Characters you sent back for relearning come first.
+2. About three in seven places go to widely used characters outside your goals. The rest follow your goal ranking.
+3. Within that order, it favors characters that complete sentences you can read. If the mix leaves too few sentences, it relaxes the split.
+
+[The reading step](apps/api/src/context-reading.ts) then picks up to three sentences that cover the most new characters. It breaks ties in favor of characters at your level that you haven't yet seen in a reading.
+
+### Testing
+
+Vitest covers the lesson rules, the interface, and the API against a real PostgreSQL database. GitHub Actions runs those tests on every pull request, along with formatting, lint, type, and build checks. Playwright tests cover the main learner flows in a browser, with axe accessibility checks. They run separately from CI.
+
+For more detail, see the [technical specification](specs.md) and [decision records](docs/decisions/README.md).
 
 ## Project documentation
 
