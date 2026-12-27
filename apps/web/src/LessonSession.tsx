@@ -7,6 +7,7 @@ import {
   type Track,
 } from './api';
 import { Button } from './design/primitives';
+import { useConfirm } from './use-confirm';
 import { Warmup, type WarmupCard } from './Warmup';
 import { Learn, type TeachingCard } from './Learn';
 import { LockInReview } from './LockInReview';
@@ -61,6 +62,7 @@ export function LessonSession({
   onExit: () => void;
   onDirty: (dirty: boolean) => void;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [session, setSession] = useState(initial);
   const {
     lesson,
@@ -235,13 +237,14 @@ export function LessonSession({
       className="lesson-home-icon"
       aria-label="Back to Home"
       title="Back to Home"
-      onClick={() => {
+      onClick={async () => {
         if (
-          window.confirm(
-            'Exit this lesson? You will restart ' +
-              sectionNames[lesson.section] +
-              ' when you return. Earlier sections are saved.',
-          )
+          await confirm({
+            title: 'Exit this lesson?',
+            detail: `You will restart ${sectionNames[lesson.section]} when you return. Earlier sections are saved.`,
+            confirmLabel: 'Exit',
+            cancelLabel: 'Keep learning',
+          })
         )
           onExit();
       }}
@@ -256,6 +259,7 @@ export function LessonSession({
         {exit}
         <h2>Today’s Lesson</h2>
       </div>
+      {dialog}
       <nav aria-label="Lesson sections">
         <ol className="lesson-sections">
           {sections.map((section, index) => (
@@ -267,13 +271,14 @@ export function LessonSession({
                 <Button
                   variant="secondary"
                   disabled={working}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(
-                        'Go back to ' +
-                          sectionNames[section] +
-                          '? You will restart that section and lose progress beyond it.',
-                      )
+                      await confirm({
+                        title: `Go back to ${sectionNames[section]}?`,
+                        detail:
+                          'You will restart that section and lose progress beyond it.',
+                        confirmLabel: 'Go back',
+                      })
                     ) {
                       void move({ action: 'back', section, confirmed: true });
                     }

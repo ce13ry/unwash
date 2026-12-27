@@ -105,8 +105,8 @@ it('uses a new operation when the choices change after a failed save', async () 
   await screen.findByRole('alert');
   await press('See weekly report');
   await screen.findByRole('alert');
-  vi.stubGlobal('confirm', () => true);
   await press('Send back to To-Learn');
+  await press('Send back');
   await press('See weekly report');
   await screen.findByRole('alert');
   expect(saves[1]).toEqual(saves[0]);
@@ -119,8 +119,8 @@ it('says when another device saved the report first', async () => {
     reply({ result: { data: { action: 'report', created: false, report } } }),
   );
   await press(/Tap to Reveal/);
-  vi.stubGlobal('confirm', () => true);
   await press('Send back to To-Learn');
+  await press('Send back');
   await press('See weekly report');
   expect(
     await screen.findByText(/already saved on another device/),

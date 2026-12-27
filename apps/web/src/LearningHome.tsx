@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { v7 } from 'uuid';
 import {
   AccountRequestError,
@@ -11,6 +12,8 @@ import { isReadingGoalsPreview } from './reading-goals-preview';
 import { ActivityHistory } from './ActivityHistory';
 import { LessonSession, type LessonSessionData } from './LessonSession';
 import { AllFlashcards } from './AllFlashcards';
+import { FlashcardStackIcon } from './FlashcardStackIcon';
+import { GearIcon } from './GearIcon';
 import { ReminderOffer } from './ReminderOffer';
 import { FinishedMilestones } from './FinishedMilestones';
 import { SundayReview } from './SundayReview';
@@ -108,12 +111,17 @@ export function LearningHome({
   accountId,
   onLessonDirty,
   accountData,
+  headerSlot,
+  signOut,
 }: {
   getToken: () => Promise<string | null>;
   onAccountChange: () => void;
   accountId: string;
   onLessonDirty: (dirty: boolean) => void;
   accountData?: React.ReactNode;
+  /** Where the page header shows this screen's Settings button. */
+  headerSlot: HTMLElement | null;
+  signOut: React.ReactNode;
 }) {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [lesson, setLesson] = useState<Extract<
@@ -323,6 +331,7 @@ export function LearningHome({
       <Card>
         <p role="alert">{issue}</p>
         <Button onClick={onAccountChange}>Try again</Button>
+        {signOut}
       </Card>
     ) : (
       <Card>
@@ -388,7 +397,12 @@ export function LearningHome({
         <LearningSettings
           getToken={getToken}
           accountId={accountId}
-          accountData={accountData}
+          accountData={
+            <>
+              {signOut}
+              {accountData}
+            </>
+          }
           effectiveTimezone={
             dashboard.action === 'timezone_required' ? null : dashboard.timezone
           }
@@ -436,11 +450,8 @@ export function LearningHome({
   );
   return (
     <div className="learning-home home-dashboard">
-      <Card headingId="home-progress">
-        <div className="home-title">
-          <h2 id="home-progress" ref={heading} tabIndex={-1}>
-            Progress
-          </h2>
+      {headerSlot &&
+        createPortal(
           <Button
             ref={settingsButton}
             variant="secondary"
@@ -449,13 +460,19 @@ export function LearningHome({
             aria-label="Settings"
             onClick={() => setView('settings')}
           >
-            ⚙
-          </Button>
+            <GearIcon />
+          </Button>,
+          headerSlot,
+        )}
+      <Card headingId="home-progress">
+        <div className="home-progress-title">
+          <h2 id="home-progress" ref={heading} tabIndex={-1}>
+            Progress
+          </h2>
+          <p className="home-plan">
+            {profile.start} to {profile.target}
+          </p>
         </div>
-        <p className="home-plan">
-          {profile.start} to {profile.target} · {profile.pace} new characters
-          per day
-        </p>
         {progress && (
           <>
             {progress.target > 0 ? (
@@ -683,7 +700,11 @@ export function LearningHome({
                 setView('week');
               }}
             >
-              This Week’s Flashcards
+              <FlashcardStackIcon cards={2} />
+              <span>
+                This Week’s <br className="phone-break" />
+                Flashcards
+              </span>
             </Button>
             <Button
               variant="secondary"
@@ -693,7 +714,11 @@ export function LearningHome({
                 setView('all');
               }}
             >
-              All Flashcards
+              <FlashcardStackIcon cards={5} />
+              <span>
+                All <br className="phone-break" />
+                Flashcards
+              </span>
             </Button>
           </div>
         </>

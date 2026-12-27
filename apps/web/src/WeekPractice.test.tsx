@@ -236,22 +236,22 @@ it('keeps the prompt and the same choice when saving fails', async () => {
   const tried: Pass[] = [];
   open(struggling(), (pass) => tried.push(pass) > 1);
   await answer('Missed');
-  const confirm = vi.fn(() => false);
-  vi.stubGlobal('confirm', confirm);
   fireEvent.click(
     await screen.findByRole('button', { name: 'Send back to To-Learn' }),
   );
-  expect(confirm).toHaveBeenCalledOnce();
+  fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
   expect(tried).toHaveLength(0);
-  confirm.mockReturnValue(true);
   fireEvent.click(
     await screen.findByRole('button', { name: 'Send back to To-Learn' }),
   );
+  fireEvent.click(await screen.findByRole('button', { name: 'Send back' }));
   expect(await screen.findByRole('alert')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Keep Practicing' })).toBeNull();
   fireEvent.click(
     screen.getByRole('button', { name: 'Send back to To-Learn' }),
   );
+  fireEvent.click(await screen.findByRole('button', { name: 'Send back' }));
   await screen.findByText('Card 2 of 2');
   expect(tried).toHaveLength(2);
   expect(tried[1]).toEqual(tried[0]);

@@ -68,7 +68,8 @@ test('opens a saved Sunday report from history and saves learning settings', asy
   ).toBe(320);
   await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
   await expect(settings).toBeFocused();
-  await expect(page.getByText(/10 new characters per day/)).toBeVisible();
+  await settings.press('Enter');
+  await expect(page.getByLabel('New characters per lesson')).toHaveValue('10');
 });
 
 test('reorders milestones in Settings by dragging blocks', async ({ page }) => {

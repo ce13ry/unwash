@@ -65,6 +65,7 @@ function SignedInAccount() {
   >(null);
   const [saving, setSaving] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
   const [lessonDirty, setLessonDirty] = useState(false);
   const pending = useRef<PreferenceCommand | null>(null);
   const submitting = useRef(false);
@@ -148,13 +149,6 @@ function SignedInAccount() {
   }
 
   async function signOut() {
-    if (
-      lessonDirty &&
-      !window.confirm(
-        'Sign out and discard your progress in the current section?',
-      )
-    )
-      return;
     setSignOutFailed(false);
     // A shared device must not keep showing this learner's reminders.
     await removeDevice(getToken).catch(() => {});
@@ -213,12 +207,23 @@ function SignedInAccount() {
     }
   }
 
+  // Home signs out from Settings and shows its Settings button in the header.
+  const onHome =
+    issue !== 'expired' &&
+    (step === 'home' || (!account && !issue && path === paths.home));
+  const signOutButton = (
+    <Button variant="secondary" onClick={() => void signOut()}>
+      Sign out
+    </Button>
+  );
+  const signOutAlert = signOutFailed && (
+    <p role="alert">Sign-out failed. Try again.</p>
+  );
   const actions = (
     <div className="account-bar">
       <span>Unwash</span>
-      <Button variant="secondary" onClick={() => void signOut()}>
-        Sign out
-      </Button>
+      {!onHome && signOutButton}
+      <span ref={setHeaderSlot} />
     </div>
   );
   const accountData = (
@@ -240,7 +245,7 @@ function SignedInAccount() {
           <small>Sample · local preview</small>
         </div>
       )}
-      {signOutFailed && <p role="alert">Sign-out failed. Try again.</p>}
+      {!onHome && signOutAlert}
       {issue === 'expired' ? (
         <Card>
           <p ref={unavailable} role="alert" tabIndex={-1}>
@@ -290,6 +295,13 @@ function SignedInAccount() {
               accountId={String(userId)}
               onLessonDirty={setLessonDirty}
               accountData={accountData}
+              headerSlot={headerSlot}
+              signOut={
+                <div className="sign-out">
+                  {signOutButton}
+                  {signOutAlert}
+                </div>
+              }
             />
           ) : (
             <Card>

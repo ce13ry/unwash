@@ -7,6 +7,7 @@ import {
   type Track,
 } from './api';
 import { Button } from './design/primitives';
+import { useConfirm } from './use-confirm';
 import { Warmup, type WarmupCard } from './Warmup';
 import { WeeklyReport, type WeeklyReportData } from './WeeklyReport';
 
@@ -40,6 +41,7 @@ export function SundayReview({
   onOpenAll: () => void;
   onDirty: (dirty: boolean) => void;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -109,7 +111,9 @@ export function SundayReview({
   }
 
   return (
-    <div className="lesson-session lesson-session--study">
+    <div
+      className={`lesson-session lesson-session--study${opened?.action === 'empty' ? ' bottom-action' : ''}`}
+    >
       <div className="lesson-title">
         <Button
           variant="secondary"
@@ -117,12 +121,16 @@ export function SundayReview({
           aria-label="Back to Home"
           title="Back to Home"
           disabled={saving}
-          onClick={() => {
+          onClick={async () => {
             if (
               !dirty ||
-              window.confirm(
-                'Exit the review? It will restart when you return, and no report is saved yet.',
-              )
+              (await confirm({
+                title: 'Exit the review?',
+                detail:
+                  'It will restart when you return, and no report is saved yet.',
+                confirmLabel: 'Exit',
+                cancelLabel: 'Keep reviewing',
+              }))
             )
               onExit();
           }}
@@ -133,6 +141,7 @@ export function SundayReview({
           {action === 'report' ? 'Weekly report' : 'Sunday Review'}
         </h2>
       </div>
+      {dialog}
       {!opened ? (
         issue === 'load' ? (
           <>

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { acceptDialog } from './confirm-dialog.mjs';
 
 test('the week’s flashcards open after the lesson, repeat, and save in batches', async ({
   page,
@@ -142,10 +143,10 @@ test('the week’s flashcards open after the lesson, repeat, and save in batches
   await page
     .locator('.lesson-session')
     .screenshot({ path: info.outputPath('difficulty-prompt.png') });
-  page.once('dialog', (dialog) => dialog.accept());
   await page
     .getByRole('button', { name: 'Send back to To-Learn' })
     .press('Enter');
+  await acceptDialog(page);
   await expect(prompt).toHaveCount(0);
   await expect(again.or(reveal)).toBeFocused();
   const decided = passes.at(-1).attempts.at(-1);

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { PronunciationSystem, Track } from './api';
-import { confirmSendBack } from './confirm-send-back';
+import { sendBackQuestion } from './confirm-send-back';
 import { Button } from './design/primitives';
 import { RevealCard, type ReviewCard } from './RevealCard';
+import { useConfirm } from './use-confirm';
 
 export type WarmupCard = ReviewCard & { requeued: boolean };
 
@@ -29,6 +30,7 @@ export function Warmup({
   onDirty: (dirty: boolean) => void;
   onComplete: (selected: string[]) => void;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -87,15 +89,17 @@ export function Warmup({
                 variant="secondary"
                 className={marked ? 'review-marked' : undefined}
                 disabled={busy}
-                onClick={() => {
+                onClick={async () => {
                   if (marked)
                     setSelected((ids) =>
                       ids.filter((id) => id !== card.characterId),
                     );
                   else if (
-                    confirmSendBack(
-                      card.glyph,
-                      ' It will be sent when you finish this review.',
+                    await confirm(
+                      sendBackQuestion(
+                        card.glyph,
+                        ' It will be sent when you finish this review.',
+                      ),
                     )
                   )
                     setSelected((ids) => [...ids, card.characterId]);
@@ -109,6 +113,7 @@ export function Warmup({
           </>
         }
       />
+      {dialog}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { acceptDialog } from './confirm-dialog.mjs';
 import { fileURLToPath, URL } from 'node:url';
 
 const audioKey =
@@ -129,11 +130,8 @@ test('five cards reveal on demand, restart, and checkpoint once after three pass
     'aria-valuetext',
     '1 of 15 correct passes',
   );
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('restart Review');
-    await dialog.accept();
-  });
   await page.getByRole('button', { name: 'Back to Home' }).click();
+  await acceptDialog(page, 'restart Review');
   await resume(page);
   await expect(front(page)).toHaveAccessibleName(/车.*Tap to Reveal/);
   await expect(page.getByRole('progressbar')).toHaveAttribute(
@@ -180,8 +178,8 @@ test('five cards reveal on demand, restart, and checkpoint once after three pass
     'operationId',
     'revision',
   ]);
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await acceptDialog(page);
   await expect(front(page)).toHaveAccessibleName(/车.*Tap to Reveal/);
 });
 

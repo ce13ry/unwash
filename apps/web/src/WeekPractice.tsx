@@ -5,8 +5,9 @@ import {
   type PronunciationSystem,
   type Track,
 } from './api';
-import { confirmSendBack } from './confirm-send-back';
+import { sendBackQuestion } from './confirm-send-back';
 import { Button, CharacterDisplay } from './design/primitives';
+import { useConfirm } from './use-confirm';
 import {
   isRepeatedDifficulty,
   passReducer,
@@ -63,6 +64,7 @@ export function WeekPractice({
   onOpenLesson: () => void;
   onOpenAll: () => void;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [deck, setDeck] = useState<Deck | NoDeck | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -214,7 +216,9 @@ export function WeekPractice({
   }
 
   return (
-    <div className="lesson-session lesson-session--study">
+    <div
+      className={`lesson-session lesson-session--study${deck?.action === 'empty' ? ' bottom-action' : ''}`}
+    >
       <div className="lesson-title">
         <Button
           variant="secondary"
@@ -229,6 +233,7 @@ export function WeekPractice({
           This Week’s Flashcards
         </h2>
       </div>
+      {dialog}
       {!deck ? (
         loadFailed ? (
           <>
@@ -279,8 +284,8 @@ export function WeekPractice({
           {prompt.choice !== 'keep_practicing' && (
             <Button
               disabled={deciding}
-              onClick={() => {
-                if (confirmSendBack(prompt.glyph))
+              onClick={async () => {
+                if (await confirm(sendBackQuestion(prompt.glyph)))
                   void decide(prompt, 'send_back');
               }}
             >
