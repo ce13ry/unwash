@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest';
 import { starterSentences } from '../scripts/curriculum/hsk-starter-sentences';
-import { chooseLessonCharacters } from '../src/lesson-characters';
+import {
+  chooseLessonCharacters,
+  chooseMixedLesson,
+} from '../src/lesson-characters';
 
 const list = (glyphs: string) =>
   [...glyphs].map((glyph) => ({ id: glyph, glyph }));
@@ -92,6 +95,70 @@ it('gives spare slots to characters that few sentences use', () => {
 it('returns every remaining character when the queue is short', () => {
   expect(choose('今天', ['今天'])).toBe('今天');
   expect(choose('', [])).toBe('');
+});
+
+const goal = '鱼肉瓜茶菜饭酒汤';
+const core = '而且与之或则';
+function mix(
+  queue: string,
+  slots: number,
+  options: Partial<Parameters<typeof chooseMixedLesson>[0]> = {},
+) {
+  return chooseMixedLesson({
+    candidates: list(queue),
+    sentences: [],
+    known: new Set(),
+    slots,
+    rankOf: (id) => (core.includes(id) ? 101 : 1),
+    isCore: (id) => core.includes(id),
+    ...options,
+  })
+    .map(({ glyph }) => glyph)
+    .join('');
+}
+
+it('mixes core characters into every lesson size', () => {
+  const counts = [5, 6, 7, 8, 9, 10].map(
+    (slots) =>
+      [...mix(goal + core, slots)].filter((g) => core.includes(g)).length,
+  );
+  expect(counts).toEqual([2, 2, 3, 3, 3, 4]);
+  expect(mix(goal + core, 7)).toBe('鱼肉瓜茶而且与');
+});
+
+it('fills the lesson from either side when the other runs short', () => {
+  expect(mix('鱼' + core, 7)).toBe('鱼而且与之或则');
+  expect(mix(goal + '而', 7)).toBe('鱼肉瓜茶菜饭而');
+  expect(mix(core, 5)).toBe('而且与之或');
+  expect(mix(goal, 5)).toBe('鱼肉瓜茶菜');
+});
+
+it('restores the split when replacing one character', () => {
+  expect(mix('酒汤或则', 1, { active: list('鱼肉瓜茶而且') })).toBe('或');
+  expect(mix('酒汤或则', 1, { active: list('鱼肉瓜而且与') })).toBe('酒');
+});
+
+it('gives sent-back characters every slot they need', () => {
+  expect(mix(goal + core, 5, { sentBack: (id) => goal.includes(id) })).toBe(
+    '鱼肉瓜茶菜',
+  );
+});
+
+it('counts a borrowed everyday character as core', () => {
+  const isCore = (id: string) => '我吃而且与'.includes(id);
+  const lesson = mix('鱼肉瓜茶菜我吃而且与', 7, {
+    sentences: [line('我吃鱼')],
+    rankOf: (id) => (isCore(id) ? 101 : 1),
+    isCore,
+  });
+  expect(lesson).toContain('我吃');
+  expect([...lesson].filter(isCore)).toHaveLength(3);
+});
+
+it('drops the split when a beginner would have less to read', () => {
+  expect(mix('鱼肉瓜茶菜而且', 5, { sentences: [line('鱼肉瓜茶菜')] })).toBe(
+    '鱼肉瓜茶菜',
+  );
 });
 
 it('keeps starter sentences short and distinct', () => {

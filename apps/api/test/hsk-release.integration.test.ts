@@ -269,6 +269,7 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     expect(await finished()).toEqual({ milestones: [] });
     expect(await call('home.getDashboard')).toMatchObject({
       hasFinishedMilestones: false,
+      progress: { levels: [{ label: 'HSK 6', learned: 0, target: 413 }] },
     });
     await db.pool.query(
       'update unwash.user_milestone_completions set presented_at = now()',

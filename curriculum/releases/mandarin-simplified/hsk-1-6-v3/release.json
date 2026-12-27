@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "01a2b703-dbaa-728c-b695-7446b868bf91",
+  "trackCode": "mandarin-simplified",
+  "version": "hsk-1-6-v3",
+  "parent": {
+    "releaseId": "01a2b6c4-de3e-756b-9f68-754c5f6ff371",
+    "hash": "594d9c0454ad52da7a02354a2c82f8c699c2e8ca8606ea0b80c9ec56b665bf6f"
+  },
+  "intent": "curriculum",
+  "crosswalkVersion": "legacy-six-levels-v1",
+  "levelCodes": [
+    "hsk-1",
+    "hsk-2",
+    "hsk-3",
+    "hsk-4",
+    "hsk-5",
+    "hsk-6"
+  ],
+  "sourceIds": [
+    "audio-cmn-context",
+    "audio-cmn-syllables",
+    "cc-cedict-hsk-preview",
+    "hsk-3-2025-11",
+    "hsk-3-reading-1",
+    "hsk-3-reading-2",
+    "hsk-3-reading-3",
+    "hsk-legacy-outline",
+    "tatoeba-native-mandarin",
+    "unwash-adaptive-placement",
+    "unwash-hsk-milestones",
+    "unwash-reading-goals-preview",
+    "unwash-s04-original-draft",
+    "unwash-starter-sentences",
+    "unwash-transit-v2-draft",
+    "wei-gao-shtooka-hsk1"
+  ],
+  "files": [
+    "audio",
+    "characters",
+    "compounds",
+    "legacy-hsk",
+    "milestones",
+    "placement",
+    "readings",
+    "sentences",
+    "sources",
+    "week"
+  ]
+}

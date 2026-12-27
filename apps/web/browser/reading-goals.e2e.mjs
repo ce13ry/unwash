@@ -15,7 +15,7 @@ for (const goal of [family, transit]) {
   test(`ranking ${goal} first leads to its reading challenge`, async ({
     page,
   }, info) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const button = (name) => page.getByRole('button', { name, exact: true });
     const heading = (name) => page.getByRole('heading', { name, exact: true });
     const activate = async (name) => {
@@ -147,8 +147,9 @@ for (const goal of [family, transit]) {
       await expect(heading('Lesson complete')).toBeFocused();
     }
 
-    // Transit needs seven teaching days, so its last lesson falls on the following Monday.
-    const lessonDays = goal === family ? [0, 1] : [0, 1, 2, 3, 4, 5, 7];
+    // Core characters share each lesson, so transit needs two weeks. Sundays have no lesson.
+    const lessonDays =
+      goal === family ? [0, 1, 2] : [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12];
     let currentDay = 0;
     for (const day of lessonDays) {
       while (currentDay < day) {
@@ -158,7 +159,7 @@ for (const goal of [family, transit]) {
       await finishLesson(
         day === 0
           ? {
-              glyphs: goal === family ? '我到家了儿' : '车门开了进',
+              glyphs: goal === family ? '我到了吃饭' : '车到了吃饭',
               playAudio: true,
             }
           : undefined,
@@ -203,21 +204,21 @@ for (const goal of [family, transit]) {
     if (goal === family) {
       await activate('This Week’s Flashcards');
       await expect(heading('This Week’s Flashcards')).toBeFocused();
-      await expect(page.getByText('Card 1 of 10')).toBeVisible();
+      await expect(page.getByText('Card 1 of 15')).toBeVisible();
       await activate('Back to Home');
       await activate('All Flashcards');
       await expect(heading('All Flashcards')).toBeFocused();
       await expect(button('Practice all characters')).toBeVisible();
       await activate('Back to Home');
-      for (let day = 2; day <= 6; day += 1) await advanceDay(day);
+      for (let day = 3; day <= 6; day += 1) await advanceDay(day);
       await expect(button('Start')).toHaveCount(0);
       await activate('Start review');
-      for (let index = 1; index <= 10; index += 1) {
-        await expect(page.getByText(`Character ${index} of 10`)).toBeVisible();
+      for (let index = 1; index <= 15; index += 1) {
+        await expect(page.getByText(`Character ${index} of 15`)).toBeVisible();
         await page
           .getByRole('button', { name: /Tap to Reveal/ })
           .press('Enter');
-        if (index < 10) await activate('Next character');
+        if (index < 15) await activate('Next character');
       }
       await activate('See weekly report');
       await expect(heading('Weekly report')).toBeFocused();

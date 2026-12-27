@@ -1,8 +1,8 @@
 import type { CompiledRelease } from './compile';
 import type { ReleaseFiles } from './schemas';
 
-export const hskReleaseVersion = 'hsk-1-6-v2';
-const releaseId = '01a2b6c4-de3e-756b-9f68-754c5f6ff371';
+export const hskReleaseVersion = 'hsk-1-6-v3';
+const releaseId = '01a2b703-dbaa-728c-b695-7446b868bf91';
 const reviewedAt = '2026-12-27T09:00:00Z';
 /** The agent checked these files but cannot hear them. */
 const fileCheck = 'ai-agent-file-check-not-listened';
@@ -34,7 +34,7 @@ const cleared: Record<string, Rights> = {
   'unwash-adaptive-placement': original,
   'unwash-hsk-milestones': {
     ...original,
-    evidenceRef: 'hsk-1-6-v2-agent-review',
+    evidenceRef: 'hsk-1-6-v3-agent-review',
   },
   'unwash-starter-sentences': original,
 };

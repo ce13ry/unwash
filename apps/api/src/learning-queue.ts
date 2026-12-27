@@ -5,10 +5,11 @@ import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import {
   compareTeachingOrder,
   eligibleMilestones,
+  isCoreCharacter,
   milestoneRank,
   readPlanContent,
 } from './learning-plan-rules';
-import { chooseLessonCharacters } from './lesson-characters';
+import { chooseMixedLesson } from './lesson-characters';
 import type { loadLearningAccount } from './onboarding-completion';
 import { loadSnapshot } from './release-snapshot';
 
@@ -98,6 +99,16 @@ export async function selectQueue(
       .map(({ id }) => id),
   );
   const planned = new Set(inRange.map(({ id }) => id));
+  const levelProgress = plan.levels
+    .filter(({ ordinal }) => ordinal > knownOrdinal && ordinal <= targetOrdinal)
+    .map(({ ordinal: value, label }) => {
+      const rows = inRange.filter(({ level }) => ordinal.get(level) === value);
+      return {
+        label,
+        learned: rows.filter(({ id }) => learned.has(id)).length,
+        target: rows.length,
+      };
+    });
   const eligible = new Set(
     eligibleMilestones(plan.milestones, startOrdinal, targetOrdinal).map(
       ({ id }) => id,
@@ -151,7 +162,7 @@ export async function selectQueue(
     );
   /** Picks the next characters for a lesson, or a replacement within one. */
   function choose(slots: number) {
-    return chooseLessonCharacters({
+    return chooseMixedLesson({
       candidates,
       sentences: releaseFilesSchema.shape.sentences.parse(snapshot!.sentences),
       known: new Set(
@@ -164,6 +175,7 @@ export async function selectQueue(
       ),
       slots,
       rankOf: (id) => milestoneRank(priorities, id),
+      isCore: (id) => isCoreCharacter(priorities, id),
       sentBack: (id) => (byCharacter.get(id)?.queue_priority ?? 0) > 0,
       active: characters.data!.filter(
         ({ id }) =>
@@ -177,6 +189,7 @@ export async function selectQueue(
     milestoneOrder: progress.map(({ id }) => id),
     candidates,
     progress,
+    levels: levelProgress,
     target: inRange.length,
     learned: learned.size,
   };

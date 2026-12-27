@@ -114,6 +114,18 @@ const reviewedWords = new Map(
   ].map((word) => [word.text, word]),
 );
 
+/** Counts how often each character appears across the words that use it. */
+function characterUses(frequencyData: string) {
+  const uses = new Map<string, number>();
+  for (const line of frequencyData.split(/\r?\n/u)) {
+    const [word, frequency] = line.split(' ');
+    if (word && frequency)
+      for (const glyph of word)
+        uses.set(glyph, (uses.get(glyph) ?? 0) + Number(frequency));
+  }
+  return uses;
+}
+
 function dictionaryWords(
   data: string,
   frequencyData: string,
@@ -338,8 +350,13 @@ export async function compileHskPreview(
   );
   const examples = new Map<string, Word>();
   let rank = Math.max(...files.characters.map((row) => row.rank));
+  const uses = reviewed ? characterUses(frequencyText) : new Map();
   for (const { level, firstPdfPage, lastPdfPage } of edition.levels) {
-    for (const glyph of inventory.levels[level]!) {
+    // The syllabus lists characters by pronunciation. Teach the most used first.
+    const teachingOrder = [...inventory.levels[level]!].sort(
+      (a, b) => (uses.get(b) ?? 0) - (uses.get(a) ?? 0),
+    );
+    for (const glyph of teachingOrder) {
       const code = 'hsk-' + level;
       const existing = characters.get(glyph);
       if (existing) {

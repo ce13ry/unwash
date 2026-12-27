@@ -55,4 +55,21 @@ export const approvedReleases = [
       activate: true,
     },
   },
+  {
+    // Agent review recorded in docs/evidence/hsk-1-6-v3-review.md.
+    version: 'hsk-1-6-v3',
+    approval: {
+      reviewer: 'ai-agent',
+      reviewedAt: '2026-12-27T10:21:10Z',
+      compilerVersion: 1,
+      candidateHash:
+        'b86b229b3518046e45184ca7271e29b69b9684c6b198a22d67788b77f5df25b6',
+      reportHash:
+        '84f8a47139157f996ecdc1b1d245b70859fb73503a3d5aa5dbcde407bd44069f',
+      parentHash:
+        '594d9c0454ad52da7a02354a2c82f8c699c2e8ca8606ea0b80c9ec56b665bf6f',
+      expectedActiveReleaseId: '01a2b6c4-de3e-756b-9f68-754c5f6ff371',
+      activate: true,
+    },
+  },
 ] as const;
