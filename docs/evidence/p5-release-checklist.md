@@ -82,7 +82,7 @@ Read-only checks of `https://unwash.vercel.app` on 2026-12-26. The live site run
 | Security headers | Only HSTS. The rest arrive with this candidate. |
 | Unsigned Clerk webhook | **500, expected 400.** `CLERK_WEBHOOK_SIGNING_SECRET` is not set, so account deletions cannot finish on the live site. |
 
-The [hand-testing guide](../runbooks/p5-hand-testing.md) covers the local preview.
+The project owner tested the local preview by hand on 2026-12-26 with the [hand-testing guide](../runbooks/p5-hand-testing.md) and reported that everything passed. The browser and screen reader versions were not recorded. Phones, Safari and the hosted site were outside that test.
 
 ## Gate E checklist
 
