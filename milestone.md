@@ -1290,6 +1290,8 @@ Execute one checkpoint at a time.
 
 - **HSK 1–6.** The [HSK 1–6 release](docs/evidence/hsk-1-6-v1-review.md) passed the agent's review and has been live on the hosted site since 2026-12-27. Most of its recordings have not been listened to, and the owner decided they need no human review. The [second version](docs/evidence/hsk-1-6-v2-review.md) ends every milestone with a reading passage and went live the same day. Home links to finished milestones so learners can reread them.
 
+- **Installable app.** The website now has a manifest, icons, safe-area spacing and install help in Settings. It has no service worker or offline support. The build checks the manifest and icons, and Chrome 159 on Windows reports the built app as installable. The [phone checklist](docs/runbooks/installable-app.md) has not been run on a real phone.
+
 Checkpoint 7 stays open until the hosted and manual checks are recorded. The approved content is published, and account deletion through the signed Clerk webhook works on the live site. Gate E, production changes and public launch remain separate decisions.
 
 ## 7. Product-story traceability

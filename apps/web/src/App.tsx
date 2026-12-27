@@ -491,6 +491,11 @@ function AccountEntry() {
                 rootBox: { width: '100%', maxWidth: '26rem' },
                 cardBox: { width: '100%' },
                 card: { paddingInline: 'clamp(1rem, 5vw, 2rem)' },
+                socialButtonsBlockButton: { minHeight: '44px' },
+                formButtonPrimary: { minHeight: '44px' },
+                // iPhones zoom in on fields with text smaller than 16px.
+                formFieldInput: { minHeight: '44px', fontSize: '16px' },
+                otpCodeFieldInput: { fontSize: '16px' },
               },
             }}
           />

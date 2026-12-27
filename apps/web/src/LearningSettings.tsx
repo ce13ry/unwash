@@ -3,6 +3,7 @@ import { v7 } from 'uuid';
 import { AccountRequestError, requestAccountProcedure } from './api';
 import { Credits } from './Credits';
 import { Button } from './design/primitives';
+import { InstallHelp } from './InstallHelp';
 import { MilestoneOrder, type Milestone } from './MilestoneOrder';
 
 type TimezoneSettings = {
@@ -332,6 +333,7 @@ export function LearningSettings({
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}
+      <InstallHelp />
       <Credits />
       {accountData}
     </section>
