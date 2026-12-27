@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { acceptDialog, cancelDialog } from './confirm-dialog.mjs';
 import { fileURLToPath, URL } from 'node:url';
 
 const profile = {
@@ -145,8 +146,8 @@ test('saves detection, retries a lost lesson response after refresh, and resumes
   expect(starts[2]).not.toBe(starts[0]);
   expect(timezoneWrites).toBe(1);
 
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Back to Home' }).click();
+  await acceptDialog(page);
   await expect(
     page.getByRole('button', { name: 'Resume Lesson' }),
   ).toBeVisible();
@@ -247,24 +248,18 @@ test('warns before exit or rewinding, resumes the saved section, and reconciles 
     other.getByRole('heading', { name: 'Learn', exact: true }),
   ).toBeVisible();
 
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('lose progress beyond it');
-    await dialog.dismiss();
-  });
   await page.getByRole('button', { name: 'Warmup' }).press('Enter');
+  await cancelDialog(page, 'lose progress beyond it');
   expect(moves).toHaveLength(2);
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('Earlier sections are saved');
-    await dialog.accept();
-  });
   await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
+  await acceptDialog(page, 'Earlier sections are saved');
   await page.reload();
   await page.getByRole('button', { name: 'Resume Lesson' }).click();
   await expect(
     page.getByRole('heading', { name: 'Learn', exact: true }),
   ).toBeVisible();
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Warmup' }).click();
+  await acceptDialog(page);
   await expect(
     page.getByRole('heading', { name: 'Warmup', exact: true }),
   ).toBeFocused();
@@ -405,29 +400,29 @@ test('reveals each warmup card once, restarts after exit, and retries an explici
   await expect.poll(() => audioRequests).toBe(1);
   const requeue = page.getByRole('button', { name: 'Send back to To-Learn' });
   const undo = page.getByRole('button', { name: 'Will be sent back · Undo' });
-  page.once('dialog', (dialog) => dialog.dismiss());
   await requeue.press('Enter');
+  await cancelDialog(page);
   await expect(undo).toHaveCount(0);
-  page.once('dialog', (dialog) => dialog.accept());
   await requeue.press('Enter');
+  await acceptDialog(page);
   await undo.press('Enter');
   await expect(requeue).toBeFocused();
-  page.once('dialog', (dialog) => dialog.accept());
   await requeue.press('Enter');
+  await acceptDialog(page);
   await expect(undo).toBeVisible();
   await page.getByRole('button', { name: 'Next character' }).press('Enter');
   await expect(page.getByText('Character 2 of 2')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reveal' })).toBeFocused();
   await expect(page.getByText('车')).toHaveCount(0);
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
+  await acceptDialog(page);
   await page.getByRole('button', { name: 'Resume Lesson' }).click();
   await expect(page.getByText('Character 1 of 2')).toBeVisible();
   await expect(page.getByText('Vehicle')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reveal' }).press('Enter');
   await expect(undo).toHaveCount(0);
-  page.once('dialog', (dialog) => dialog.accept());
   await requeue.press('Enter');
+  await acceptDialog(page);
   await page.getByRole('button', { name: 'Next character' }).click();
   await page.getByRole('button', { name: 'Reveal' }).click();
   expect(
@@ -445,8 +440,8 @@ test('reveals each warmup card once, restarts after exit, and retries an explici
   expect(attempts[0].requeue).toEqual(['train']);
   expect([...applied]).toEqual(['train']);
 
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Warmup' }).click();
+  await acceptDialog(page);
   await page.getByRole('button', { name: 'Reveal' }).click();
   await expect(page.getByText('Sent back to To-Learn.')).toBeVisible();
   await expect(requeue).toHaveCount(0);

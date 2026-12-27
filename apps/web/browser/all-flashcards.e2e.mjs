@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { acceptDialog, cancelDialog } from './confirm-dialog.mjs';
 
 test('library filters, audio, endless practice and send back work from Home', async ({
   page,
@@ -107,13 +108,14 @@ test('library filters, audio, endless practice and send back work from Home', as
 
   await reveal.press('Enter');
   const sendBack = page.getByRole('button', { name: 'Send back to To-Learn' });
-  page.once('dialog', (dialog) => dialog.dismiss());
   await sendBack.press('Enter');
+  await cancelDialog(page);
   expect(sends).toEqual([]);
-  page.on('dialog', (dialog) => dialog.accept());
   await sendBack.press('Enter');
+  await acceptDialog(page);
   await expect(page.getByRole('alert')).toContainText('could not be sent back');
   await sendBack.press('Enter');
+  await acceptDialog(page);
   await expect(page.getByText(current + ' is back in To-Learn.')).toBeVisible();
   expect(sends).toHaveLength(2);
   expect(sends[1]).toEqual(sends[0]);
@@ -123,6 +125,7 @@ test('library filters, audio, endless practice and send back work from Home', as
   const first = rows.first();
   const next = await first.locator('.design-han').first().textContent();
   await first.getByRole('button', { name: /^Send/ }).press('Enter');
+  await acceptDialog(page);
   await expect(page.getByText('60 characters', { exact: true })).toBeFocused();
   await expect(page.getByText(next + ' is back in To-Learn.')).toBeVisible();
   await page.getByRole('button', { name: 'Back to Home' }).press('Enter');

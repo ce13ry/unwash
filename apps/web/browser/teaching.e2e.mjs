@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { acceptDialog } from './confirm-dialog.mjs';
 import { fileURLToPath, URL } from 'node:url';
 
 const approvedChe =
@@ -116,8 +117,8 @@ for (const { subject, glyph, pronunciation, reading, word } of [
         'Card 2 of 5',
       );
 
-      page.once('dialog', (dialog) => dialog.accept());
       await page.getByRole('button', { name: 'Back to Home' }).click();
+      await acceptDialog(page);
       await resume(page);
       await expect(card).toBeVisible();
 
@@ -236,8 +237,8 @@ test('exhaustion continues to Review and rewinding preserves Already Know', asyn
   await expect(
     page.getByRole('heading', { name: 'Read', exact: true }),
   ).toBeFocused();
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Learn', exact: true }).click();
+  await acceptDialog(page);
   await expect(
     page.getByRole('heading', {
       name: 'No more characters to learn in this lesson',
