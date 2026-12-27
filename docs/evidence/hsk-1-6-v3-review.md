@@ -1,6 +1,6 @@
 # HSK 1–6 bigger milestones: agent review
 
-**Status:** Not published. The AI agent reviewed it. No fluent speaker has checked the lists.
+**Status:** Live on the hosted site since 2026-12-27. The AI agent reviewed it. No fluent speaker has checked the lists.
 
 - Release: `mandarin-simplified` / `hsk-1-6-v3`, built on `hsk-1-6-v2`
 - Candidate SHA-256: `b86b229b3518046e45184ca7271e29b69b9684c6b198a22d67788b77f5df25b6`
@@ -37,12 +37,20 @@ The counts below leave out characters from levels under the milestone's range.
 
 A learner going from HSK 2 to HSK 4 at seven characters a day still has 104 lessons. The four milestones finish by lessons 23, 33, 40 and 55, and HSK 3 also finishes by lesson 55. Under `hsk-1-6-v2` the milestones were done by lesson 20.
 
-The simulation covered every level range at 5, 7 and 10 characters a day, with one milestone order for each. Of about 10,400 lessons, two had fewer than three reading sentences. Both were a beginner's first lesson. The live version also has two.
+The simulation covered every level range at 5, 7 and 10 characters a day, with one milestone order for each. Of about 10,400 lessons, two had fewer than three reading sentences. Both were a beginner's first lesson. The app with `hsk-1-6-v2` also had two.
 
 ## Publication
 
-- [ ] Deploy the matching app code.
-- [ ] Take an encrypted backup of the shared database.
-- [ ] Publish with the [publish command](../runbooks/s04-curriculum.md#publish-the-next-approved-release).
+Completed on 2026-12-27:
 
-Finished milestones stay finished. Unfinished ones will show more characters left.
+- [x] Deployed the matching app code through [PR #27](https://github.com/ce13ry/unwash/pull/27).
+- [x] Took an encrypted backup of the shared database.
+- [x] The project owner published `hsk-1-6-v3` with the [publish command](../runbooks/s04-curriculum.md#publish-the-next-approved-release). The health check returned 200 afterwards.
+
+Still to do:
+
+- [ ] Sign in on the live site and check the renamed food milestone and the larger milestone counts.
+
+The release can no longer be edited. To go back to `hsk-1-6-v2`, run the publish command with `--undo`.
+
+Finished milestones stay finished. Unfinished ones show more characters left.
