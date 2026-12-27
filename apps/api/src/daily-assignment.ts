@@ -6,7 +6,10 @@ import { activityState } from './activity-history';
 import { applyOperation } from './database/idempotency';
 import { readAccountDay, validateTimezone } from './learning-day';
 import { selectQueue } from './learning-queue';
-import { pendingAchievementLesson } from './milestone-awards';
+import {
+  hasFinishedMilestones,
+  pendingAchievementLesson,
+} from './milestone-awards';
 import { findLesson, getLessonSession, type Lesson } from './lesson-session';
 import {
   loadLearningAccount,
@@ -95,6 +98,7 @@ export function getDashboard(
         weeklyReportSaved:
           day.weekday === 7 && (await hasReport(tx, userId, day.week[0]!.date)),
         pendingAchievementLessonId: await pendingAchievementLesson(tx, userId),
+        hasFinishedMilestones: await hasFinishedMilestones(tx, userId),
         profile: account.profile,
         timezone: day.timezone,
         localDate: day.localDate,

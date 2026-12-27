@@ -8,7 +8,7 @@ const hsk2 = new Set(
   JSON.parse(
     readFileSync(
       new URL(
-        '../../../curriculum/releases/mandarin-simplified/hsk-1-6-v1/characters.json',
+        '../../../curriculum/releases/mandarin-simplified/hsk-1-6-v2/characters.json',
         import.meta.url,
       ),
       'utf8',

@@ -78,6 +78,7 @@ export async function requestAccountProcedure<Result>(
     | 'recordPass'
     | 'getAllDeck'
     | 'listCharacters'
+    | 'listFinishedMilestones'
     | 'sendBackToLearn'
     | 'openReview'
     | 'completeReview'
@@ -118,7 +119,11 @@ export async function requestAccountProcedure<Result>(
         ? 'home'
         : ['getWeekDeck', 'recordPass', 'getAllDeck'].includes(procedure)
           ? 'practice'
-          : ['listCharacters', 'sendBackToLearn'].includes(procedure)
+          : [
+                'listCharacters',
+                'listFinishedMilestones',
+                'sendBackToLearn',
+              ].includes(procedure)
             ? 'library'
             : ['openReview', 'completeReview', 'getReport'].includes(procedure)
               ? 'weekly'

@@ -111,3 +111,14 @@ export async function pendingAchievementLesson(
   `);
   return pending?.lesson_id;
 }
+
+export async function hasFinishedMilestones(
+  database: NodePgDatabase,
+  userId: string,
+) {
+  const { rows } = await database.execute(sql`
+    select from unwash.user_milestone_completions
+    where user_id = ${userId} and presented_at is not null limit 1
+  `);
+  return rows.length > 0;
+}

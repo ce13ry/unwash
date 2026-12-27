@@ -538,6 +538,9 @@ export async function compileHskPreview(
       ? buildAdaptivePlacement(characters)
       : undefined;
   const readingInContext = contextualReading(words, characters, readings);
+  const reached = adaptive
+    ? buildHskMilestones(characters, files.milestones, readingInContext)
+    : { milestones: files.milestones, sentences: [] };
   const lessonSentences =
     adaptive && paths.sentences
       ? await buildLessonSentences(
@@ -575,9 +578,7 @@ export async function compileHskPreview(
       : { readings: [...readings.values()], audio: files.audio };
   return compileFiles(tracks, levels, {
     audio: spoken.audio,
-    milestones: adaptive
-      ? buildHskMilestones(characters, files.milestones)
-      : files.milestones,
+    milestones: reached.milestones,
     week: files.week,
     'legacy-hsk': [
       ...files['legacy-hsk'],
@@ -640,6 +641,7 @@ export async function compileHskPreview(
       ...recognition,
       ...lessonSentences,
       ...starters,
+      ...reached.sentences,
       ...(adaptive?.sentences ?? []),
     ],
     placement:

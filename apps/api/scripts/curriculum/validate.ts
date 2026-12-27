@@ -413,20 +413,16 @@ export function validateRelease(
 
   for (const row of milestones) {
     const at = `milestones.json ${row.id}`;
-    const { lo, hi } = range(row.minLevel, row.maxLevel, at);
+    const { hi } = range(row.minLevel, row.maxLevel, at);
     unique(row.characterIds, at + ' characterIds');
     requireRights(row.sourceId, at, ['repository', 'app']);
     for (const id of row.characterIds) {
       const character = characterById.get(id);
       const ordinal = character && levelByCode.get(character.level)?.ordinal;
       check(
-        ordinal !== undefined &&
-          lo !== undefined &&
-          hi !== undefined &&
-          ordinal >= lo &&
-          ordinal <= hi,
+        ordinal !== undefined && hi !== undefined && ordinal <= hi,
         at,
-        `Character ${id} must be in the milestone range.`,
+        `Character ${id} must not be above the milestone range.`,
       );
     }
     if (row.challenge) {

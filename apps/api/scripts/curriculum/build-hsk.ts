@@ -40,7 +40,7 @@ if (!paths?.sentences || !paths.audio)
   throw new Error(
     'Set the HSK inventory, dictionary, frequency, sentence and audio paths.',
   );
-const parent = await compileRelease(registry, join(releases, 'transit-v2'));
+const parent = await compileRelease(registry, join(releases, 'hsk-1-6-v1'));
 const files = hskReleaseFiles(await compileHskPreview(registry, paths), parent);
 const release = compileFiles(
   tracksSchema.parse(await readRegistry('tracks.json')),

@@ -3,7 +3,11 @@ import { z } from 'zod';
 import { ensureUser, findUser } from './accounts';
 import { activityMonthInput, getActivityMonth } from './activity-history';
 import { alreadyKnowInput, markAlreadyKnown } from './already-know';
-import { claimAchievement, claimAchievementInput } from './claim-milestone';
+import {
+  claimAchievement,
+  claimAchievementInput,
+  listFinishedMilestones,
+} from './claim-milestone';
 import {
   completeContextInput,
   completeContextReading,
@@ -276,6 +280,9 @@ export const appRouter = t.router({
       ),
   }),
   library: t.router({
+    listFinishedMilestones: learningProcedure.query(({ ctx }) =>
+      listFinishedMilestones(ctx.database, ctx.userId),
+    ),
     listCharacters: learningProcedure
       .input(listLibraryInput)
       .query(({ ctx, input }) => listLibrary(ctx.database, ctx.userId, input)),
