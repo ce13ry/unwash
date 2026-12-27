@@ -209,7 +209,7 @@ test('places an HSK 2 reader who picks HSK 3 at HSK 2', async ({ page }) => {
   await page.getByLabel('Target level').selectOption({ label: 'HSK 3' });
   await page.getByLabel('New characters per day').selectOption('5');
   await button('Continue to milestones').click();
-  await expect(page.locator('.plan-rank > li > span')).toHaveText([
+  await expect(page.locator('.plan-rank-goal')).toHaveText([
     'Find your way around a city.',
     'Read common dishes and drinks on a menu.',
   ]);

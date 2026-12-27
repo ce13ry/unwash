@@ -150,14 +150,23 @@ test('ranks milestones by keyboard and pointer, resumes, and retries without rep
   await expect(statusWith(page, 'Moved to position 1 of 3')).toBeAttached();
   await expect(handle).toBeFocused();
 
-  const position = page.getByLabel('Position of Read a station sign');
-  await position.selectOption('3');
+  const station = handleFor(page, 'Read a station sign');
+  await station.focus();
+  await page.keyboard.press('Space');
+  await expect(statusWith(page, 'position 2 of 3')).toBeAttached();
+  await page.keyboard.press('ArrowDown');
+  await expect(statusWith(page, 'Over position 3 of 3')).toBeAttached();
+  await page.keyboard.press('Space');
   await expect(statusWith(page, 'Moved to position 3 of 3')).toBeAttached();
-  await expect(position).toBeFocused();
-  const controls = page
-    .getByRole('button', { name: /^Reorder: / })
-    .or(page.getByLabel(/^Position of /));
-  await expect(controls).toHaveCount(6);
+  await expect(station).toBeFocused();
+  await expect(page.getByRole('combobox')).toHaveCount(0);
+  await expect(page.locator('.plan-rank li')).toHaveText([
+    /^1\s*Read a family message/,
+    /^2\s*Read a menu/,
+    /^3\s*Read a station sign/,
+  ]);
+  const controls = page.getByRole('button', { name: /^Reorder: / });
+  await expect(controls).toHaveCount(3);
   for (const control of await controls.all()) {
     const { width, height } = await control.boundingBox();
     expect(width).toBeGreaterThanOrEqual(44);
@@ -273,7 +282,6 @@ test('cancels a keyboard move and blocks saving until it ends', async ({
   const handle = handleFor(page, 'Read a family message');
   const save = page.getByRole('button', { name: 'Save learning plan' });
   const edit = page.getByRole('button', { name: 'Edit target and pace' });
-  const positions = page.getByLabel(/^Position of /);
   await handle.focus();
   await page.keyboard.press('Space');
   await expect(save).toBeDisabled();
@@ -282,14 +290,10 @@ test('cancels a keyboard move and blocks saving until it ends', async ({
   await expect(statusWith(page, 'Over position 1 of 3')).toBeAttached();
   await page.keyboard.press('ArrowDown');
   await expect(statusWith(page, 'Over position 2 of 3')).toBeAttached();
-  for (const position of await positions.all())
-    await expect(position).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(statusWith(page, 'Returned to position 2 of 3')).toBeAttached();
   await expect(save).toBeEnabled();
   await expect(edit).toBeEnabled();
-  for (const position of await positions.all())
-    await expect(position).toBeEnabled();
   await expect(handle).toBeFocused();
   await expectOrder(
     page,
@@ -309,25 +313,14 @@ test('confirms a keyboard pickup to screen readers', async ({ page }) => {
   await expect(statusWith(page, 'Picked up.')).toBeAttached();
 });
 
-test('keeps the row under the pointer after a position menu move', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 480 });
+test('shows each milestone as its own block', async ({ page }) => {
   await openRanking(page);
-  await page.getByLabel('Position of Read a station sign').selectOption('2');
-  await page.evaluate(() =>
-    globalThis.scrollTo(0, globalThis.document.body.scrollHeight),
-  );
-  const height = () =>
-    page.evaluate(() => globalThis.document.documentElement.scrollHeight);
-  const before = await height();
-  const handle = handleFor(page, 'Read a menu');
-  await handle.focus();
-  await page.keyboard.press('Space');
-  await expect(
-    page.getByRole('button', { name: 'Save learning plan' }),
-  ).toBeDisabled();
-  expect(await height()).toBe(before);
+  const blocks = await page
+    .locator('.plan-rank li')
+    .evaluateAll((rows) =>
+      rows.map((row) => globalThis.getComputedStyle(row).borderTopStyle),
+    );
+  expect(blocks).toEqual(['solid', 'solid', 'solid']);
 });
 
 test('ignores a tap on a handle', async ({ page }) => {
@@ -344,7 +337,7 @@ test('ignores a tap on a handle', async ({ page }) => {
 });
 
 test('reaches the top of a long list', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 480 });
+  await page.setViewportSize({ width: 320, height: 700 });
   const eligible = Array.from({ length: 13 }, (_, index) => ({
     id: `goal-${index + 1}`,
     goal: `Read text number ${index + 1}`,

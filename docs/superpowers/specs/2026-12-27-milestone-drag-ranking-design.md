@@ -9,7 +9,6 @@ Ranking milestones with **Move up** and **Move down** is unintuitive and slow. T
 ## Goals
 
 - Reorder by dragging a handle with a mouse or finger.
-- Move a milestone any distance in one action without dragging.
 - Keep ranking fully usable by keyboard and screen reader.
 - Start new rankings with the easiest milestones first.
 
@@ -22,19 +21,19 @@ Ranking milestones with **Move up** and **Move down** is unintuitive and slow. T
 ## Behavior
 
 ```
-1 ▾   Read common dishes and drinks on a menu.   ⠿
-2 ▾   Read short family messages.                ⠿
-3 ▾   Read dates, times, and prices.             ⠿
+[ 1   Read common dishes and drinks on a menu.   ⠿ ]
+[ 2   Read short family messages.                ⠿ ]
+[ 3   Read dates, times, and prices.             ⠿ ]
 ```
 
 - **Drag:** the handle on the right picks up the row. Other rows shift to show where it will land. The page scrolls when the row nears the top or bottom edge. Only the handle starts a drag, so swiping elsewhere still scrolls the page.
-- **Position menu:** the number on the left is a native select listing every position. Choosing one moves the row there. This is the alternative for anyone who cannot or does not want to drag.
-- **Keyboard:** on a focused handle, Space or Enter picks up the row, the arrow keys move it, Space or Enter drops it, and Escape cancels. The position menu also works by keyboard.
-- **Focus and announcements:** focus stays on the control that was used. Screen readers hear the milestone and its new position, such as "Read a menu. Moved to position 1 of 3."
-- **Saving:** nothing is sent until **Save learning plan**. Dragging and the position menus are disabled while saving.
-- **One milestone:** show the milestone without a handle or position menu.
+- **Blocks:** each milestone is a bordered block with its position as a plain number. The owner removed the earlier position menu after trying it on 2026-12-27, so the keyboard is the only way to reorder without dragging.
+- **Keyboard:** on a focused handle, Space or Enter picks up the row, the arrow keys move it, Space or Enter drops it, and Escape cancels.
+- **Focus and announcements:** focus stays on the handle that was used. Screen readers hear the milestone and its new position, such as "Read a menu. Moved to position 1 of 3."
+- **Saving:** nothing is sent until **Save learning plan**. Dragging is disabled while saving.
+- **One milestone:** show the milestone without a handle or number.
 - **Reduced motion:** rows move without animation when the learner's device asks for less motion.
-- **Layout:** handles and menus are at least 44 by 44 pixels, and the page has no sideways scrolling at 320 pixels wide.
+- **Layout:** handles are at least 44 by 44 pixels, and the page has no sideways scrolling at 320 pixels wide.
 
 ## Starting order
 
@@ -64,6 +63,6 @@ There is no database migration or API shape change.
 ## Checks
 
 - API test: eligible milestones come back easiest first, and a saved ranking keeps its order.
-- Browser tests: mouse drag, touch drag, keyboard move and cancel, position menu, focus, announcements, 320-pixel layout and the existing accessibility scan.
+- Browser tests: mouse drag, touch drag, keyboard move and cancel, numbered blocks, focus, announcements, 320-pixel layout and the existing accessibility scan.
 - Update `learning-plan.e2e.mjs` and `reading-goals.e2e.mjs`, which use the **Move up** and **Move down** buttons.
 - Existing save, retry and stale-plan checks still pass.

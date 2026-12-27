@@ -46,8 +46,7 @@ export function RankMilestones({
 }) {
   const goals = new Map(eligible.map(({ id, goal }) => [id, goal]));
   const [order, setOrder] = useState(ranking ?? Array.from(goals.keys()));
-  const [announcement, setAnnouncement] = useState('');
-  const usedControl = useRef<HTMLElement>(null);
+  const usedHandle = useRef<HTMLButtonElement>(null);
   const justPickedUp = useRef(false);
   const sensors = useSensors(
     // A tap or a small slip on the handle is not a drag.
@@ -58,10 +57,10 @@ export function RankMilestones({
     }),
   );
 
-  // Moving a row in the page drops focus from the control inside it.
+  // Moving a row in the page drops focus from the handle inside it.
   useLayoutEffect(() => {
-    usedControl.current?.focus();
-    usedControl.current = null;
+    usedHandle.current?.focus();
+    usedHandle.current = null;
   }, [order]);
 
   function describe(id: UniqueIdentifier, action: string, at = id) {
@@ -69,21 +68,18 @@ export function RankMilestones({
     return `${goals.get(String(id))} ${action} position ${position} of ${order.length}.`;
   }
 
-  function move(id: string, position: number, control: HTMLElement | null) {
-    const from = order.indexOf(id);
-    if (from === position - 1) return;
-    usedControl.current = control;
-    setOrder(arrayMove(order, from, position - 1));
-  }
-
   function drop({ active, over, activatorEvent }: DragEndEvent) {
     onDraggingChange(false);
-    if (!over) return;
+    if (!over || over.id === active.id) return;
     const { target } = activatorEvent;
-    move(
-      String(active.id),
-      order.indexOf(String(over.id)) + 1,
-      target instanceof Element ? target.closest('button') : null,
+    usedHandle.current =
+      target instanceof Element ? target.closest('button') : null;
+    setOrder(
+      arrayMove(
+        order,
+        order.indexOf(String(active.id)),
+        order.indexOf(String(over.id)),
+      ),
     );
   }
 
@@ -109,7 +105,7 @@ export function RankMilestones({
     <div className="preference-form">
       {order.length > 1 ? (
         <>
-          <p>Drag a milestone by its handle, or choose its position number.</p>
+          <p>Drag a milestone by its handle to change the order.</p>
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
@@ -119,10 +115,7 @@ export function RankMilestones({
               announcements,
               screenReaderInstructions: instructions,
             }}
-            onDragStart={() => {
-              onDraggingChange(true);
-              setAnnouncement('');
-            }}
+            onDragStart={() => onDraggingChange(true)}
             onDragEnd={drop}
             onDragCancel={() => onDraggingChange(false)}
           >
@@ -138,15 +131,7 @@ export function RankMilestones({
                     id={id}
                     goal={goals.get(id) ?? ''}
                     position={index + 1}
-                    count={order.length}
                     saving={saving}
-                    dragging={dragging}
-                    onMove={(position, control) => {
-                      setAnnouncement(
-                        `${goals.get(id)} Moved to position ${position} of ${order.length}.`,
-                      );
-                      move(id, position, control);
-                    }}
                   />
                 ))}
               </ol>
@@ -154,17 +139,16 @@ export function RankMilestones({
           </DndContext>
         </>
       ) : order.length ? (
-        <ul>
+        <ol className="plan-rank" role="list">
           {order.map((id) => (
-            <li key={id}>{goals.get(id)}</li>
+            <li key={id}>
+              <span className="plan-rank-goal">{goals.get(id)}</span>
+            </li>
           ))}
-        </ul>
+        </ol>
       ) : (
         <p>There are no milestones in this range.</p>
       )}
-      <p className="plan-announcement" role="status">
-        {announcement}
-      </p>
       <Button disabled={saving || dragging} onClick={() => onSubmit(order)}>
         {saving ? 'Saving…' : 'Save learning plan'}
       </Button>
@@ -176,18 +160,12 @@ function SortableMilestone({
   id,
   goal,
   position,
-  count,
   saving,
-  dragging,
-  onMove,
 }: {
   id: string;
   goal: string;
   position: number;
-  count: number;
   saving: boolean;
-  dragging: boolean;
-  onMove: (position: number, control: HTMLElement) => void;
 }) {
   const {
     attributes,
@@ -210,21 +188,8 @@ function SortableMilestone({
         transition,
       }}
     >
-      <select
-        aria-label={`Position of ${goal}`}
-        value={position}
-        disabled={saving || dragging}
-        onChange={(event) =>
-          onMove(Number(event.target.value), event.currentTarget)
-        }
-      >
-        {Array.from({ length: count }, (_, index) => (
-          <option key={index} value={index + 1}>
-            {index + 1}
-          </option>
-        ))}
-      </select>
-      <span>{goal}</span>
+      <span className="plan-rank-position">{position}</span>
+      <span className="plan-rank-goal">{goal}</span>
       <button
         {...attributes}
         {...listeners}

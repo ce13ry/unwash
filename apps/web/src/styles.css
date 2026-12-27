@@ -902,8 +902,7 @@ body {
   gap: var(--space-4);
 }
 
-.plan-choices select,
-.plan-rank select {
+.plan-choices select {
   min-block-size: var(--touch-target);
   max-inline-size: 100%;
   padding: var(--space-8);
@@ -923,30 +922,41 @@ body {
 }
 
 .plan-rank li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: var(--space-12);
+  min-block-size: var(--touch-target);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
 }
 
-.plan-rank select {
-  min-inline-size: var(--touch-target);
+.plan-rank-position {
+  min-inline-size: 1.25em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-rank-goal {
+  flex: 1;
+  min-inline-size: 0;
 }
 
 .plan-rank-dragged {
   position: relative;
   z-index: 1;
-  background: var(--surface-card);
 }
 
 /* A swipe on the handle drags the row. A swipe elsewhere scrolls the page. */
 .plan-rank-handle {
+  flex: none;
   min-inline-size: var(--touch-target);
   min-block-size: var(--touch-target);
   padding: 0;
-  border: 1px solid var(--border-control);
+  border: 0;
   border-radius: var(--radius-control);
-  background: var(--surface-card);
+  background: transparent;
   color: var(--text-charcoal);
   font: inherit;
   cursor: grab;
@@ -961,16 +971,6 @@ body {
   .plan-rank li {
     transition: none !important;
   }
-}
-
-/* For screen readers only. The list already shows the new order. */
-.plan-announcement {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 .library-filters {
