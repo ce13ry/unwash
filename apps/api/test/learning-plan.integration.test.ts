@@ -221,8 +221,8 @@ describe.runIf(Boolean(testDatabaseUrl))('P1-C learning plan API', () => {
     expect(competing.map(({ status }) => status).sort()).toEqual([200, 409]);
     state = await result(await call('getPlan'));
     expect(state.eligible.map(({ id }) => id)).toEqual([
-      transit,
       'read-first',
+      transit,
       'read-second',
     ]);
     expect(

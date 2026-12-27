@@ -65,7 +65,16 @@ for (const goal of [family, transit]) {
     await activate('Continue to milestones');
     await expect(heading('Rank your milestones')).toBeFocused();
     await checkPhoneLayout();
-    if (goal === transit) await activate('Move up: ' + transit);
+    if (goal === transit) {
+      const status = (text) =>
+        page.getByRole('status').filter({ hasText: text });
+      await button('Reorder: ' + transit).press('Space');
+      await expect(status('position 2 of 2')).toBeAttached();
+      await page.keyboard.press('ArrowUp');
+      await expect(status('Over position 1 of 2')).toBeAttached();
+      await page.keyboard.press('Space');
+      await expect(status('Moved to position 1 of 2')).toBeAttached();
+    }
     await activate('Save learning plan');
     await activate('Confirm and finish setup');
     const priorities = page.getByRole('list', {

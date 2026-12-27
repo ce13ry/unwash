@@ -2,6 +2,7 @@ import { selectReadingSentences } from '../../src/context-reading';
 import { chooseLessonCharacters } from '../../src/lesson-characters';
 import {
   compareTeachingOrder,
+  easiestFirst,
   eligibleMilestones,
   milestoneRank,
 } from '../../src/learning-plan-rules';
@@ -34,7 +35,7 @@ function goalsForRange(
   target: number,
 ) {
   const ordinals = new Map(levels.map(({ code, ordinal }) => [code, ordinal]));
-  return eligibleMilestones(
+  const eligible = eligibleMilestones(
     milestones.map((milestone) => ({
       ...milestone,
       min: ordinals.get(milestone.minLevel)!,
@@ -43,6 +44,7 @@ function goalsForRange(
     start,
     target,
   );
+  return easiestFirst(eligible);
 }
 
 export function readingRankings(

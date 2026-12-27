@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { v7 } from 'uuid';
 import {
   AccountRequestError,
@@ -9,6 +9,7 @@ import {
   type Track,
 } from './api';
 import { Button } from './design/primitives';
+import { RankMilestones } from './RankMilestones';
 
 type Level = { ordinal: number; label: string };
 type Milestone = { id: string; goal: string };
@@ -48,6 +49,7 @@ export function LearningPlan({
   const [view, setView] = useState<View>('choices');
   const [reload, setReload] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [issue, setIssue] = useState<string | null>(null);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const inFlight = useRef(false);
@@ -201,13 +203,16 @@ export function LearningPlan({
           </p>
           <RankMilestones
             key={plan.revision}
-            plan={plan}
+            eligible={plan.eligible}
+            ranking={plan.ranking}
             saving={saving}
+            dragging={dragging}
+            onDraggingChange={setDragging}
             onSubmit={(ranking) => void submit({ ranking })}
           />
           <Button
             variant="secondary"
-            disabled={saving}
+            disabled={saving || dragging}
             onClick={() => setView('choices')}
           >
             Edit target and pace
@@ -326,85 +331,5 @@ function PlanChoices({
         {saving ? 'Saving…' : 'Continue to milestones'}
       </Button>
     </form>
-  );
-}
-
-function RankMilestones({
-  plan,
-  saving,
-  onSubmit,
-}: {
-  plan: Plan;
-  saving: boolean;
-  onSubmit: (ranking: string[]) => void;
-}) {
-  const milestones = new Map(
-    plan.eligible.map((milestone) => [milestone.id, milestone.goal]),
-  );
-  const [order, setOrder] = useState(
-    plan.ranking ?? Array.from(milestones.keys()),
-  );
-  const [announcement, setAnnouncement] = useState('');
-  const moveControl = useRef<HTMLButtonElement>(null);
-
-  useLayoutEffect(() => {
-    moveControl.current?.focus();
-    moveControl.current = null;
-  }, [order]);
-
-  function move(index: number, change: number, control: HTMLButtonElement) {
-    const position = index + change;
-    if (saving || position < 0 || position >= order.length) return;
-    const next = [...order];
-    const [id] = next.splice(index, 1);
-    if (!id) return;
-    next.splice(position, 0, id);
-    moveControl.current = control;
-    setOrder(next);
-    setAnnouncement(
-      `${milestones.get(id)} Moved to position ${position + 1} of ${order.length}.`,
-    );
-  }
-
-  return (
-    <div className="preference-form">
-      {order.length ? (
-        <ol className="plan-rank">
-          {order.map((id, index) => (
-            <li key={id}>
-              <span>{milestones.get(id)}</span>
-              <div className="diagnosis-actions">
-                <Button
-                  variant="secondary"
-                  disabled={saving}
-                  aria-disabled={index === 0}
-                  aria-label={`Move up: ${milestones.get(id)}`}
-                  onClick={(event) => move(index, -1, event.currentTarget)}
-                >
-                  Move up
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={saving}
-                  aria-disabled={index === order.length - 1}
-                  aria-label={`Move down: ${milestones.get(id)}`}
-                  onClick={(event) => move(index, 1, event.currentTarget)}
-                >
-                  Move down
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p>There are no milestones in this range.</p>
-      )}
-      <p className="plan-announcement" role="status">
-        {announcement}
-      </p>
-      <Button disabled={saving} onClick={() => onSubmit(order)}>
-        {saving ? 'Saving…' : 'Save learning plan'}
-      </Button>
-    </div>
   );
 }

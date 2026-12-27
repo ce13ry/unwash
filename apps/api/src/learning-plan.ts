@@ -14,6 +14,7 @@ import {
 } from './database/schema';
 import type { AppEnvironment } from './environment';
 import {
+  easiestFirst,
   eligibleMilestones,
   isCompleteRanking,
   maxRankedMilestones,
@@ -184,7 +185,7 @@ export async function getPlan(
         ({ ordinal }) => plan && ordinal === profile.targetLevelOrdinal,
       )?.ordinal ?? null,
     pace: plan ? profile.dailyBundleSize : null,
-    eligible: eligible.map(({ id, goal }) => ({ id, goal })),
+    eligible: easiestFirst(eligible).map(({ id, goal }) => ({ id, goal })),
     ranking,
   };
 }
