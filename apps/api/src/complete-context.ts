@@ -33,65 +33,81 @@ export function completeContextReading(
     revision,
     unknown,
   }: z.infer<typeof completeContextInput>,
+  clock?: () => Date,
+  afterCompletion?: () => void,
 ) {
-  return applyOperation(database, {
-    userId,
-    operationId,
-    name: 'lesson.complete_context_reading.v1',
-    input: { lessonId, revision, unknown },
-    parseResult: (value) => receipt.parse(value),
-    async apply(tx) {
-      const account = await lockLearningAccount(tx, userId);
-      const { trackId } = account;
-      const lesson = await findLesson(tx, userId, { id: lessonId });
-      if (!lesson) throw new TRPCError({ code: 'NOT_FOUND' });
-      if (
-        lesson.completed ||
-        lesson.section !== 'read' ||
-        lesson.revision !== revision
-      )
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: 'CHECKPOINT_CHANGED',
-        });
+  return applyOperation(
+    database,
+    {
+      userId,
+      operationId,
+      name: 'lesson.complete_context_reading.v1',
+      input: { lessonId, revision, unknown },
+      parseResult: (value) => receipt.parse(value),
+      async apply(tx) {
+        const account = await lockLearningAccount(tx, userId);
+        const { trackId } = account;
+        const lesson = await findLesson(tx, userId, { id: lessonId });
+        if (!lesson) throw new TRPCError({ code: 'NOT_FOUND' });
+        if (
+          lesson.completed ||
+          lesson.section !== 'read' ||
+          lesson.revision !== revision
+        )
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'CHECKPOINT_CHANGED',
+          });
 
-      const items = await readLessonItems(tx, lessonId);
-      const reading = await getContextReading(
-        tx,
-        userId,
-        trackId,
-        lesson,
-        items,
-      );
-      const targets = new Set(
-        reading.flatMap(({ spans }) =>
-          spans
-            .filter(({ selectable }) => selectable)
+        const items = await readLessonItems(tx, lessonId);
+        const reading = await getContextReading(
+          tx,
+          userId,
+          account,
+          lesson,
+          items,
+        );
+        const targets = new Set(
+          reading.flatMap(({ spans }) =>
+            spans
+              .filter(({ selectable }) => selectable)
+              .map(({ characterId }) => characterId),
+          ),
+        );
+        if (unknown.some((id) => !targets.has(id)))
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'INVALID_READING_SELECTION',
+          });
+
+        const selected = new Set(unknown);
+        const active = new Set(
+          items
+            .filter(({ alreadyKnown }) => !alreadyKnown)
             .map(({ characterId }) => characterId),
-        ),
-      );
-      if (unknown.some((id) => !targets.has(id)))
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'INVALID_READING_SELECTION',
-        });
-
-      const selected = new Set(unknown);
-      const active = new Set(
-        items
-          .filter(({ alreadyKnown }) => !alreadyKnown)
-          .map(({ characterId }) => characterId),
-      );
-      const learned = [...active].filter((id) => !selected.has(id));
-      const changes = [
-        ...learned.map((id) => ({ id, before: 'assigned', after: 'learned' })),
-        ...unknown.map((id) => ({
-          id,
-          before: active.has(id) ? 'assigned' : 'learned',
-          after: 'queued',
-        })),
-      ];
-      const events = await tx.execute(sql`
+        );
+        const learned = [...active].filter((id) => !selected.has(id));
+        const changes = [
+          ...learned.map((id) => ({
+            id,
+            before: 'assigned',
+            after: 'learned',
+          })),
+          ...unknown.map((id) => ({
+            id,
+            before: active.has(id) ? 'assigned' : 'learned',
+            after: 'queued',
+          })),
+        ];
+        const completedAt =
+          clock?.().toISOString() ??
+          (
+            await tx.execute<{ now: string }>(
+              sql`select clock_timestamp()::text as now`,
+            )
+          ).rows[0]!.now;
+        const completionTime = sql`${completedAt}::timestamptz`;
+        const events = await tx.execute(sql`
         with changed as (
           update unwash.user_characters as character
           set state = choice.after, queue_priority = case when choice.after = 'queued' then 1 else 0 end
@@ -100,29 +116,32 @@ export function completeContextReading(
             and character.character_id = choice.id and character.state = choice.before
           returning character.character_id, character.state
         )
-        insert into unwash.learning_events (lesson_id, character_id, kind, reason)
+        insert into unwash.learning_events (lesson_id, character_id, kind, reason, occurred_at)
         select ${lessonId}, character_id,
           case when state = 'queued' then 'character_requeued' else 'character_learned' end,
-          case when state = 'queued' then 'context' end
+          case when state = 'queued' then 'context' end, ${completionTime}
         from changed
       `);
-      if (events.rowCount !== changes.length)
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: 'ASSIGNMENT_CHANGED',
-        });
+        if (events.rowCount !== changes.length)
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'ASSIGNMENT_CHANGED',
+          });
 
-      const readingIds = reading.map(({ id }) => id);
-      await tx.execute(sql`
-        update unwash.lesson_instances set completed_at = clock_timestamp(), checkpoint_revision = ${operationId},
+        const readingIds = reading.map(({ id }) => id);
+        await tx.execute(sql`
+        update unwash.lesson_instances set completed_at = ${completionTime}, checkpoint_revision = ${operationId},
           reading_sentence_ids = array(select jsonb_array_elements_text(${JSON.stringify(readingIds)}::jsonb))
         where id = ${lessonId} and user_id = ${userId}
       `);
-      await tx.execute(sql`
-        insert into unwash.learning_events (lesson_id, kind) values (${lessonId}, 'lesson_completed')
+        await tx.execute(sql`
+        insert into unwash.learning_events (lesson_id, kind, occurred_at)
+        values (${lessonId}, 'lesson_completed', ${completionTime})
       `);
-      await awardMilestones(tx, userId, account, lesson);
-      return { lessonId };
+        await awardMilestones(tx, userId, account, lesson);
+        return { lessonId };
+      },
     },
-  });
+    afterCompletion,
+  );
 }

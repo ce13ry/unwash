@@ -1,6 +1,8 @@
 import { serve } from '@hono/node-server';
 import handler from './index';
 
-serve({ fetch: handler.fetch, hostname: '127.0.0.1', port: 8787 }, () =>
-  console.log('API ready on http://127.0.0.1:8787'),
+const port = Number(process.env.API_PORT ?? '8787');
+
+serve({ fetch: handler.fetch, hostname: '127.0.0.1', port }, () =>
+  console.log(`API ready on http://127.0.0.1:${port}`),
 );

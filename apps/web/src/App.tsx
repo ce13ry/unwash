@@ -38,6 +38,7 @@ import { validatePublicEnvironment } from './environment';
 import { Diagnosis } from './Diagnosis';
 import { LearningPlan } from './LearningPlan';
 import { LearningHome } from './LearningHome';
+import { AccountData } from './AccountData';
 import './styles.css';
 
 const environment = validatePublicEnvironment(import.meta.env);
@@ -66,6 +67,7 @@ function SignedInAccount() {
   const pending = useRef<PreferenceCommand | null>(null);
   const submitting = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const unavailable = useRef<HTMLParagraphElement>(null);
   const completionChannel = useRef<BroadcastChannel | null>(null);
 
   const refresh = useCallback(() => {
@@ -103,6 +105,10 @@ function SignedInAccount() {
       });
     return () => controller.abort();
   }, [getToken, reload]);
+
+  useEffect(() => {
+    if (issue === 'expired') unavailable.current?.focus();
+  }, [issue]);
 
   useEffect(() => {
     const onBackOrForward = () => setPath(window.location.pathname);
@@ -207,6 +213,13 @@ function SignedInAccount() {
       </Button>
     </div>
   );
+  const accountData = (
+    <AccountData
+      getToken={getToken}
+      onBlocked={() => setIssue('expired')}
+      onDeleted={() => void signOut()}
+    />
+  );
 
   return (
     <PageShell
@@ -216,7 +229,15 @@ function SignedInAccount() {
       {signOutFailed && <p role="alert">Sign-out failed. Try again.</p>}
       {issue === 'expired' ? (
         <Card>
-          <p role="alert">Your session ended or this account is unavailable.</p>
+          <p ref={unavailable} role="alert" tabIndex={-1}>
+            Your session ended or this account is unavailable.
+          </p>
+          <AccountData
+            getToken={getToken}
+            onBlocked={() => setIssue('expired')}
+            onDeleted={() => void signOut()}
+            recovery
+          />
           <Button onClick={() => void signOut()}>Return to sign in</Button>
         </Card>
       ) : !account ? (
@@ -369,6 +390,7 @@ function SignedInAccount() {
                 onAccountChange={refresh}
                 accountId={String(userId)}
                 onLessonDirty={setLessonDirty}
+                accountData={accountData}
               />
             )}
             {step === 'locked' && (
@@ -377,6 +399,7 @@ function SignedInAccount() {
               </h2>
             )}
           </Card>
+          {step !== 'home' && <Card>{accountData}</Card>}
         </>
       )}
     </PageShell>
@@ -466,6 +489,7 @@ function AccountEntry() {
 export function App() {
   return (
     <ClerkProvider
+      telemetry={false}
       publishableKey={environment.clerkPublishableKey}
       signInUrl="/"
       signInForceRedirectUrl="/onboarding"

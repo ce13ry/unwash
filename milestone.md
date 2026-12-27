@@ -148,8 +148,8 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 | P4-C1 | This Week's Flashcards | Replace the daily deck with one for the whole week | P4-C | Done |
 | P4-D | Sunday review/report | Review the week and save an immutable weekly report | P4-C1 | Done |
 | P4-E | History and settings | Add activity history and safely permitted preference changes | P4-D | Done |
-| P5 | Release readiness | Complete accessibility, security, observability, recovery, capacity, content, and full-story verification | P4-E | Not started |
-| S22 | Production readiness | The complete MVP is accessible, secure, observable, recoverable, and capacity-tested | S16–S21 | Not started |
+| P5 | Release readiness | Complete accessibility, security, observability, recovery, capacity, content, and full-story verification | P4-E | Verifying |
+| S22 | Production readiness | The complete MVP is accessible, secure, observable, recoverable, and capacity-tested | S16–S21 | Verifying |
 
 The phase IDs describe dependency order, not calendar duration. Each phase may span multiple agent sessions. The detailed S05-S22 specifications below are retained as acceptance references and grouped into the phases above; they are not separate mandatory documentation or branch boundaries.
 
@@ -1171,7 +1171,7 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 
 **Shared database (2026-12-26).** The operator confirmed that Supabase applied migrations 0007–0021 after the migration runner was corrected to execute 0007 as the app owner. The application deployment is pending.
 
-**Open items.** Native screen-reader verification remains an item for release readiness. P5 has not begun.
+**Open items.** Native screen-reader verification remains an item for release readiness.
 
 ---
 
@@ -1212,6 +1212,99 @@ The project owner authorized P3-D after the ordinary lesson fixture and P3-C ver
 **Evidence:** Release checklist, test reports, capacity report, restore record, content report, and Gate E sign-off.
 
 **Stop gate:** Release is a deliberate user decision; completing S22 does not authorize deployment or public launch by itself.
+
+#### P5 contract pass
+
+**Starting state (2026-12-26).** The working branch is `p4/practice` at `d69a68a` with local scenario-picker work present. GitHub confirms [PR #17](https://github.com/ce13ry/unwash/pull/17) merged as `d5c332f` on `main`. The commit has a [successful Vercel deployment](https://vercel.com/calebzs-projects/unwash/5HJKCuZh9ov4qeRamW5TuCRrNHAU) and public `/api/health` returned 200. The owner confirmed shared Supabase through `0021` and the reviewed Simplified Mandarin pilot active. Protected live verification remains open.
+
+| S22 acceptance criterion | Existing evidence | Remaining work and owner decision |
+| --- | --- | --- |
+| Account through Sunday report | Gates C and D, P4-D/E coverage and the connected P5 browser story below | Verify the selected launch curriculum provides in-context reading for a fresh learner. Confirm hosted Clerk email and Google sign-in on the authorized release candidate. |
+| Cross-user authorization | S02 runtime grants, P4 coverage and the P5 procedure review and two-account API regression below | Verify the new headers, protected sign-in and webhook delivery behind the authorized hosted configuration. Owner approves enabling the webhook firewall rule. |
+| Retries preserve lifecycle | [Operation receipts](docs/decisions/011-s02-operation-idempotency.md), Gate D, P4 retries and P5 practice rate-limit concurrency coverage | Retain the existing lifecycle regression suite for the candidate. |
+| Keyboard, automated accessibility and native screen reader | [S03 browser evidence](docs/evidence/s03/verification.md), P1–P4 coverage and P5 keyboard, axe and reflow checks at both widths | Complete native spoken screen-reader and real-device checks for the integrated flow. |
+| Restore known snapshot | [S02 test report](docs/evidence/s02/test-report.md), [checkpoint 4](#p5-checkpoint-4-evidence) and the [database runbook](docs/runbooks/s02-database.md) | Verify the authorized shared-project archive. Owner confirms the recurring cadence, encrypted recovery location and recovery targets. |
+| Deletion covers all targets | [Clerk lifecycle ADR](docs/decisions/010-s02-clerk-user-lifecycle.md), migration 0022 and the checkpoint 3 local synthetic account coverage below | Verify hosted Clerk deletion and signed retry, reconcile existing tombstones, and prove deletion reconciliation in the restore checkpoint. Owner still approves the public privacy, age and region policy. |
+| Load within warning thresholds | [Checkpoint 5 capacity report](docs/evidence/p5-capacity.md) and the [technical capacity plan](specs.md#15-free-tier-capacity-plan) | Owner confirms the early-access cap or approves a capacity change and decides how to address the 25-request peak at ten characters. Verify hosted transfer, CPU, storage growth and cleanup cadence before expansion. |
+| Approved launch content and intact references | [S04 approval and media evidence](docs/evidence/s04/verification.md), [curriculum runbook](docs/runbooks/s04-curriculum.md) | Revalidate the exact launch slice, fresh-bundle sentence coverage, supporting compounds and delivered audio. Owner decides Simplified pilot versus wider/Traditional availability and confirms repository authoring or CMS need. |
+| Prior gates accepted and no critical/high defects | Gates A–D and P4 acceptance above | Consolidate defects and operational evidence, verify closure and obtain separate Gate E, deployment and public launch decisions. |
+
+Execute one checkpoint at a time.
+
+1. Full-story and accessibility baseline. Run the launch slice on an isolated PostgreSQL 17 database with the existing Clerk browser fixture, an injected Monday-to-Sunday learning clock and real tRPC calls. Verify sign-in, setup, each Monday lesson stage, a weekly pass, Sunday, reopening the stored report and saving a permitted setting. Check focus, keyboard, axe and reflow, record native and device checks, and fix reproducible flow, accessibility and integrity defects. Defer cosmetic findings.
+2. Defensive security and privacy. Complete the authorization and retry matrix, audit production defaults and document policy decisions.
+3. Account export and deletion. Verify both flows using synthetic identities and the approved target inventory.
+4. Backup and restore. Recover and verify a current-schema snapshot on a fresh isolated database.
+5. Retention and capacity. Prove cleanup and compaction, measure realistic load against the agreed limits and record quota response ownership.
+6. Observability. Verify health, sanitized request IDs, Sentry source maps and sampling, explicit PostHog events with autocapture disabled, caps, alerts and outage/quota recovery. Owner approves provider configuration, collection limits and alert ownership.
+7. Launch content and release evidence. Verify the approved scope, known content gaps and browser/device matrix. Bring the consolidated checklist to the owner for Gate E.
+
+**Checkpoint 1 readiness.** P4 acceptance covers S16–S21. The story follows [product flows A–D](features.md#2-core-features--flows), the [test strategy](specs.md#14-testing-strategy) and the [settings contract](docs/contracts/p4-e-contract.md). It uses existing schema and API entry points. Acceptance requires a completed Monday lesson, the same learner's saved weekly pass and immutable Sunday report after reload, persisted lesson size, and a recorded keyboard/axe/reflow matrix with remaining manual checks. The owner’s later release and policy decisions do not alter this local pilot walkthrough.
+
+#### P5 checkpoint 1 evidence
+
+- **Connected story.** [Playwright](apps/web/browser/full-story.e2e.mjs) takes a fresh fixture identity through sign-in, Simplified Mandarin onboarding, Monday Warmup → Learn → Review → Read, Wednesday flashcards and Sunday review. The stored report shows two days practiced, five characters learned and reviewed, and zero sent back. The learner reopens the same report from the activity calendar the next Monday and saves a 10-character lesson size that survives reload. The browser uses real API calls and disposable PostgreSQL 17.12. The server fixture advances the learning clock while operation receipts use real time.
+- **Accessibility baseline.** Windows Chrome 159 passed at 320 × 800 and 1440 × 900. Axe and horizontal reflow checks covered sign-in, track choice, diagnosis, ranking, Home, warmup, teaching, revealed lesson cards, reading, weekly flashcards, Sunday review, the report, history and settings. Keyboard checks covered visible focus on Continue, radio selection, reveal, focus after card advance, report focus and return focus to history and settings. The 320px reading and library captures also passed visual inspection. The lesson step labels wrap to a second line at that width. Review that layout in the later cosmetic pass.
+- **Curriculum gap.** Both fresh accounts reached the Read fallback because the reviewed pilot has no compatible sentences for that bundle. The separate reviewed-sentence regression passed with prerequisite characters already learned. The full lesson content criterion stays open until the owner approves a compatible launch release.
+- **Manual checks.** This environment could not verify native screen-reader speech. Run the integrated smoke test with Narrator or NVDA and VoiceOver on an authorized release candidate. Listen for focus and question progress, Mandarin language switching, audio and reveal controls, report values and the settings save announcement. Check 200% zoom, forced colors, touch and font fallback on representative macOS, iOS and Android devices. Verify both hosted Clerk sign-in methods.
+- **Regression evidence.** All 15 Playwright tests in the P3/P4 fixture suite passed, including the scenario picker and both P5 viewports. All 178 repository tests passed with PostgreSQL enabled. Changed-code formatting, lint, typecheck and the local Vercel build smoke test passed. The local scenario picker work was preserved.
+
+#### P5 checkpoint 2 evidence
+
+| Procedure family | Authorization and retry evidence |
+| --- | --- |
+| Account and onboarding | The verified Clerk subject resolves the local account. Preference, diagnosis and plan writes use strict inputs, account locking, revisions and operation receipts. Existing account, placement and plan tests cover duplicate delivery, stale setup, and atomic confirmation. |
+| Home and lesson | Dashboard and history are account-scoped. Lesson ID lookups match the session owner before reading items or writing milestones and progress. Existing assignment and checkpoint tests cover concurrent opens, rewinds, replacement, context completion and achievement claims. |
+| Library and practice | Decks and library reads derive membership from the current account. Requeue and practice writes validate membership, serialize on that account and use operation receipts. The new two-account regression rejects a foreign practice card and library mutation. A concurrent practice test verifies the 60-write minute boundary, a successful replay at the limit and an independent budget for another account. |
+| Weekly review and settings | Report lookup, open review and finalization use the session account and week. Settings only accepts permitted values for that account. Existing tests cover duplicate review completion, time zone cutover and lost settings responses. The new HTTP regression verifies a second account cannot read the first account's lesson or report, and sees its own settings and deck. |
+
+- **Local safeguards.** Clerk session requests require a bearer token and HTTPS authorized parties outside local development. All API responses use `no-store`. A 1 MiB cap applies before parsing write bodies, alongside procedure-specific input bounds. Diagnosis retains its 30-write minute budget. Practice accepts up to 60 fresh batches per account per minute. Matching operation receipts remain replayable at the limit. The build emits CSP, clickjacking protection, content-type, referrer and browser-permissions headers. The policy allows the configured Clerk frontend and supported challenge resources, with pronunciation media restricted to the R2 domain.
+- **Privacy and dependencies.** The Clerk SDK telemetry collectors are disabled. API logs carry request IDs, error codes and known procedure names. Unknown paths, request bodies and secrets stay out of the application logs. A tracked-file credential pattern scan matched only a synthetic Supabase URL in a test. The dependency audit found a development-only transitive esbuild advisory under Drizzle Kit. The override selects the patched version already used elsewhere in the workspace.
+- **Verification.** All 183 repository tests passed on disposable PostgreSQL 17.12, including signed webhook, stale-account, concurrent practice budget and two-account cases. All 15 Playwright regressions passed. Changed-file formatting, lint, typecheck and the local Vercel preview build smoke test passed. The post-fix audit reported zero published advisories across the lockfile, and the generated static bundle had no credential-pattern matches.
+- **Owner decisions.** Confirm the minimum age, intended learner regions, provider and backup residency constraints, and public privacy wording. The checkpoint 3 contract records the later owner decisions on deletion order, the terminal marker, and backup expiry. Checkpoint 6 owns any app telemetry collection and retention limits. Treat the database region as infrastructure evidence when writing the launch policy.
+- **Hosted checks.** Verify Clerk email code and Google sign-in, CSP and headers, and a signed webhook delivery in an authorized hosted environment. The route-specific webhook throttle is specified in the [Vercel runbook](docs/runbooks/s01b-vercel.md#release-security-checks). Publishing the firewall rule requires the release owner's authorization.
+
+#### P5 checkpoint 3 contract
+
+- **Export.** A signed-in learner can download a private versioned JSON file during onboarding or from Settings. The file contains Unwash-owned profile and draft data, diagnosis, preferences and plans, progress and lesson history, practice, and open or saved weekly review data. The file omits the Clerk identity record, operation receipts and internal revision metadata. The authenticated endpoint uses a read-only snapshot and streams rows in bounded pages. [Vercel streaming limits](https://vercel.com/docs/functions/limitations#response-body-size).
+- **Owner-approved deletion.** Block Unwash access when the learner confirms then purge after Clerk confirms removal, through the Backend API or a signed deletion webhook. On failure the account stays blocked and a still-signed-in learner can retry after refresh. Keep the terminal marker under ADR-010 to prevent delayed events from reprovisioning the account. Use the existing seven-daily and four-weekly encrypted backup rotation and reapply deletions before a restored database serves learner traffic. [Clerk deletion events](https://clerk.com/docs/guides/development/webhooks/syncing), [restoration procedure](docs/runbooks/s02-database.md#account-erasure-and-restored-backups).
+- **Data targets.** Clerk owns login identity and sessions. Confirmed deletion cascades all user-associated PostgreSQL rows, including draft setup, diagnosis, plan and priorities, time zone changes, lesson details, practice and requeues, weekly state and retained retry receipts. The marker keeps the Clerk reference and deletion time plus mandatory technical row fields. Public R2 contains shared curriculum assets. The app currently has no learner uploads or Sentry/PostHog learner profile to erase. The observability checkpoint must verify deletion for any learner-linked records it introduces.
+- **Deployment prerequisites.** Apply migration `0022` before deploying this code. Use an authorized hosted test account to verify Clerk deletion and the signed webhook, reconcile previously blocked accounts, and confirm the procedure on a disposable restore. Public privacy wording, minimum learner age and supported regions remain owner decisions.
+
+**Checkpoint 3 verification.** The disposable PostgreSQL test exported 129 practice rows across cursor pages, included the saved weekly report and denied access to other accounts. It verified that a provider failure leaves learning data intact while access is blocked, provider confirmation removes every targeted learner table row, and a repeated deletion or delayed Clerk update preserves the terminal marker. Another test checked the Clerk SDK response contract with synthetic responses. The 320px [browser regression](apps/web/browser/account-data.e2e.mjs) downloaded the JSON file, checked keyboard focus, reflow and axe, and retried an interrupted deletion after reload. All 16 learner Playwright tests passed. The full repository check passed with 185 tests and the local Vercel build smoke test. The scenario picker continues to use isolated synthetic identities.
+
+#### P5 checkpoint 4 evidence
+
+- **Archive and recovery.** The repeatable [rehearsal](apps/api/test/backup-restore.rehearsal.ts) used two isolated PostgreSQL 17.12 clusters. It dumped the synthetic `unwash` schema through migration `0022`, encrypted the custom archive with Windows current-user DPAPI, and restored the decrypted bytes in one transaction. The archive was 110,865 bytes and the encrypted copy was 111,094 bytes. The dump took 299 ms, restore took 424 ms, and the first deletion replay took 33 ms. These timings describe the small synthetic snapshot.
+- **Verification.** The restore preserved counts and ownership across 23 tables, 129 validated constraints, 62 RLS policies, effective table, column and routine grants, and the full 23-entry migration ledger. The migration runner found zero pending files. The restricted API recovered learned progress and the exact saved weekly report, denied deletion of report rows, and passed its read-only diagnostic.
+- **Deletion reconciliation.** Replaying the authoritative markers twice preserved their times and status. Two confirmed deletions removed restored learner data or reinstated a marker for an identity created after the backup. Two pending account blocks remained in force. Sign-in and export were rejected for all four marked subjects.
+- **Runbook correction.** The schema-filtered archive preserved existing routine grants and omitted the database-wide default for future routines. The [restore instructions](docs/runbooks/s02-database.md#rehearse-the-current-schema) now explicitly reapply that default and verify it before later migrations.
+- **Repository checks.** `pnpm check` passed with 185 tests and the local Vercel build smoke test.
+- **Owner decisions.** Confirm the recurring backup schedule, encrypted recovery location, and acceptable data loss and recovery time before the shared recovery exercise. The seven-daily and four-weekly rotation remains approved.
+
+#### P5 checkpoint 5 evidence
+
+- Migration `0023` adds expiry indexes for practice attempts and decisions and a partial index for operational events. The bounded operator pass preserves recent practice, live receipts, durable learning state and weekly snapshots. Tests verify cleanup across inactive accounts, 1,000-row batches, locked-row skips, reruns, and preservation of unsnapshotted and cross-week events. [Maintenance runbook](docs/runbooks/s02-database.md#retention-maintenance).
+- The local rehearsal exercised 36 learners, up to 12 concurrently, along with 72,900 practice records. It cleared a synthetic 2,160-attempt expiry backlog in three batches. A full Saturday at pace ten took 25 requests against the 23-request target. The mixed-pace 1,000-daily-learner projection needs about 529 MB for practice alone, exceeding the 500 MB database quota. [Capacity evidence and quota checklist](docs/evidence/p5-capacity.md).
+- The normal operator preview and apply commands passed on a fresh disposable database. `pnpm check` passed with 186 tests and the local Vercel build smoke test.
+- The project owner is accountable for the recurring cleanup and quota review. Confirm the assigned operator and daily cadence before live maintenance. Owner decisions remain open on the learner cap, the peak request target, and any change to storage design or hosting. Migration `0023` and all shared operations require authorized rollout.
+
+#### P5 checkpoint 6 evidence
+
+- The public application health route and an opt-in private database probe distinguish application configuration from database connectivity. API failures use a server-generated request ID, known area, status and duration. Local tests exercise authorized and rejected probes, sanitized database failures and a vendor quota response.
+- Sentry error reports use allowlisted bundle positions and sampled, bounded delivery. The Vercel build stages matching browser and API source maps privately. Browser reporting is opt-in at both the API and web build. Preview symbolication and hosted delivery remain to be verified.
+- PostHog collection uses explicit onboarding, lesson and weekly-review completion events after the first commit. The transport has no learner identifier, person profiles, GeoIP, browser SDK or autocapture. Tests cover bounded payloads, per-instance caps, independent event identifiers and suppression on operation replay or rollback.
+- The private probe passed against disposable PostgreSQL. `pnpm check` passed with 190 tests and the local Vercel build smoke test. The build verified matching private source maps and no `.map` files in the deployable tree. All 16 learner Playwright tests passed. The Windows sandbox left the browser fixture API running after the assertions, and closing that test process allowed Playwright to exit successfully.
+- The [observability runbook](docs/runbooks/s22-observability.md) records activation, data fields, caps, alert thresholds and provider outage and quota handling. The owner approves telemetry providers and region, retention and project-wide limits, browser endpoint rate limiting and the named alert recipient. The authorized preview must confirm ingestion, source map matching, alert delivery and the approved limits. Request timings are available through host metrics and failure logs. Sentry performance traces remain off pending a collection decision.
+
+#### P5 checkpoint 7 evidence
+
+- **Scope.** On 2026-12-26 the owner approved a Simplified-only launch with at most 250 daily learners. The server already withholds Traditional outside local development. The learner limit is an operating rule without enforcement in the app.
+- **Content.** The launch slice matches its S04 approval hashes, and all 65 live audio clips match their approved bytes. New learners get no reading sentences for their first one to six lessons, depending on placement and pace, and ranges starting at HSK 2 or 3 never get one. The longest path is 13 lessons. A [second draft release](docs/evidence/transit-v2-review.md) closes the sentence gap in simulation. The owner approved it, and it is not yet published to the shared database. The reading selector now counts characters below the starting level as known.
+- **Regression evidence.** All 190 repository tests, the build smoke test and 13 onboarding and curriculum browser tests passed. The 16 learner browser tests passed in both Chrome and Edge.
+- **Checklist.** The [release checklist](docs/evidence/p5-release-checklist.md) records the content gaps, browser and device matrix, hosted checks and owner decisions.
+
+Checkpoint 7 stays open until the approved content is published and the hosted and manual checks are recorded. The live site has no Clerk webhook signing secret, so account deletion cannot finish there yet. Gate E, production changes and public launch remain separate decisions.
 
 ## 7. Product-story traceability
 
@@ -1281,8 +1374,8 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S18 | Not started | — | — |
 | S19 | Not started | — | — |
 | S20 | Not started | — | — |
-| S21 | Done | Activity history, saved reports, and permitted settings passed local verification and owner review. Shared Supabase migrations completed through 0021. | Application deployment is pending. |
-| S22 | Not started | — | — |
+| S21 | Done | Activity history, saved reports, and permitted settings passed local verification and owner review. Shared Supabase migrations completed through 0021. | PR #17 merged and Vercel reported a successful deployment. |
+| S22 | Verifying | [P5 contract and checkpoint evidence](#p5-contract-pass) | The [release checklist](docs/evidence/p5-release-checklist.md) is ready for owner review. Launch content, native accessibility, hosted checks and owner gates remain open. |
 
 ## 10. Prompt boundary template
 

@@ -50,7 +50,7 @@ export function selectReadingSentences(
 export async function getContextReading(
   database: NodePgDatabase,
   userId: string,
-  trackId: string,
+  { trackId, startOrdinal }: { trackId: string; startOrdinal: number },
   lesson: ReadingLesson,
   items: { characterId: string; alreadyKnown: boolean }[],
 ) {
@@ -62,8 +62,13 @@ export async function getContextReading(
   if (!active.size || lesson.readingSentenceIds?.length === 0) return [];
   const {
     rows: [release],
-  } = await database.execute<{ sentences: unknown }>(sql`
-    select snapshot -> 'sentences' as sentences from unwash.curriculum_releases where id = ${lesson.releaseId}
+  } = await database.execute<{ sentences: unknown; assumed: string[] }>(sql`
+    select snapshot -> 'sentences' as sentences, array(
+      select character ->> 'id' from jsonb_array_elements(snapshot -> 'characters') as character
+      join jsonb_array_elements(snapshot -> 'levels') as level on level ->> 'code' = character ->> 'level'
+      where (level ->> 'ordinal')::integer < ${startOrdinal}
+    ) as assumed
+    from unwash.curriculum_releases where id = ${lesson.releaseId}
   `);
   const sentences = releaseFilesSchema.shape.sentences.parse(
     release?.sentences,
@@ -88,7 +93,12 @@ export async function getContextReading(
           );
         return sentence;
       })
-    : selectReadingSentences(sentences, active, learned);
+    : selectReadingSentences(
+        sentences,
+        active,
+        new Set([...learned, ...(release?.assumed ?? [])]),
+      );
+  // Characters below the starting level are readable but have no learner record to re-queue.
   return selected.map(({ id, text, spans }) => ({
     id,
     text,

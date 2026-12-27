@@ -19,6 +19,17 @@ const runtime = new Pool({ ...db.connection, options: '-c role=unwash_api' });
 const database = drizzle(runtime);
 const root = fileURLToPath(new URL('../../../curriculum/', import.meta.url));
 const subjects = new Set<string>();
+const manualOrigin = process.env.UNWASH_MANUAL_FIXTURE_ORIGIN;
+const manualScenarios = [
+  'onboarding',
+  'flashcards',
+  'sunday',
+  'report',
+] as const;
+let simplifiedFixture: {
+  trackId: string;
+  snapshot: Awaited<ReturnType<typeof compileRelease>>['snapshot'];
+};
 // The Sunday learners always see the most recent Sunday, whatever today is.
 const sundaySubjects = new Set(['sunday', 'sunday-empty', 'history']);
 const sunday = new Date();
@@ -26,6 +37,74 @@ sunday.setUTCDate(sunday.getUTCDate() - sunday.getUTCDay());
 sunday.setUTCHours(12, 0, 0, 0);
 const beforeSunday = (days: number) =>
   new Date(sunday.getTime() - days * 86_400_000).toISOString();
+
+async function seedAccount(
+  subject: string,
+  trackId: string,
+  pronunciation = 'pinyin',
+  pace = 5,
+) {
+  const learner = v7();
+  await db.pool.query(
+    "insert into unwash.users (id, clerk_user_id, timezone, onboarding_status) values ($1, $2, 'UTC', 'completed')",
+    [learner, subject],
+  );
+  await db.pool.query(
+    `insert into unwash.learning_profiles (user_id, track_id, pronunciation_system,
+      start_level_ordinal, target_level_ordinal, daily_bundle_size, placement_algorithm_version,
+      placement_locked_at, learning_started_at)
+     values ($1, $2, $3, 1, 2, $4, 'test', '2026-03-01', '2026-03-01')`,
+    [learner, trackId, pronunciation, pace],
+  );
+  return learner;
+}
+
+async function seedSavedReport(learner: string) {
+  await openReview(database, learner, () => sunday);
+  await completeReview(
+    database,
+    learner,
+    {
+      operationId: v7(),
+      week: beforeSunday(6).slice(0, 10),
+      sendBack: [],
+    },
+    () => sunday,
+  );
+}
+
+async function launchScenario(request: Request) {
+  if (
+    request.method !== 'POST' ||
+    request.headers.get('origin') !== manualOrigin
+  )
+    return Response.json(
+      { error: 'Open the local scenario menu to start.' },
+      { status: 403 },
+    );
+  const scenario = new URL(request.url).searchParams.get('scenario');
+  if (!manualScenarios.some((name) => name === scenario))
+    return Response.json({ error: 'Unknown scenario.' }, { status: 400 });
+
+  const subject = 'manual-' + v7();
+  if (scenario === 'onboarding') {
+    subjects.add(subject);
+    return Response.json({ subject, destination: '/onboarding/track' });
+  }
+  const { trackId, snapshot } = simplifiedFixture;
+  const learner = await seedAccount(subject, trackId);
+  await seedWeek(learner, trackId, snapshot);
+  if (scenario === 'report') await seedSavedReport(learner);
+  subjects.add(subject);
+  sundaySubjects.add(subject);
+  return Response.json({
+    subject,
+    destination:
+      scenario === 'flashcards'
+        ? '/home?scenarioView=week'
+        : '/home?scenarioView=sunday',
+  });
+}
 
 /** A Monday lesson with two new characters and one marked Already Know. */
 async function seedWeek(
@@ -113,6 +192,8 @@ async function seed() {
       [track],
     );
     const traditional = track === 'mandarin-traditional';
+    if (!traditional)
+      simplifiedFixture = { trackId: trackRow!.id, snapshot: release.snapshot };
     for (const subject of traditional
       ? ['traditional', 'exhausted', 'review-ten']
       : [
@@ -125,39 +206,16 @@ async function seed() {
           ...sundaySubjects,
         ]) {
       subjects.add(subject);
-      const learner = v7();
-      await db.pool.query(
-        "insert into unwash.users (id, clerk_user_id, timezone, onboarding_status) values ($1, $2, 'UTC', 'completed')",
-        [learner, subject],
-      );
-      await db.pool.query(
-        `insert into unwash.learning_profiles (user_id, track_id, pronunciation_system,
-          start_level_ordinal, target_level_ordinal, daily_bundle_size, placement_algorithm_version,
-          placement_locked_at, learning_started_at)
-         values ($1, $2, $3, 1, 2, $4, 'test', '2026-03-01', '2026-03-01')`,
-        [
-          learner,
-          trackRow!.id,
-          traditional ? 'zhuyin' : 'pinyin',
-          subject === 'review-ten' ? 10 : 5,
-        ],
+      const learner = await seedAccount(
+        subject,
+        trackRow!.id,
+        traditional ? 'zhuyin' : 'pinyin',
+        subject === 'review-ten' ? 10 : 5,
       );
       if (sundaySubjects.has(subject)) {
         if (subject !== 'sunday-empty')
           await seedWeek(learner, trackRow!.id, release.snapshot);
-        if (subject === 'history') {
-          await openReview(database, learner, () => sunday);
-          await completeReview(
-            database,
-            learner,
-            {
-              operationId: v7(),
-              week: beforeSunday(6).slice(0, 10),
-              sendBack: [],
-            },
-            () => sunday,
-          );
-        }
+        if (subject === 'history') await seedSavedReport(learner);
         continue;
       }
       if (subject === 'exhausted' || subject === 'library') {
@@ -221,34 +279,95 @@ try {
 
 const subjectOf = (request: Request) =>
   request.headers.get('authorization')?.replace(/^Bearer /u, '');
+const deletionRetries = new Set<string>();
 const dependencies = {
   database: () => database,
   verifyAuth: async (request: Request) => {
     const subject = subjectOf(request);
     return subject && subjects.has(subject) ? { subject } : null;
   },
+  deleteIdentity: async (subject: string) => {
+    if (
+      !manualOrigin ||
+      !subject.startsWith('manual-') ||
+      !subjects.has(subject)
+    )
+      throw new Error('Account deletion requires an isolated manual fixture.');
+    if (!deletionRetries.has(subject)) {
+      deletionRetries.add(subject);
+      throw new Error('Fixture identity service temporarily unavailable.');
+    }
+  },
 };
 const app = createApp(dependencies);
 const sundayApp = createApp({ ...dependencies, clock: () => sunday });
-const server = serve({
-  hostname: '127.0.0.1',
-  port: Number(process.env.P3_BROWSER_API_PORT ?? '8787'),
-  fetch: (request) =>
-    (sundaySubjects.has(subjectOf(request) ?? '') ? sundayApp : app).fetch(
-      request,
-      {
+const storyDays = new Map(
+  (
+    [
+      ['lesson', '2030-01-07T12:00:00Z'],
+      ['practice', '2030-01-09T12:00:00Z'],
+      ['review', '2030-01-13T12:00:00Z'],
+      ['history', '2030-01-14T12:00:00Z'],
+    ] as const
+  ).map(([day, instant]): [string, ReturnType<typeof createApp>] => [
+    day,
+    createApp({ ...dependencies, clock: () => new Date(instant) }),
+  ]),
+);
+const server = serve(
+  {
+    hostname: '127.0.0.1',
+    port: Number(process.env.P3_BROWSER_API_PORT ?? '8787'),
+    fetch: async (request) => {
+      if (
+        manualOrigin &&
+        new URL(request.url).pathname === '/api/__fixtures/scenario'
+      ) {
+        try {
+          return await launchScenario(request);
+        } catch (error) {
+          console.error('Unable to seed the local scenario.', error);
+          return Response.json(
+            { error: 'The local test account could not be created.' },
+            { status: 500 },
+          );
+        }
+      }
+      const subject = subjectOf(request) ?? '';
+      const storyApp =
+        manualOrigin && subject.startsWith('manual-')
+          ? storyDays.get(request.headers.get('x-unwash-story-day') ?? '')
+          : undefined;
+      const selected =
+        storyApp ?? (sundaySubjects.has(subject) ? sundayApp : app);
+      return selected.fetch(request, {
         APP_ENV: 'local',
-        CLERK_AUTHORIZED_PARTIES: 'http://127.0.0.1:5182',
+        CLERK_AUTHORIZED_PARTIES: manualOrigin ?? 'http://127.0.0.1:5182',
         CLERK_PUBLISHABLE_KEY: 'pk_test_fixture',
         CLERK_SECRET_KEY: 'sk_test_fixture',
         DATABASE_URL: 'postgresql://fixture.invalid/unwash',
-      },
-    ),
-});
+      });
+    },
+  },
+  ({ port }) => process.send?.({ ready: true, port }),
+);
+let stopping = false;
 async function stop() {
-  server.close();
-  await runtime.end();
-  await db.close();
+  if (stopping) return;
+  stopping = true;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+    await runtime.end();
+    await db.close();
+  } finally {
+    if (process.connected) process.disconnect?.();
+  }
 }
 process.once('SIGINT', () => void stop());
 process.once('SIGTERM', () => void stop());
+if (process.connected)
+  process.on('message', (message) => {
+    if (message === 'stop') void stop();
+  });

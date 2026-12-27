@@ -39,6 +39,19 @@ export function eligibleMilestones<T extends { min: number; max: number }>(
   return milestones.filter(({ min, max }) => min >= start && max <= target);
 }
 
+/** Orders new characters by ranked milestone, then sent-back priority, then teaching rank. */
+export function compareTeachingOrder(
+  milestoneRank: ReadonlyMap<string, number>,
+  queuePriority: (id: string) => number = () => 0,
+) {
+  const rank = (id: string) => milestoneRank.get(id) ?? maxRankedMilestones + 1;
+  return (a: { id: string; rank: number }, b: { id: string; rank: number }) =>
+    rank(a.id) - rank(b.id) ||
+    queuePriority(b.id) - queuePriority(a.id) ||
+    a.rank - b.rank ||
+    (a.id < b.id ? -1 : Number(a.id > b.id));
+}
+
 export function isCompleteRanking(
   eligible: readonly { id: string }[],
   ranking: readonly string[],

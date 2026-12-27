@@ -226,13 +226,21 @@ describe.runIf(Boolean(testDatabaseUrl))('P4-D Sunday review', () => {
       ])
     ).rowCount;
 
-  function call(procedure: string, input: object, auth: string) {
+  function call(
+    procedure: string,
+    input: object,
+    auth: string,
+    method: 'GET' | 'POST' = 'POST',
+  ) {
+    const payload = JSON.stringify(input);
     return app.request(
-      '/api/trpc/' + procedure,
+      '/api/trpc/' +
+        procedure +
+        (method === 'GET' ? '?input=' + encodeURIComponent(payload) : ''),
       {
-        method: 'POST',
+        method,
         headers: { authorization: auth, 'content-type': 'application/json' },
-        body: JSON.stringify(input),
+        ...(method === 'POST' ? { body: payload } : {}),
       },
       {
         APP_ENV: 'local',
@@ -1080,5 +1088,110 @@ describe.runIf(Boolean(testDatabaseUrl))('P4-D Sunday review', () => {
     expect(await reopened.json()).toMatchObject({
       result: { data: { action: 'review' } },
     });
+  });
+
+  it('scopes lesson and practice actions and account reads to the session owner', async () => {
+    const ownerSubject = 'user_p5_owner';
+    const otherSubject = 'user_p5_other';
+    const owner = await seedLearner(ownerSubject);
+    await seedLearner(otherSubject);
+    const characterId = ids[0]!;
+    const lessonId = await seedLesson(owner, week, '2026-03-02T18:00Z', {
+      learned: [characterId],
+    });
+    await openCards(owner);
+    await finish(owner);
+    await updateBundleSize(database, owner, { operationId: v7(), pace: 10 });
+
+    for (const [procedure, input, status] of [
+      ['lesson.getSession', { lessonId }, 404],
+      ['weekly.getReport', { week }, 404],
+    ] as const) {
+      expect((await call(procedure, input, ownerSubject, 'GET')).status).toBe(
+        200,
+      );
+      expect((await call(procedure, input, otherSubject, 'GET')).status).toBe(
+        status,
+      );
+    }
+    const settings = await call('settings.get', {}, otherSubject, 'GET');
+    expect(await settings.json()).toMatchObject({
+      result: { data: { pace: 5 } },
+    });
+    const deck = await call('practice.getAllDeck', {}, otherSubject, 'GET');
+    expect(await deck.json()).toMatchObject({
+      result: { data: { cards: [] } },
+    });
+
+    const pass = {
+      operationId: v7(),
+      week,
+      attempts: [{ characterId, result: 'got_it' }],
+    };
+    expect((await call('practice.recordPass', pass, ownerSubject)).status).toBe(
+      200,
+    );
+    expect((await call('practice.recordPass', pass, otherSubject)).status).toBe(
+      400,
+    );
+    expect(
+      (
+        await call(
+          'library.sendBackToLearn',
+          { operationId: v7(), characterId },
+          otherSubject,
+        )
+      ).status,
+    ).toBe(409);
+    expect(await states(owner, [characterId])).toEqual({
+      [characterId]: 'learned',
+    });
+    const receipts = await db.pool.query(
+      'select user_id, result from unwash.operation_idempotency where operation_id = $1',
+      [pass.operationId],
+    );
+    expect(receipts.rows).toEqual([
+      { user_id: owner, result: { recorded: 1 } },
+    ]);
+  });
+
+  it('limits fresh practice writes per learner while honoring matching retries', async () => {
+    const subject = 'user_practice_budget';
+    const separateSubject = 'user_practice_separate_budget';
+    const learner = await seedLearner(subject);
+    const separateLearner = await seedLearner(separateSubject);
+    const characterId = ids[0]!;
+    for (const id of [learner, separateLearner])
+      await seedLesson(id, week, '2026-03-02T18:00Z', {
+        learned: [characterId],
+      });
+
+    const pass = () => ({
+      operationId: v7(),
+      week,
+      attempts: [{ characterId, result: 'got_it' }],
+    });
+    const first = pass();
+    expect((await call('practice.recordPass', first, subject)).status).toBe(
+      200,
+    );
+    for (let i = 1; i < 59; i += 1)
+      expect((await call('practice.recordPass', pass(), subject)).status).toBe(
+        200,
+      );
+
+    const boundary = await Promise.all([
+      call('practice.recordPass', pass(), subject),
+      call('practice.recordPass', pass(), subject),
+    ]);
+    expect(boundary.map(({ status }) => status).sort()).toEqual([200, 429]);
+    expect((await call('practice.recordPass', first, subject)).status).toBe(
+      200,
+    );
+    expect(
+      (await call('practice.recordPass', pass(), separateSubject)).status,
+    ).toBe(200);
+    expect(await rowCount('operation_idempotency', learner)).toBe(60);
+    expect(await rowCount('operation_idempotency', separateLearner)).toBe(1);
   });
 });

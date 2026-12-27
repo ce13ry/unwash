@@ -19,11 +19,11 @@ export function disposableConnection(value: string) {
   return migrationConnection(value);
 }
 
-export async function disposableDatabase() {
-  const config = disposableConnection(testDatabaseUrl!);
+export async function disposableDatabase(serviceUrl = testDatabaseUrl!) {
+  const config = disposableConnection(serviceUrl);
   const admin = new Client(config);
   const name = 'unwash_s02_' + randomUUID().replaceAll('-', '');
-  const url = new URL(testDatabaseUrl!);
+  const url = new URL(serviceUrl);
   url.pathname = '/' + name;
   const connection = disposableConnection(url.toString());
   const pool = new Pool(connection);

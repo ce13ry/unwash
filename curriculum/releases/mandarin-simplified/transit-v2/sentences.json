@@ -1,0 +1,3889 @@
+[
+  {
+    "id": "monday-line-1",
+    "text": "车到了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "monday-line-2",
+    "text": "车门开了，请上车。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "开",
+        "characterId": "han-958b",
+        "readingId": "han-958b-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ]
+  },
+  {
+    "id": "monday-line-3",
+    "text": "请从前门上车。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "从",
+        "characterId": "han-5f9e",
+        "readingId": "han-5f9e-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ]
+  },
+  {
+    "id": "tuesday-line-1",
+    "text": "请从后门下车。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "从",
+        "characterId": "han-5f9e",
+        "readingId": "han-5f9e-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "后",
+        "characterId": "han-5f8c",
+        "readingId": "han-5f8c-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "下",
+        "characterId": "han-4e0b",
+        "readingId": "han-4e0b-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ]
+  },
+  {
+    "id": "tuesday-line-2",
+    "text": "请从前门进。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "从",
+        "characterId": "han-5f9e",
+        "readingId": "han-5f9e-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "进",
+        "characterId": "han-9032",
+        "readingId": "han-9032-primary"
+      }
+    ]
+  },
+  {
+    "id": "tuesday-line-3",
+    "text": "出口在后面。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "出",
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "后",
+        "characterId": "han-5f8c",
+        "readingId": "han-5f8c-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "面",
+        "characterId": "han-9762",
+        "readingId": "han-9762-primary"
+      }
+    ]
+  },
+  {
+    "id": "wednesday-line-1",
+    "text": "请往左边走。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "往",
+        "characterId": "han-5f80",
+        "readingId": "han-5f80-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "左",
+        "characterId": "han-5de6",
+        "readingId": "han-5de6-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "走",
+        "characterId": "han-8d70",
+        "readingId": "han-8d70-primary"
+      }
+    ]
+  },
+  {
+    "id": "wednesday-line-2",
+    "text": "右边有一条路。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "右",
+        "characterId": "han-53f3",
+        "readingId": "han-53f3-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "有",
+        "characterId": "han-6709",
+        "readingId": "han-6709-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "一",
+        "characterId": "han-4e00",
+        "readingId": "han-4e00-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "条",
+        "characterId": "han-689d",
+        "readingId": "han-689d-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "路",
+        "characterId": "han-8def",
+        "readingId": "han-8def-primary"
+      }
+    ]
+  },
+  {
+    "id": "wednesday-line-3",
+    "text": "你往右走吗？",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "往",
+        "characterId": "han-5f80",
+        "readingId": "han-5f80-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "右",
+        "characterId": "han-53f3",
+        "readingId": "han-53f3-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "走",
+        "characterId": "han-8d70",
+        "readingId": "han-8d70-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "吗",
+        "characterId": "han-55ce",
+        "readingId": "han-55ce-primary"
+      }
+    ]
+  },
+  {
+    "id": "thursday-line-1",
+    "text": "我在地铁站等你。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "地",
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "铁",
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "站",
+        "characterId": "han-7ad9",
+        "readingId": "han-7ad9-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "等",
+        "characterId": "han-7b49",
+        "readingId": "han-7b49-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      }
+    ]
+  },
+  {
+    "id": "thursday-line-2",
+    "text": "我每天坐两次地铁。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "每",
+        "characterId": "han-6bcf",
+        "readingId": "han-6bcf-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "天",
+        "characterId": "han-5929",
+        "readingId": "han-5929-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "坐",
+        "characterId": "han-5750",
+        "readingId": "han-5750-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "两",
+        "characterId": "han-5169",
+        "readingId": "han-5169-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "次",
+        "characterId": "han-6b21",
+        "readingId": "han-6b21-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "地",
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "铁",
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      }
+    ]
+  },
+  {
+    "id": "thursday-line-3",
+    "text": "地铁到站了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "地",
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "铁",
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "站",
+        "characterId": "han-7ad9",
+        "readingId": "han-7ad9-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "friday-line-1",
+    "text": "我买票了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "买",
+        "characterId": "han-8cb7",
+        "readingId": "han-8cb7-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "票",
+        "characterId": "han-7968",
+        "readingId": "han-7968-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "friday-line-2",
+    "text": "两个人的票多少钱？",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "两",
+        "characterId": "han-5169",
+        "readingId": "han-5169-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "个",
+        "characterId": "han-500b",
+        "readingId": "han-500b-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "人",
+        "characterId": "han-4eba",
+        "readingId": "han-4eba-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "的",
+        "characterId": "han-7684",
+        "readingId": "han-7684-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "票",
+        "characterId": "han-7968",
+        "readingId": "han-7968-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "多",
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "少",
+        "characterId": "han-5c11",
+        "readingId": "han-5c11-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "钱",
+        "characterId": "han-9322",
+        "readingId": "han-9322-primary"
+      }
+    ]
+  },
+  {
+    "id": "friday-line-3",
+    "text": "我的钱不多。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "的",
+        "characterId": "han-7684",
+        "readingId": "han-7684-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "钱",
+        "characterId": "han-9322",
+        "readingId": "han-9322-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "不",
+        "characterId": "han-4e0d",
+        "readingId": "han-4e0d-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "多",
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      }
+    ]
+  },
+  {
+    "id": "saturday-line-1",
+    "text": "你去哪里？",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "哪",
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      }
+    ]
+  },
+  {
+    "id": "saturday-line-2",
+    "text": "我去那边买票。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "那",
+        "characterId": "han-90a3",
+        "readingId": "han-90a3-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "买",
+        "characterId": "han-8cb7",
+        "readingId": "han-8cb7-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "票",
+        "characterId": "han-7968",
+        "readingId": "han-7968-primary"
+      }
+    ]
+  },
+  {
+    "id": "saturday-line-3",
+    "text": "我今天回家，车就在这边。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "今",
+        "characterId": "han-4eca",
+        "readingId": "han-4eca-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "天",
+        "characterId": "han-5929",
+        "readingId": "han-5929-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "回",
+        "characterId": "han-56de",
+        "readingId": "han-56de-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "家",
+        "characterId": "han-5bb6",
+        "readingId": "han-5bb6-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "就",
+        "characterId": "han-5c31",
+        "readingId": "han-5c31-primary"
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 9,
+        "end": 10,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 10,
+        "end": 11,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "edge-arrival",
+    "text": "车到了，请上车。",
+    "level": "hsk-1",
+    "purpose": "placement",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ]
+  },
+  {
+    "id": "edge-directions",
+    "text": "左边是地铁站，右边是出口。",
+    "level": "hsk-2",
+    "purpose": "placement",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-s04-original-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "左",
+        "characterId": "han-5de6",
+        "readingId": "han-5de6-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "是",
+        "characterId": "han-662f",
+        "readingId": "han-662f-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "地",
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "铁",
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "站",
+        "characterId": "han-7ad9",
+        "readingId": "han-7ad9-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "右",
+        "characterId": "han-53f3",
+        "readingId": "han-53f3-primary"
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      },
+      {
+        "start": 9,
+        "end": 10,
+        "surface": "是",
+        "characterId": "han-662f",
+        "readingId": "han-662f-primary"
+      },
+      {
+        "start": 10,
+        "end": 11,
+        "surface": "出",
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "start": 11,
+        "end": 12,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-01",
+    "text": "车开了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "开",
+        "characterId": "han-958b",
+        "readingId": "han-958b-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-02",
+    "text": "门开了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "开",
+        "characterId": "han-958b",
+        "readingId": "han-958b-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-03",
+    "text": "车门开了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "开",
+        "characterId": "han-958b",
+        "readingId": "han-958b-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-04",
+    "text": "上车了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-05",
+    "text": "请上车。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-06",
+    "text": "我上车了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-07",
+    "text": "我下车了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "下",
+        "characterId": "han-4e0b",
+        "readingId": "han-4e0b-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-08",
+    "text": "请开门。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "开",
+        "characterId": "han-958b",
+        "readingId": "han-958b-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-09",
+    "text": "我出门了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "出",
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-10",
+    "text": "出口到了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "出",
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-11",
+    "text": "我在门口。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-12",
+    "text": "请进。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "进",
+        "characterId": "han-9032",
+        "readingId": "han-9032-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-13",
+    "text": "后门开了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "后",
+        "characterId": "han-5f8c",
+        "readingId": "han-5f8c-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "开",
+        "characterId": "han-958b",
+        "readingId": "han-958b-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-14",
+    "text": "我在后边。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "后",
+        "characterId": "han-5f8c",
+        "readingId": "han-5f8c-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-15",
+    "text": "你到了，请下车。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "下",
+        "characterId": "han-4e0b",
+        "readingId": "han-4e0b-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-16",
+    "text": "你在左边，我在右边。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "左",
+        "characterId": "han-5de6",
+        "readingId": "han-5de6-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "右",
+        "characterId": "han-53f3",
+        "readingId": "han-53f3-primary"
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-17",
+    "text": "请走右边。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "走",
+        "characterId": "han-8d70",
+        "readingId": "han-8d70-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "右",
+        "characterId": "han-53f3",
+        "readingId": "han-53f3-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-18",
+    "text": "我在路上。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "路",
+        "characterId": "han-8def",
+        "readingId": "han-8def-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-19",
+    "text": "出口在左边。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "出",
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "左",
+        "characterId": "han-5de6",
+        "readingId": "han-5de6-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-20",
+    "text": "我去地铁站。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "地",
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "铁",
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "站",
+        "characterId": "han-7ad9",
+        "readingId": "han-7ad9-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-21",
+    "text": "地铁到了。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "地",
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "铁",
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-22",
+    "text": "请在门口等我。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "等",
+        "characterId": "han-7b49",
+        "readingId": "han-7b49-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-23",
+    "text": "我走路去。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "走",
+        "characterId": "han-8d70",
+        "readingId": "han-8d70-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "路",
+        "characterId": "han-8def",
+        "readingId": "han-8def-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-24",
+    "text": "多少钱？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "多",
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "少",
+        "characterId": "han-5c11",
+        "readingId": "han-5c11-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "钱",
+        "characterId": "han-9322",
+        "readingId": "han-9322-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-25",
+    "text": "我去买票。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "买",
+        "characterId": "han-8cb7",
+        "readingId": "han-8cb7-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "票",
+        "characterId": "han-7968",
+        "readingId": "han-7968-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-26",
+    "text": "车票多少钱？",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "票",
+        "characterId": "han-7968",
+        "readingId": "han-7968-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "多",
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "少",
+        "characterId": "han-5c11",
+        "readingId": "han-5c11-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "钱",
+        "characterId": "han-9322",
+        "readingId": "han-9322-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-27",
+    "text": "车在这边。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-28",
+    "text": "请走这边。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "走",
+        "characterId": "han-8d70",
+        "readingId": "han-8d70-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-29",
+    "text": "这多少钱？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "多",
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "少",
+        "characterId": "han-5c11",
+        "readingId": "han-5c11-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "钱",
+        "characterId": "han-9322",
+        "readingId": "han-9322-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-30",
+    "text": "你去哪？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "哪",
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-31",
+    "text": "我在那边等你。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "那",
+        "characterId": "han-90a3",
+        "readingId": "han-90a3-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "等",
+        "characterId": "han-7b49",
+        "readingId": "han-7b49-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-32",
+    "text": "我回去了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "回",
+        "characterId": "han-56de",
+        "readingId": "han-56de-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-33",
+    "text": "下次我去买票。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "下",
+        "characterId": "han-4e0b",
+        "readingId": "han-4e0b-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "次",
+        "characterId": "han-6b21",
+        "readingId": "han-6b21-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "买",
+        "characterId": "han-8cb7",
+        "readingId": "han-8cb7-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "票",
+        "characterId": "han-7968",
+        "readingId": "han-7968-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-34",
+    "text": "这次我请你。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "次",
+        "characterId": "han-6b21",
+        "readingId": "han-6b21-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-35",
+    "text": "前面有车。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "面",
+        "characterId": "han-9762",
+        "readingId": "han-9762-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "有",
+        "characterId": "han-6709",
+        "readingId": "han-6709-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-36",
+    "text": "请往前走。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "往",
+        "characterId": "han-5f80",
+        "readingId": "han-5f80-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "走",
+        "characterId": "han-8d70",
+        "readingId": "han-8d70-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-37",
+    "text": "出口在前面。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "出",
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "面",
+        "characterId": "han-9762",
+        "readingId": "han-9762-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-38",
+    "text": "你去吗？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "吗",
+        "characterId": "han-55ce",
+        "readingId": "han-55ce-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-39",
+    "text": "前面有一条路。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "面",
+        "characterId": "han-9762",
+        "readingId": "han-9762-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "有",
+        "characterId": "han-6709",
+        "readingId": "han-6709-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "一",
+        "characterId": "han-4e00",
+        "readingId": "han-4e00-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "条",
+        "characterId": "han-689d",
+        "readingId": "han-689d-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "路",
+        "characterId": "han-8def",
+        "readingId": "han-8def-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-40",
+    "text": "你每天去吗？",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "每",
+        "characterId": "han-6bcf",
+        "readingId": "han-6bcf-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "天",
+        "characterId": "han-5929",
+        "readingId": "han-5929-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "吗",
+        "characterId": "han-55ce",
+        "readingId": "han-55ce-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-41",
+    "text": "车上有两个人。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "上",
+        "characterId": "han-4e0a",
+        "readingId": "han-4e0a-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "有",
+        "characterId": "han-6709",
+        "readingId": "han-6709-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "两",
+        "characterId": "han-5169",
+        "readingId": "han-5169-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "个",
+        "characterId": "han-500b",
+        "readingId": "han-500b-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "人",
+        "characterId": "han-4eba",
+        "readingId": "han-4eba-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-42",
+    "text": "我坐地铁去。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "坐",
+        "characterId": "han-5750",
+        "readingId": "han-5750-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "地",
+        "characterId": "han-5730",
+        "readingId": "han-5730-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "铁",
+        "characterId": "han-9435",
+        "readingId": "han-9435-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-43",
+    "text": "我的车到了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "的",
+        "characterId": "han-7684",
+        "readingId": "han-7684-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-44",
+    "text": "请坐。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "请",
+        "characterId": "han-8acb",
+        "readingId": "han-8acb-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "坐",
+        "characterId": "han-5750",
+        "readingId": "han-5750-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-45",
+    "text": "今天我不去。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "今",
+        "characterId": "han-4eca",
+        "readingId": "han-4eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "天",
+        "characterId": "han-5929",
+        "readingId": "han-5929-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "不",
+        "characterId": "han-4e0d",
+        "readingId": "han-4e0d-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-46",
+    "text": "今天人不多。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "今",
+        "characterId": "han-4eca",
+        "readingId": "han-4eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "天",
+        "characterId": "han-5929",
+        "readingId": "han-5929-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "人",
+        "characterId": "han-4eba",
+        "readingId": "han-4eba-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "不",
+        "characterId": "han-4e0d",
+        "readingId": "han-4e0d-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "多",
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-47",
+    "text": "你家在哪儿？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "家",
+        "characterId": "han-5bb6",
+        "readingId": "han-5bb6-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "哪",
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "儿",
+        "characterId": "han-5152",
+        "readingId": "han-5152-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-48",
+    "text": "你是哪儿人？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "是",
+        "characterId": "han-662f",
+        "readingId": "han-662f-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "哪",
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "儿",
+        "characterId": "han-5152",
+        "readingId": "han-5152-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "人",
+        "characterId": "han-4eba",
+        "readingId": "han-4eba-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-49",
+    "text": "我回家了。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "回",
+        "characterId": "han-56de",
+        "readingId": "han-56de-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "家",
+        "characterId": "han-5bb6",
+        "readingId": "han-5bb6-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-50",
+    "text": "从这儿到我家有两公里。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "从",
+        "characterId": "han-5f9e",
+        "readingId": "han-5f9e-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "儿",
+        "characterId": "han-5152",
+        "readingId": "han-5152-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "到",
+        "characterId": "han-5230",
+        "readingId": "han-5230-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "家",
+        "characterId": "han-5bb6",
+        "readingId": "han-5bb6-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "有",
+        "characterId": "han-6709",
+        "readingId": "han-6709-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "两",
+        "characterId": "han-5169",
+        "readingId": "han-5169-primary"
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "surface": "公",
+        "characterId": "han-516c",
+        "readingId": "han-516c-primary"
+      },
+      {
+        "start": 9,
+        "end": 10,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-51",
+    "text": "我家就在前面。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "家",
+        "characterId": "han-5bb6",
+        "readingId": "han-5bb6-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "就",
+        "characterId": "han-5c31",
+        "readingId": "han-5c31-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "面",
+        "characterId": "han-9762",
+        "readingId": "han-9762-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-52",
+    "text": "车里有人。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "有",
+        "characterId": "han-6709",
+        "readingId": "han-6709-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "人",
+        "characterId": "han-4eba",
+        "readingId": "han-4eba-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-53",
+    "text": "我坐公共汽车去。",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "坐",
+        "characterId": "han-5750",
+        "readingId": "han-5750-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "公",
+        "characterId": "han-516c",
+        "readingId": "han-516c-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "共",
+        "characterId": "han-5171",
+        "readingId": "han-5171-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "汽",
+        "characterId": "han-6c7d",
+        "readingId": "han-6c7d-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-54",
+    "text": "行，我去。",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "行",
+        "characterId": "han-884c",
+        "readingId": "han-884c-xing"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-55",
+    "text": "银行在哪里？",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "银",
+        "characterId": "han-9280",
+        "readingId": "han-9280-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "行",
+        "characterId": "han-884c",
+        "readingId": "han-884c-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "哪",
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-56",
+    "text": "行李在车里。",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "行",
+        "characterId": "han-884c",
+        "readingId": "han-884c-xing"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "李",
+        "characterId": "han-674e",
+        "readingId": "han-674e-luggage"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-57",
+    "text": "我的行李在哪里？",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "的",
+        "characterId": "han-7684",
+        "readingId": "han-7684-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "行",
+        "characterId": "han-884c",
+        "readingId": "han-884c-xing"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "李",
+        "characterId": "han-674e",
+        "readingId": "han-674e-luggage"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "哪",
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-58",
+    "text": "出口在后边。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "出",
+        "characterId": "han-51fa",
+        "readingId": "han-51fa-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "后",
+        "characterId": "han-5f8c",
+        "readingId": "han-5f8c-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-59",
+    "text": "我去后边。",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "后",
+        "characterId": "han-5f8c",
+        "readingId": "han-5f8c-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "边",
+        "characterId": "han-908a",
+        "readingId": "han-908a-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-60",
+    "text": "你有车吗？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "有",
+        "characterId": "han-6709",
+        "readingId": "han-6709-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "吗",
+        "characterId": "han-55ce",
+        "readingId": "han-55ce-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-61",
+    "text": "你前天去了吗？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "前",
+        "characterId": "han-524d",
+        "readingId": "han-524d-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "天",
+        "characterId": "han-5929",
+        "readingId": "han-5929-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "了",
+        "characterId": "han-4e86",
+        "readingId": "han-4e86-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "吗",
+        "characterId": "han-55ce",
+        "readingId": "han-55ce-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-62",
+    "text": "车里人多吗？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "车",
+        "characterId": "han-8eca",
+        "readingId": "han-8eca-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "人",
+        "characterId": "han-4eba",
+        "readingId": "han-4eba-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "多",
+        "characterId": "han-591a",
+        "readingId": "han-591a-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "吗",
+        "characterId": "han-55ce",
+        "readingId": "han-55ce-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-63",
+    "text": "你在哪里？",
+    "level": "hsk-1",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "哪",
+        "characterId": "han-54ea",
+        "readingId": "han-54ea-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "里",
+        "characterId": "han-88e1",
+        "readingId": "han-88e1-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-64",
+    "text": "我这就去。",
+    "level": "hsk-2",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "就",
+        "characterId": "han-5c31",
+        "readingId": "han-5c31-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-65",
+    "text": "这是我的行李。",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "这",
+        "characterId": "han-9019",
+        "readingId": "han-9019-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "是",
+        "characterId": "han-662f",
+        "readingId": "han-662f-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "的",
+        "characterId": "han-7684",
+        "readingId": "han-7684-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "行",
+        "characterId": "han-884c",
+        "readingId": "han-884c-xing"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "李",
+        "characterId": "han-674e",
+        "readingId": "han-674e-luggage"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-66",
+    "text": "我去银行。",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "去",
+        "characterId": "han-53bb",
+        "readingId": "han-53bb-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "银",
+        "characterId": "han-9280",
+        "readingId": "han-9280-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "行",
+        "characterId": "han-884c",
+        "readingId": "han-884c-primary"
+      }
+    ]
+  },
+  {
+    "id": "transit-line-67",
+    "text": "我在银行门口等你。",
+    "level": "hsk-3",
+    "purpose": "lesson",
+    "prerequisiteIds": [],
+    "sourceId": "unwash-transit-v2-draft",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "surface": "我",
+        "characterId": "han-6211",
+        "readingId": "han-6211-primary"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "surface": "在",
+        "characterId": "han-5728",
+        "readingId": "han-5728-primary"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "surface": "银",
+        "characterId": "han-9280",
+        "readingId": "han-9280-primary"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "surface": "行",
+        "characterId": "han-884c",
+        "readingId": "han-884c-primary"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "surface": "门",
+        "characterId": "han-9580",
+        "readingId": "han-9580-primary"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "surface": "口",
+        "characterId": "han-53e3",
+        "readingId": "han-53e3-primary"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "surface": "等",
+        "characterId": "han-7b49",
+        "readingId": "han-7b49-primary"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "surface": "你",
+        "characterId": "han-4f60",
+        "readingId": "han-4f60-primary"
+      }
+    ]
+  }
+]

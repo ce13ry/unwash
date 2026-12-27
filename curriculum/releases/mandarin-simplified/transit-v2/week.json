@@ -1,0 +1,146 @@
+{
+  "milestoneId": "read-transit-signs",
+  "knownCharacterIds": [
+    "han-4e86",
+    "han-8acb",
+    "han-5f9e",
+    "han-524d",
+    "han-9762",
+    "han-5f80",
+    "han-6709",
+    "han-4e00",
+    "han-689d",
+    "han-4f60",
+    "han-55ce",
+    "han-6211",
+    "han-5728",
+    "han-6bcf",
+    "han-5929",
+    "han-5750",
+    "han-5169",
+    "han-500b",
+    "han-4eba",
+    "han-7684",
+    "han-4e0d",
+    "han-5bb6",
+    "han-5152",
+    "han-4eca",
+    "han-662f",
+    "han-5c31",
+    "han-516c",
+    "han-5171",
+    "han-6c7d",
+    "han-884c",
+    "han-9280",
+    "han-674e",
+    "han-88e1"
+  ],
+  "weekdays": [
+    {
+      "day": "monday",
+      "characterIds": [
+        "han-8eca",
+        "han-5230",
+        "han-4e0a",
+        "han-9580",
+        "han-958b"
+      ],
+      "sentenceIds": ["monday-line-1", "monday-line-2", "monday-line-3"]
+    },
+    {
+      "day": "tuesday",
+      "characterIds": [
+        "han-4e0b",
+        "han-51fa",
+        "han-53e3",
+        "han-9032",
+        "han-5f8c"
+      ],
+      "sentenceIds": ["tuesday-line-1", "tuesday-line-2", "tuesday-line-3"]
+    },
+    {
+      "day": "wednesday",
+      "characterIds": [
+        "han-5de6",
+        "han-53f3",
+        "han-908a",
+        "han-8d70",
+        "han-8def"
+      ],
+      "sentenceIds": [
+        "wednesday-line-1",
+        "wednesday-line-2",
+        "wednesday-line-3"
+      ]
+    },
+    {
+      "day": "thursday",
+      "characterIds": [
+        "han-5730",
+        "han-9435",
+        "han-7ad9",
+        "han-6b21",
+        "han-7b49"
+      ],
+      "sentenceIds": ["thursday-line-1", "thursday-line-2", "thursday-line-3"]
+    },
+    {
+      "day": "friday",
+      "characterIds": [
+        "han-8cb7",
+        "han-7968",
+        "han-9322",
+        "han-591a",
+        "han-5c11"
+      ],
+      "sentenceIds": ["friday-line-1", "friday-line-2", "friday-line-3"]
+    },
+    {
+      "day": "saturday",
+      "characterIds": [
+        "han-9019",
+        "han-90a3",
+        "han-54ea",
+        "han-53bb",
+        "han-56de"
+      ],
+      "sentenceIds": ["saturday-line-1", "saturday-line-2", "saturday-line-3"]
+    }
+  ],
+  "sunday": {
+    "repeatExposureIds": ["han-8eca"],
+    "expectedCharacterIds": [
+      "han-8eca",
+      "han-5230",
+      "han-4e0a",
+      "han-9580",
+      "han-958b",
+      "han-4e0b",
+      "han-51fa",
+      "han-53e3",
+      "han-9032",
+      "han-5f8c",
+      "han-5de6",
+      "han-53f3",
+      "han-908a",
+      "han-8d70",
+      "han-8def",
+      "han-5730",
+      "han-9435",
+      "han-7ad9",
+      "han-6b21",
+      "han-7b49",
+      "han-8cb7",
+      "han-7968",
+      "han-9322",
+      "han-591a",
+      "han-5c11",
+      "han-9019",
+      "han-90a3",
+      "han-54ea",
+      "han-53bb",
+      "han-56de"
+    ],
+    "expectEmptyWeek": true
+  }
+}

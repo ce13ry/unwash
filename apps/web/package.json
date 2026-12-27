@@ -6,6 +6,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
+    "test:scenarios": "node browser/start-manual-fixture.mjs",
     "test": "vitest run",
     "test:p1-browser": "playwright test --config playwright.p1.config.mjs",
     "test:p3-browser": "playwright test --config playwright.p3.config.mjs",

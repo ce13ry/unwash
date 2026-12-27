@@ -100,11 +100,13 @@ export function LearningHome({
   onAccountChange,
   accountId,
   onLessonDirty,
+  accountData,
 }: {
   getToken: () => Promise<string | null>;
   onAccountChange: () => void;
   accountId: string;
   onLessonDirty: (dirty: boolean) => void;
+  accountData?: React.ReactNode;
 }) {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [lesson, setLesson] = useState<Extract<
@@ -113,7 +115,19 @@ export function LearningHome({
   > | null>(null);
   const [view, setView] = useState<
     'week' | 'all' | 'sunday' | 'history' | 'settings' | null
-  >(null);
+  >(() => {
+    if (
+      import.meta.env.DEV &&
+      import.meta.env.VITE_UNWASH_MANUAL_SCENARIOS === '1'
+    ) {
+      const destination = new URLSearchParams(window.location.search).get(
+        'scenarioView',
+      );
+      if (destination === 'week' || destination === 'sunday')
+        return destination;
+    }
+    return null;
+  });
   const [issue, setIssue] = useState('');
   const [busy, setBusy] = useState(false);
   const [zone, setZone] = useState('');
@@ -360,6 +374,7 @@ export function LearningHome({
     return (
       <LearningSettings
         getToken={getToken}
+        accountData={accountData}
         effectiveTimezone={
           dashboard.action === 'timezone_required' ? null : dashboard.timezone
         }

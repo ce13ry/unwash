@@ -46,6 +46,7 @@ type Operation<Result extends JsonObject> = {
 export async function applyOperation<Result extends JsonObject>(
   database: NodePgDatabase,
   operation: Operation<Result>,
+  afterCommit?: (result: Result) => void,
 ): Promise<Result> {
   const { userId, operationId, name, input, parseResult, apply } = operation;
   if (!validate(operationId) || version(operationId) !== 7) {
@@ -58,7 +59,7 @@ export async function applyOperation<Result extends JsonObject>(
   const expiresAt = (issuedAt + retryWindowMs) / 1000;
   const inputHash = createHash('sha256').update(canonicalJson(input)).digest();
 
-  return database.transaction(
+  const { result, applied } = await database.transaction(
     async (tx) => {
       async function checkWindow() {
         const { rows } = await tx.execute<{
@@ -95,7 +96,7 @@ export async function applyOperation<Result extends JsonObject>(
         where user_id = ${userId} and operation_id = ${operationId}
         returning result
       `);
-        return parseResult(saved.rows[0]?.result);
+        return { result: parseResult(saved.rows[0]?.result), applied: true };
       }
 
       // Read Committed gives this statement a new snapshot after waiting for the winner.
@@ -118,8 +119,18 @@ export async function applyOperation<Result extends JsonObject>(
       ) {
         throw new OperationError('OPERATION_ID_CONFLICT');
       }
-      return parseResult(receipt.result);
+      return { result: parseResult(receipt.result), applied: false };
     },
     { isolationLevel: 'read committed' },
   );
+  if (applied && afterCommit) {
+    try {
+      afterCommit(result);
+    } catch {
+      console.error(
+        JSON.stringify({ code: 'POST_COMMIT_NOTIFICATION_FAILED' }),
+      );
+    }
+  }
+  return result;
 }

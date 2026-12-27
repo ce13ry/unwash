@@ -66,7 +66,8 @@ export function moveCheckpoint(
     input: receiptInput,
     parseResult: (value) => checkpointSchema.parse(value),
     async apply(tx) {
-      const { trackId } = await lockLearningAccount(tx, userId);
+      const account = await lockLearningAccount(tx, userId);
+      const { trackId } = account;
       const lesson = await findLesson(tx, userId, { id: input.lessonId });
       if (!lesson) throw new TRPCError({ code: 'NOT_FOUND' });
       if (lesson.completed || lesson.revision !== input.revision) {
@@ -101,7 +102,7 @@ export function moveCheckpoint(
               await getContextReading(
                 tx,
                 userId,
-                trackId,
+                account,
                 lesson,
                 await readLessonItems(tx, lessonId),
               )

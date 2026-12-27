@@ -5,8 +5,13 @@
   "type": "module",
   "scripts": {
     "curriculum:check": "tsx scripts/curriculum/cli.ts",
+    "curriculum:coverage": "tsx scripts/curriculum/coverage.ts",
     "curriculum:rehearse": "tsx scripts/curriculum/rehearse.ts",
     "db:apply": "tsx scripts/apply-migrations.ts",
+    "db:retention": "tsx scripts/run-retention.ts",
+    "db:rehearse-restore": "tsx test/backup-restore.rehearsal.ts",
+    "db:rehearse-capacity": "tsx test/capacity.rehearsal.ts",
+    "dev:preview": "tsx scripts/local-preview.ts",
     "dev": "tsx watch --env-file=.env.local src/dev.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit --pretty false"
