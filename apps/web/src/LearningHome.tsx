@@ -14,6 +14,7 @@ import { LessonSession, type LessonSessionData } from './LessonSession';
 import { AllFlashcards } from './AllFlashcards';
 import { FlashcardStackIcon } from './FlashcardStackIcon';
 import { GearIcon } from './GearIcon';
+import { ReminderOffer } from './ReminderOffer';
 import { FinishedMilestones } from './FinishedMilestones';
 import { SundayReview } from './SundayReview';
 import { WeekPractice } from './WeekPractice';
@@ -395,6 +396,7 @@ export function LearningHome({
       <Card>
         <LearningSettings
           getToken={getToken}
+          accountId={accountId}
           accountData={
             <>
               {signOut}
@@ -688,6 +690,7 @@ export function LearningHome({
                 </Button>
               )}
           </Card>
+          <ReminderOffer getToken={getToken} accountId={accountId} />
           <div className="home-feature-links">
             <Button
               variant="secondary"

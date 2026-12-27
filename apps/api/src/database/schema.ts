@@ -390,6 +390,57 @@ export const weeklyReports = unwash
   )
   .enableRLS();
 
+export const reminderSettings = unwash
+  .table(
+    'reminder_settings',
+    {
+      userId: uuid('user_id').primaryKey(),
+      minuteOfDay: smallint('minute_of_day').notNull(),
+      lastOpenedAt: instant('last_opened_at').notNull(),
+      lastReminderDate: date('last_reminder_date'),
+      skippedDate: date('skipped_date'),
+    },
+    (t) => [
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'reminder_settings_user_id_fkey',
+      }).onDelete('cascade'),
+      check(
+        'reminder_settings_minute_of_day_check',
+        sql`${t.minuteOfDay} between 0 and 1395 and ${t.minuteOfDay} % 15 = 0`,
+      ),
+    ],
+  )
+  .enableRLS();
+
+export const pushSubscriptions = unwash
+  .table(
+    'push_subscriptions',
+    {
+      id: uuid('id').primaryKey(),
+      userId: uuid('user_id').notNull(),
+      endpoint: text('endpoint').notNull(),
+      p256dh: text('p256dh').notNull(),
+      auth: text('auth').notNull(),
+      createdAt: instant('created_at').notNull().defaultNow(),
+    },
+    (t) => [
+      unique('push_subscriptions_endpoint_key').on(t.endpoint),
+      foreignKey({
+        columns: [t.userId],
+        foreignColumns: [users.id],
+        name: 'push_subscriptions_user_id_fkey',
+      }).onDelete('cascade'),
+      index('push_subscriptions_user_idx').on(t.userId),
+      check(
+        'push_subscriptions_endpoint_check',
+        sql`length(${t.endpoint}) between 1 and 2048`,
+      ),
+    ],
+  )
+  .enableRLS();
+
 export const learningEvents = unwash
   .table(
     'learning_events',

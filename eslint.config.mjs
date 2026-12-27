@@ -37,6 +37,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/web/public/push-worker.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     files: ['**/*.test.{ts,tsx}', '**/vitest.config.ts', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },

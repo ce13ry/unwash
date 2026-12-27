@@ -40,6 +40,7 @@ import { Diagnosis } from './Diagnosis';
 import { LearningPlan } from './LearningPlan';
 import { LearningHome } from './LearningHome';
 import { AccountData } from './AccountData';
+import { releaseOtherLearner, removeDevice } from './reminders';
 import './styles.css';
 
 const environment = validatePublicEnvironment(import.meta.env);
@@ -76,6 +77,10 @@ function SignedInAccount() {
     setAccount(null);
     setReload((count) => count + 1);
   }, []);
+
+  useEffect(() => {
+    void releaseOtherLearner(String(userId)).catch(() => {});
+  }, [userId]);
 
   useEffect(() => {
     if (!window.BroadcastChannel) return;
@@ -145,6 +150,8 @@ function SignedInAccount() {
 
   async function signOut() {
     setSignOutFailed(false);
+    // A shared device must not keep showing this learner's reminders.
+    await removeDevice(getToken).catch(() => {});
     try {
       await clerk.signOut({ redirectUrl: '/' });
     } catch {

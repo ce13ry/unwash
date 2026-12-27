@@ -1,9 +1,24 @@
 import type { ReactNode } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { releaseOtherLearner, removeDevice } from './reminders';
 
-const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
+const { signOut, useAuth } = vi.hoisted(() => ({
+  signOut: vi.fn(),
+  useAuth: vi.fn(),
+}));
+vi.mock('./reminders', async (original) => ({
+  ...(await original<object>()),
+  releaseOtherLearner: vi.fn(async () => {}),
+  removeDevice: vi.fn(async () => {}),
+}));
 vi.mock('@clerk/react', () => ({
   ClerkProvider: ({ children }: { children: ReactNode }) => children,
   ClerkLoaded: ({ children }: { children: ReactNode }) => children,
@@ -11,7 +26,7 @@ vi.mock('@clerk/react', () => ({
   ClerkFailed: () => null,
   SignIn: () => <button>Sign in with Clerk</button>,
   useAuth,
-  useClerk: () => ({ signOut: vi.fn() }),
+  useClerk: () => ({ signOut }),
 }));
 
 afterEach(() => {
@@ -52,4 +67,36 @@ it('hides saved choices when the server rejects the session', async () => {
   expect(
     screen.queryByText('Choose how pronunciation is shown'),
   ).not.toBeInTheDocument();
+});
+
+it.each([
+  ['after it succeeds', async () => {}],
+  [
+    'even if it fails',
+    async () => {
+      throw new Error('offline');
+    },
+  ],
+])('stops reminders before signing out, %s', async (_case, remove) => {
+  const getToken = async () => 'fixture';
+  useAuth.mockReturnValue({
+    isLoaded: true,
+    isSignedIn: true,
+    sessionId: 'test',
+    userId: 'user',
+    getToken,
+  });
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    new Response(null, { status: 500 }),
+  );
+  signOut.mockClear();
+  vi.mocked(removeDevice).mockImplementation(async () => {
+    expect(signOut).not.toHaveBeenCalled();
+    await remove();
+  });
+  render(<App />);
+  expect(releaseOtherLearner).toHaveBeenCalledWith('user');
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
+  expect(removeDevice).toHaveBeenCalledWith(getToken);
 });

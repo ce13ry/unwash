@@ -611,6 +611,12 @@ body {
   font-size: 1.125rem;
 }
 
+.reminder-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
 .home-feature-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -793,13 +799,13 @@ body {
   justify-self: start;
 }
 
-.install-help {
+:is(.install-help, .reminder-settings) {
   display: grid;
   justify-items: start;
   gap: var(--space-8);
 }
 
-.install-help :is(h3, p) {
+:is(.install-help, .reminder-settings) :is(h3, p) {
   margin-block: 0;
 }
 

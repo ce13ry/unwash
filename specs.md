@@ -254,6 +254,11 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 - The open Sunday review: week start, timezone, and the fixed card list with each character's release. It is deleted when its report is saved or when a later week's review opens.
 
+**`reminder_settings`** and **`push_subscriptions`**
+
+- One settings row per learner who has turned reminders on: chosen time, last opened time, and the last local date used for a reminder. The sender claims that date before it sends, so overlapping runs cannot send twice.
+- One subscription row per device, at most ten per learner. An address belongs to one learner at a time. Addresses and keys work like credentials: never log or export them.
+
 **`weekly_reports`**
 
 - One row per user and week. Snapshot generated when Sunday review completes: week start, counts, milestone progress, and schema version. The runtime role can insert and read reports but cannot change or delete them.
@@ -281,7 +286,7 @@ At minimum:
 - For v1, timezone changes take effect on the next unassigned day. Rate-limit suspicious repeated changes rather than inventing complex anti-cheat rules.
 - The countdown is a display derived from the server-returned next unlock instant; the browser clock is not authoritative.
 
-No midnight cron job is needed. Create a daily lesson or Sunday review the first time the user opens it.
+No midnight cron job is needed. Create a daily lesson or Sunday review the first time the user opens it. The daily reminder runs on a schedule, but it only reads lesson state.
 
 ### Daily assignment
 
@@ -393,7 +398,7 @@ It does **not** reuse web React components, DOM primitives, CSS, or browser audi
 
 ### Responsive/PWA scope
 
-Build responsive mobile web and include a web manifest and appropriate icons. Do not promise offline lessons in v1. A service worker caching mutable lesson/API responses creates correctness risks; offline support should be a separate, designed feature with synchronization rules.
+Build responsive mobile web and include a web manifest and appropriate icons. Do not promise offline lessons in v1. A service worker caching mutable lesson/API responses creates correctness risks; offline support should be a separate, designed feature with synchronization rules. The only service worker shows daily reminders. It has no `fetch` handler or cache, and the build check enforces this.
 
 ## 10. Design system implementation
 
@@ -620,7 +625,7 @@ Database migrations are committed SQL artifacts. An operator applies them manual
 
 - Add `apps/mobile` with Expo Router and Clerk Expo.
 - Reuse the API/domain/tokens; implement native screens and audio.
-- Add push notifications or widgets only after separately defining their low-pressure product behavior.
+- Keep push notifications within the approved [daily reminder policy](docs/superpowers/specs/2026-12-27-daily-reminder-design.md). Add other notifications or widgets only after separately defining their low-pressure product behavior.
 
 ## 18. Decisions and open questions
 
@@ -692,7 +697,7 @@ A milestone is ready for implementation when it has:
 Do not add these in the initial implementation:
 
 - Redis or a general cache layer.
-- Background-job platform; current reports and lesson creation can run synchronously. Add one when measured work exceeds request limits or notifications require scheduling.
+- Background-job platform; current reports and lesson creation can run synchronously. Add one when measured work exceeds request limits. Daily reminders use a Vercel schedule that calls the API every 15 minutes.
 - Realtime/WebSockets; the product has no collaborative live state.
 - Full CMS or admin console.
 - Runtime AI-generated curriculum or sentences.

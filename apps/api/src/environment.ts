@@ -14,6 +14,9 @@ export type ServerBindings = {
   SENTRY_DSN?: string;
   POSTHOG_PROJECT_TOKEN?: string;
   POSTHOG_REGION?: string;
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  CRON_SECRET?: string;
 };
 
 export type ServerEnvironment = {

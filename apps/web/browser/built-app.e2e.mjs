@@ -80,3 +80,70 @@ test('Chrome can install the built app and offers to', async ({ channel }) => {
     await rm(profile, { force: true, recursive: true, maxRetries: 5 });
   }
 });
+
+test('the built app shows a reminder that is pushed to it', async ({
+  channel,
+}) => {
+  const server = await serveBuild();
+  const profile = await mkdtemp(join(tmpdir(), 'unwash-push-'));
+  const context = await chromium.launchPersistentContext(profile, { channel });
+  try {
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    await context.grantPermissions(['notifications'], { origin });
+    const page = context.pages()[0];
+    await page.goto(origin);
+    const session = await context.newCDPSession(page);
+    const registered = new Promise((resolve) =>
+      session.on(
+        'ServiceWorker.workerRegistrationUpdated',
+        ({ registrations: [first] }) => first && resolve(first.registrationId),
+      ),
+    );
+    await session.send('ServiceWorker.enable');
+    await page.evaluate(async () => {
+      const { serviceWorker } = globalThis.navigator;
+      await serviceWorker.register('/push-worker.js');
+      await serviceWorker.ready;
+    });
+    const registrationId = await registered;
+    const shown = () =>
+      page.evaluate(async () => {
+        const { ready } = globalThis.navigator.serviceWorker;
+        return (await (await ready).getNotifications()).map(
+          ({ title, body, tag, badge }) => ({
+            title,
+            body,
+            tag,
+            badge: badge && new globalThis.URL(badge).pathname,
+          }),
+        );
+      });
+    // The second message is unreadable and falls back to the lesson wording.
+    for (const [data, title, body] of [
+      [
+        JSON.stringify({
+          title: 'Sunday review',
+          body: "Don't forget your Sunday review.",
+        }),
+        'Sunday review',
+        "Don't forget your Sunday review.",
+      ],
+      ['not json', 'Daily lesson', "Don't forget your daily lesson."],
+    ]) {
+      await session.send('ServiceWorker.deliverPushMessage', {
+        origin,
+        registrationId,
+        data,
+      });
+      await expect
+        .poll(shown)
+        .toEqual([
+          { title, body, tag: 'daily-reminder', badge: '/badge-96.png' },
+        ]);
+    }
+  } finally {
+    await context.close();
+    server.close();
+    await rm(profile, { force: true, recursive: true, maxRetries: 5 });
+  }
+});

@@ -21,6 +21,23 @@ Unwash can be installed from the browser on Android, iPhone and computers. The i
 | 11. Rotate the screen on Home, in a lesson and in Settings. | Nothing is cut off or scrolls sideways. | Same, and the text does not grow. |
 | 12. In Settings, use **Download my data**. | The file is saved. | You can save the file and get back to the app. |
 
+## Reminder checks
+
+**Status: not yet tested on a real phone.** Complete the [rollout steps](s01b-vercel.md#turn-on-daily-reminders) first. Use Android Chrome and the installed iPhone app. Record the phone and system version with each result.
+
+| Step | Expected result |
+| --- | --- |
+| 1. Open Home for the first time. | A **Daily reminder** card appears below the lesson. The phone does not ask about notifications yet. In iPhone Safari, the card does not appear. |
+| 2. Tap **Turn on reminders**, then **Allow**. | The card says reminders are on. |
+| 3. In Settings, set the reminder time to the next quarter hour. Leave the lesson unfinished and close the app. | One reminder arrives within about 15 minutes of that time. |
+| 4. Tap the reminder. | Unwash opens. If it was already open, it stays on the same screen. |
+| 5. The next day, finish the lesson before the reminder time. | No reminder arrives. |
+| 6. On Sunday, leave the review unfinished. | The reminder is titled **Sunday review** and says **Don't forget your Sunday review.** On Android, the small icon at the top of the screen is the Unwash character. |
+| 7. Tap **Turn off on this device** in Settings. | No reminder arrives the next day, and Home does not offer reminders again. |
+| 8. Turn reminders on again, then sign out. | No reminder arrives while signed out. |
+
+A learner who taps **Don't Allow** must change this in the phone's settings. Unwash cannot ask again. Removing the app from the Home Screen also stops its reminders.
+
 ## Signing in on iPhone
 
 - An installed app keeps its [website data apart from Safari](https://webkit.org/tracking-prevention/). Learners should expect to sign in again the first time.
@@ -30,7 +47,7 @@ Unwash can be installed from the browser on Android, iPhone and computers. The i
 
 ## How updates reach installed apps
 
-- **The app itself:** there is no service worker or cache to clear. Pages are served with `max-age=0, must-revalidate`, so the app gets the newest version when it next loads. An app left open in the background keeps the old version until it is closed and reopened.
+- **The app itself:** there is no cache to clear. The service worker only shows reminders and never serves pages. Pages are served with `max-age=0, must-revalidate`, so the app gets the newest version when it next loads. An app left open in the background keeps the old version until it is closed and reopened.
 - **Name, colors and icon:** Android Chrome [checks the manifest about once a day](https://web.dev/articles/manifest-updates) and can take a day or two to apply a change. On iPhone, expect to remove the app and add it again.
 - Keep the address `/manifest.webmanifest` and the manifest `id` unchanged. Browsers use them to recognize the installed app.
 

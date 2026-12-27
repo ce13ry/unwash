@@ -85,6 +85,12 @@ function exportSections(userId: string) {
       from unwash.character_requeues r join unwash.tracks t on t.id = r.track_id
       where r.user_id = ${userId} order by r.occurred_at, r.operation_id, r.character_id
     `,
+    // Push addresses and keys stay out because they work like credentials.
+    reminderSettings: sql`
+      select minute_of_day, last_opened_at, last_reminder_date, skipped_date,
+        (select count(*)::int from unwash.push_subscriptions where user_id = ${userId}) as devices
+      from unwash.reminder_settings where user_id = ${userId}
+    `,
     weeklyReviews: sql`
       select week_start, timezone, items from unwash.weekly_reviews
       where user_id = ${userId} order by week_start

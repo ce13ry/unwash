@@ -103,6 +103,11 @@ const iconSizes = (purpose) =>
 assert.deepEqual(iconSizes('any'), ['192x192', '512x512']);
 assert.deepEqual(iconSizes('maskable'), ['512x512']);
 
+// A worker that answered requests could serve an old lesson.
+const worker = await staticFile('push-worker.js').then(String);
+assert.match(worker, /addEventListener\('push'/u);
+assert.doesNotMatch(worker, /addEventListener\('fetch'|\bcaches\b/u);
+
 const copy = await mkdtemp(join(tmpdir(), 'unwash-api-'));
 Object.assign(process.env, {
   APP_ENV: 'preview',
@@ -136,6 +141,18 @@ try {
     assert.ok(response.headers.get('x-request-id'), path);
     assert.equal(response.headers.get('cache-control'), 'no-store', path);
   }
+
+  // Vercel calls this path every 15 minutes with the schedule's secret.
+  assert.deepEqual(config.schedules, {
+    'daily-reminder': {
+      schedule: '*/15 * * * *',
+      path: '/api/reminders/send',
+    },
+  });
+  const unsigned = await fetch(origin + '/api/reminders/send', {
+    method: 'POST',
+  });
+  assert.equal(unsigned.status, 401);
 
   const { routes } = config;
   const target = (path) =>

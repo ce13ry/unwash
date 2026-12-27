@@ -46,6 +46,11 @@ const responses = {
     pending: null,
     ranking: { releaseId: 'fixture', milestones: [] },
   },
+  'reminders.getDevice': {
+    minuteOfDay: 1020,
+    enabled: false,
+    publicKey: 'AQID',
+  },
   'lesson.getToday': {
     action: 'lesson',
     track: 'mandarin-simplified',
@@ -99,7 +104,49 @@ async function checkScreen(page, width) {
   ).toBe(width);
 }
 
+// Headless browsers refuse notifications, so tests choose the permission.
+const setPermission = (page, permission) =>
+  page.addInitScript((value) => {
+    Object.defineProperty(globalThis.Notification, 'permission', {
+      get: () => value,
+    });
+  }, permission);
+const reminders = (page) =>
+  page.getByRole('region', { name: 'Daily reminder' });
+
 for (const width of [320, 390]) {
+  test(`offers reminders on Home at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await setPermission(page, 'default');
+    await openHome(page);
+    const offer = reminders(page);
+    await expect(
+      offer.getByRole('button', { name: 'Turn on reminders' }),
+    ).toBeVisible();
+    await checkScreen(page, width);
+    await offer.getByRole('button', { name: 'Not now' }).click();
+    await expect(offer).toHaveCount(0);
+    await page.reload();
+    await expect(
+      page.getByRole('button', { name: 'Resume Lesson' }),
+    ).toBeVisible();
+    await expect(offer).toHaveCount(0);
+  });
+
+  test(`shows reminder settings at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await setPermission(page, 'default');
+    await openHome(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(
+      reminders(page).getByRole('button', { name: 'Turn on reminders' }),
+    ).toBeVisible();
+    await expect(reminders(page).getByLabel('Reminder time')).toHaveValue(
+      '1020',
+    );
+    await checkScreen(page, width);
+  });
+
   test(`offers installation in Settings at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await openHome(page);
@@ -133,6 +180,9 @@ for (const width of [320, 390]) {
       await page.getByRole('button', { name: 'Settings' }).click();
       await expect(help(page)).toContainText('Add to Home Screen');
       await expect(help(page).getByRole('button')).toHaveCount(0);
+      await expect(reminders(page)).toContainText(
+        'add Unwash to your Home Screen',
+      );
       await checkScreen(page, width);
     });
 
