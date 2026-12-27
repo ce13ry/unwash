@@ -6,6 +6,7 @@
   "scripts": {
     "curriculum:check": "tsx scripts/curriculum/cli.ts",
     "curriculum:coverage": "tsx scripts/curriculum/coverage.ts",
+    "curriculum:publish": "tsx scripts/curriculum/publish.ts",
     "curriculum:rehearse": "tsx scripts/curriculum/rehearse.ts",
     "db:apply": "tsx scripts/apply-migrations.ts",
     "db:retention": "tsx scripts/run-retention.ts",

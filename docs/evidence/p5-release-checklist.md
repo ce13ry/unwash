@@ -1,8 +1,8 @@
 # P5 checkpoint 7: launch content and release checklist
 
 - **Date:** 2026-12-26
-- **Candidate:** `797bc96` on `p5/release-readiness`, based on `main` at `d5c332f`. It has not been pushed or deployed.
-- **Status:** Not ready for Gate E. The local evidence is complete, except for native accessibility and device checks. Launch content, hosted checks and owner decisions remain open.
+- **Candidate:** merged to `main` as `1f3c025` in [PR #18](https://github.com/ce13ry/unwash/pull/18) and deployed on 2026-12-26.
+- **Status:** Not ready for Gate E. The hosted checks below are partly complete. Publishing the lessons, device checks and owner decisions remain open.
 
 ## Approved scope
 
@@ -71,7 +71,7 @@ An earlier browser run split across two simultaneous suites had five failures fr
 
 ## Live site checks
 
-Read-only checks of `https://unwash.vercel.app` on 2026-12-26. The live site runs `main` without the P5 changes.
+Read-only checks of `https://unwash.vercel.app` on 2026-12-26. The live site ran `main` without the P5 changes at the time.
 
 | Check | Result |
 | --- | --- |
@@ -81,6 +81,13 @@ Read-only checks of `https://unwash.vercel.app` on 2026-12-26. The live site run
 | Unknown API route | 404 |
 | Security headers | Only HSTS. The rest arrive with this candidate. |
 | Unsigned Clerk webhook | **500, expected 400.** `CLERK_WEBHOOK_SIGNING_SECRET` is not set, so account deletions cannot finish on the live site. |
+
+After the owner took a backup, applied migrations `0022` and `0023`, merged and redeployed:
+
+- All configured security headers are served, and Chrome reported no blocked resources on the sign-in page at 390 and 1280 px. Lesson audio loads.
+- The owner signed in and confirmed their progress is intact.
+- With the signing secret set, unsigned and forged webhook requests return 400.
+- The owner deleted a throwaway account. Clerk recorded two successful deliveries and none failed. The database showed one fully erased account and none stuck.
 
 The project owner tested the local preview by hand on 2026-12-26 with the [hand-testing guide](../runbooks/p5-hand-testing.md) and reported that everything passed. The browser and screen reader versions were not recorded. Phones, Safari and the hosted site were outside that test.
 
@@ -99,12 +106,13 @@ The project owner tested the local preview by hand on 2026-12-26 with the [hand-
 
 **Hosted checks, each needing authorization**
 
-- [ ] Apply migrations `0022` and `0023` to the shared database before deploying this candidate
-- [ ] Email and Google sign-in
-- [ ] Create the Clerk webhook endpoint and set `CLERK_WEBHOOK_SIGNING_SECRET` in Vercel
-- [ ] Clerk account deletion and signed webhook retry, with the webhook firewall rule approved
-- [ ] New security headers. The live site currently sends only HSTS because this candidate is not deployed.
-- [ ] A shared-project backup archive restored to an isolated database
+- [x] Apply migrations `0022` and `0023` to the shared database
+- [ ] Email and Google sign-in. The owner signed in with their existing account. The method was not recorded.
+- [x] Create the Clerk webhook endpoint and set `CLERK_WEBHOOK_SIGNING_SECRET` in Vercel
+- [x] Clerk account deletion through the signed webhook
+- [ ] Signed webhook retry and the webhook firewall rule
+- [x] New security headers
+- [ ] A shared-project backup archive restored to an isolated database. The owner took an encrypted backup on 2026-12-26 with 23 tables. It was read back but not restored.
 - [ ] Hosted CPU, transfer and storage readings
 
 **Manual checks**
@@ -113,6 +121,7 @@ The project owner tested the local preview by hand on 2026-12-26 with the [hand-
 
 **Owner decisions**
 
+- [ ] Clerk: the live site uses development keys, which have strict usage limits. Production keys need a domain the owner controls.
 - [x] Content: the [second release](transit-v2-review.md) is approved. Publishing it to the shared database needs separate approval.
 - [ ] The Saturday peak of 25 requests at ten characters per day, against a target of 23
 - [ ] Privacy wording, minimum age and learner regions
