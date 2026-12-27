@@ -1,6 +1,6 @@
 # HSK 1–6 closing passages: agent review
 
-**Status:** Stored and reviewed by the AI agent on 2026-12-27, as the project owner directed. No fluent speaker has checked the text. It is not published to the shared database.
+**Status:** Live on the hosted site since 2026-12-27. The AI agent reviewed it, as the project owner directed. No fluent speaker has checked the text.
 
 - Release: `mandarin-simplified` / `hsk-1-6-v2`, built on `hsk-1-6-v1`
 - Candidate SHA-256: `594d9c0454ad52da7a02354a2c82f8c699c2e8ca8606ea0b80c9ec56b665bf6f`
@@ -32,4 +32,14 @@ The agent checked the wording, the answers, and the reading chosen for each char
 
 ## Publication
 
-- [ ] Take a backup and publish `hsk-1-6-v2` with the [publish command](../runbooks/s04-curriculum.md#publish-the-next-approved-release).
+Completed on 2026-12-27:
+
+- [x] Deployed the matching app code through [PR #21](https://github.com/ce13ry/unwash/pull/21).
+- [x] Took an encrypted backup of the shared database.
+- [x] Published `hsk-1-6-v2` with the [publish command](../runbooks/s04-curriculum.md#publish-the-next-approved-release). The health check returned 200 afterwards.
+
+Still to do:
+
+- [ ] Take a new account through placement and a first lesson on the live site.
+
+The release can no longer be edited. To go back to `hsk-1-6-v1`, run the publish command with `--undo`.

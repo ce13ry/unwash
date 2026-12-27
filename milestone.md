@@ -1288,7 +1288,7 @@ Execute one checkpoint at a time.
 - **Regression evidence.** All 190 repository tests, the build smoke test and 13 onboarding and curriculum browser tests passed. The 16 learner browser tests passed in both Chrome and Edge.
 - **Checklist.** The [release checklist](docs/evidence/p5-release-checklist.md) records the content gaps, browser and device matrix, hosted checks and owner decisions.
 
-- **HSK 1–6.** The [HSK 1–6 release](docs/evidence/hsk-1-6-v1-review.md) passed the agent's review and has been live on the hosted site since 2026-12-27. Most of its recordings have not been listened to, and the owner decided they need no human review. The stored [second version](docs/evidence/hsk-1-6-v2-review.md) ends every milestone with a reading passage and is not yet published. Home links to finished milestones so learners can reread them.
+- **HSK 1–6.** The [HSK 1–6 release](docs/evidence/hsk-1-6-v1-review.md) passed the agent's review and has been live on the hosted site since 2026-12-27. Most of its recordings have not been listened to, and the owner decided they need no human review. The [second version](docs/evidence/hsk-1-6-v2-review.md) ends every milestone with a reading passage and went live the same day. Home links to finished milestones so learners can reread them.
 
 Checkpoint 7 stays open until the hosted and manual checks are recorded. The approved content is published, and account deletion through the signed Clerk webhook works on the live site. Gate E, production changes and public launch remain separate decisions.
 
