@@ -1,20 +1,21 @@
 import { sendNotification } from 'web-push';
 
 export type PushTarget = { endpoint: string; p256dh: string; auth: string };
+export type PushMessage = { title: string; body: string };
 export type PushSender = (
   target: PushTarget,
-  body: string,
+  message: PushMessage,
 ) => Promise<'sent' | 'gone' | 'failed'>;
 
 export function createPushSender(keys: {
   publicKey: string;
   privateKey: string;
 }): PushSender {
-  return async ({ endpoint, p256dh, auth }, body) => {
+  return async ({ endpoint, p256dh, auth }, message) => {
     try {
       await sendNotification(
         { endpoint, keys: { p256dh, auth } },
-        JSON.stringify({ body }),
+        JSON.stringify(message),
         {
           // A phone that is off for longer misses this reminder.
           TTL: 7200,

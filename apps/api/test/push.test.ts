@@ -14,7 +14,10 @@ const target = {
   auth: Buffer.alloc(16, 7).toString('base64url'),
 };
 const keys = webPush.generateVAPIDKeys();
-const body = "Don't forget your daily lesson.";
+const message = {
+  title: 'Daily lesson',
+  body: "Don't forget your daily lesson.",
+};
 const send = vi.mocked(webPush.sendNotification);
 
 afterEach(() => send.mockReset());
@@ -32,14 +35,14 @@ it('builds a valid, short-lived reminder request', async () => {
       TTL: 7200,
       Topic: 'daily-reminder',
     });
-    expect(payload).toBe(JSON.stringify({ body }));
+    expect(payload).toBe(JSON.stringify(message));
     expect(options).toMatchObject({
       timeout: 5000,
       vapidDetails: { subject: 'https://unwash.vercel.app' },
     });
     return { statusCode: 201, body: '', headers: {} };
   });
-  expect(await createPushSender(keys)(target, body)).toBe('sent');
+  expect(await createPushSender(keys)(target, message)).toBe('sent');
   expect(send).toHaveBeenCalledTimes(1);
 });
 
@@ -52,6 +55,6 @@ it.each([
 ])('reports status %s as %s without logging', async (statusCode, result) => {
   const logs = [vi.spyOn(console, 'error'), vi.spyOn(console, 'info')];
   send.mockRejectedValue(Object.assign(new Error('push'), { statusCode }));
-  expect(await createPushSender(keys)(target, body)).toBe(result);
+  expect(await createPushSender(keys)(target, message)).toBe(result);
   for (const log of logs) expect(log).not.toHaveBeenCalled();
 });

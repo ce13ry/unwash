@@ -110,16 +110,25 @@ test('the built app shows a reminder that is pushed to it', async ({
       page.evaluate(async () => {
         const { ready } = globalThis.navigator.serviceWorker;
         return (await (await ready).getNotifications()).map(
-          ({ title, body, tag }) => ({ title, body, tag }),
+          ({ title, body, tag, badge }) => ({
+            title,
+            body,
+            tag,
+            badge: badge && new globalThis.URL(badge).pathname,
+          }),
         );
       });
     // The second message is unreadable and falls back to the lesson wording.
-    for (const [data, body] of [
+    for (const [data, title, body] of [
       [
-        JSON.stringify({ body: "Don't forget your Sunday review." }),
+        JSON.stringify({
+          title: 'Sunday review',
+          body: "Don't forget your Sunday review.",
+        }),
+        'Sunday review',
         "Don't forget your Sunday review.",
       ],
-      ['not json', "Don't forget your daily lesson."],
+      ['not json', 'Daily lesson', "Don't forget your daily lesson."],
     ]) {
       await session.send('ServiceWorker.deliverPushMessage', {
         origin,
@@ -128,7 +137,9 @@ test('the built app shows a reminder that is pushed to it', async ({
       });
       await expect
         .poll(shown)
-        .toEqual([{ title: 'Unwash', body, tag: 'daily-reminder' }]);
+        .toEqual([
+          { title, body, tag: 'daily-reminder', badge: '/badge-96.png' },
+        ]);
     }
   } finally {
     await context.close();

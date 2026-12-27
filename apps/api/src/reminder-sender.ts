@@ -9,8 +9,8 @@ import type { PushSender, PushTarget } from './push';
 import { hasReport } from './weekly';
 
 const messages = {
-  lesson: "Don't forget your daily lesson.",
-  sunday: "Don't forget your Sunday review.",
+  lesson: { title: 'Daily lesson', body: "Don't forget your daily lesson." },
+  sunday: { title: 'Sunday review', body: "Don't forget your Sunday review." },
 };
 const windowMinutes = 120;
 const maxLearnersAtOnce = 3;

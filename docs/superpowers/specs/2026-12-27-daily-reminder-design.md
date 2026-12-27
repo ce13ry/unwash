@@ -12,7 +12,7 @@ Help learners remember the daily lesson without nagging them. This sets the low-
 - Settings has a **Daily reminder** section for changing the time or turning reminders on or off later.
 - The time picker starts at 5:00 PM and has 15-minute steps. The time belongs to the account and uses its effective learning time zone. Each device has its own on/off switch.
 - The browser asks for permission only after the learner turns reminders on. An iPhone or iPad browser shows the install steps instead, because reminders need the Home Screen app there. Blocked and unsupported browsers get a short explanation.
-- Monday to Saturday: **Don't forget your daily lesson.** Sunday: **Don't forget your Sunday review.** Tapping either opens Unwash.
+- Monday to Saturday: **Don't forget your daily lesson.** Sunday: **Don't forget your Sunday review.** The title is **Daily lesson** or **Sunday review**, because phones already show the app's name. Tapping either opens Unwash.
 
 ## Rules
 
