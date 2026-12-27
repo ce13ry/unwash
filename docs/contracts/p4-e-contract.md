@@ -4,7 +4,7 @@ P4-D is accepted. This contract covers S21 and is the input to the P4-E domain p
 
 ## Activity history
 
-- Make the Home activity strip open an activity calendar. Open at the current learning month, show dates in Monday-first weeks, and allow navigation back to the month learning began. Use the server's canonical learning date and render returned ISO calendar strings as dates without browser timezone conversion.
+- Make the **Activity history** button on Home open an activity calendar. The rest of the activity strip is not a control. Open at the current learning month, show dates in Monday-first weeks, and allow navigation back to the month learning began. Use the server's canonical learning date and render returned ISO calendar strings as dates without browser timezone conversion.
 - Reuse the Home activity rules. A completed lesson takes precedence on its stored `local_date`. Past scheduled Monday–Saturday dates without a completed lesson are missed. Future dates, dates before learning started, and dates skipped at a timezone cutover are unscheduled. Today retains its own indicator. Sundays are review dates. Only Sundays with a saved report open a report.
 - Count completed lesson dates for `totalDaysLearned`. A late completion credits the assigned date. Sunday reports and flashcard-only days contribute to weekly reporting where applicable and have no effect on this count.
 - Use `lesson_instances.local_date` and `weekly_reports.week_start` as the historical keys. A report belongs to the Sunday six calendar days after its stored Monday. Use the first configured timezone to derive the calendar's learning-start date, and keep that anchor through later timezone changes. Read lesson history and reports directly.

@@ -22,7 +22,11 @@ test('opens a saved Sunday report from history and saves learning settings', asy
   await page.goto('/home');
   await page.getByRole('button', { name: 'Sign in fixture' }).click();
   const history = page.getByRole('button', { name: 'Activity history' });
-  await history.press('Enter');
+  // Only the button opens the calendar, not the rest of the card.
+  const week = await page.locator('.home-week').boundingBox();
+  await page.mouse.click(week.x + week.width / 2, week.y + week.height / 2);
+  await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible();
+  await history.click();
   await expect(
     page.getByRole('heading', { name: 'Activity history' }),
   ).toBeFocused();

@@ -706,16 +706,6 @@ body {
   outline-offset: 1px;
 }
 
-.home-activity {
-  position: relative;
-}
-
-.home-activity button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
 .activity-month-nav {
   display: flex;
   align-items: center;

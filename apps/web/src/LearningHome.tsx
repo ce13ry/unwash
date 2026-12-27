@@ -593,7 +593,7 @@ export function LearningHome({
         </Card>
       ) : (
         <>
-          <Card headingId="home-activity" className="home-activity">
+          <Card headingId="home-activity">
             <div className="home-title">
               <h2 id="home-activity">This week</h2>
               <Button
