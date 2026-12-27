@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-26
 - **Candidate:** merged to `main` as `1f3c025` in [PR #18](https://github.com/ce13ry/unwash/pull/18) and deployed on 2026-12-26.
-- **Status:** Not ready for Gate E. The hosted checks below are partly complete. Publishing the lessons, device checks and owner decisions remain open.
+- **Status:** Not ready for Gate E. The hosted checks below are partly complete. The [HSK 1–6 release](hsk-1-6-v1-review.md) went live on 2026-12-27. A new-account test on the live site, device checks and owner decisions remain open.
 
 ## Approved scope
 
@@ -13,7 +13,7 @@ The project owner approved these limits on 2026-12-26:
 
 ## Launch content
 
-The candidate is `mandarin-simplified` / `s04-transit-v1`. Its manifest still has the intent `fixture`.
+The live release is now [`hsk-1-6-v1`](hsk-1-6-v1-review.md). This section records the original candidate, `mandarin-simplified` / `s04-transit-v1`. Its manifest still has the intent `fixture`.
 
 | Check | Result |
 | --- | --- |
@@ -43,7 +43,7 @@ For HSK 1 alone, later lessons get at most one sentence, and one of them still g
 
 **Fix drafted:** the [second Simplified draft](transit-v2-review.md) gives every simulated lesson three sentences and has owner approval. The reading selector now also counts characters below the starting level as known, so the live content gives HSK 2 and 3 starters some sentences once this branch deploys. The tables above describe the candidate before that change. The draft also adds the missing example words. Wider curriculum and more milestones can follow a small trial.
 
-**Changes since this candidate, not merged or deployed:** the target level must now be above the starting level. The live content and the second draft have no milestone for HSK 2–3, so learners in that range would have none to rank. Review order, reading selection and milestone awards also changed. The [HSK 1–6 release](hsk-1-6-v1-review.md) is stored and its placement test works outside local, but it is not published. The results below do not cover these changes.
+**Changes since this candidate, deployed on 2026-12-27:** the target level must now be above the starting level. The original content and the second draft have no milestone for HSK 2–3. The HSK 1–6 release adds choices for every range. Review order, reading selection and milestone awards also changed. The [HSK 1–6 release](hsk-1-6-v1-review.md) is live, and its placement test works outside local. The results below do not cover these changes.
 
 ## Automated checks
 
@@ -123,8 +123,8 @@ The project owner tested the local preview by hand on 2026-12-26 with the [hand-
 
 **Owner decisions**
 
-- [ ] Clerk: the live site uses development keys, which have strict usage limits. Production keys need a domain the owner controls.
-- [x] Content: the [second release](transit-v2-review.md) is approved. Publishing it to the shared database needs separate approval.
+- [ ] Clerk: the live site uses development keys, which have strict usage limits. Production keys need a domain the owner controls. User IDs change in the [move](https://clerk.com/docs/guides/development/migrating/clerk-to-clerk), so update `users.clerk_user_id` before anyone signs in to the production instance, or their progress will not appear.
+- [x] Content: the [second release](transit-v2-review.md) and the [HSK 1–6 release](hsk-1-6-v1-review.md) are approved and published.
 - [ ] The Saturday peak of 25 requests at ten characters per day, against a target of 23
 - [ ] Privacy wording, minimum age and learner regions
 - [ ] Backup schedule, encrypted storage location and recovery targets
