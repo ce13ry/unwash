@@ -9,7 +9,7 @@ Use [Product direction](docs/product.md) to choose what to build. This document 
 * **Product Goal:** Help heritage speakers move from **speaking Chinese to reading it**, using real-world text in focused **10–15 minute daily sessions**. Japanese may be supported later.
 * **Target Audience:** Primarily university-age heritage speakers who know what words mean and how they are used when spoken aloud, but cannot confidently read the characters. They are motivated to reconnect with Chinese for family relationships, future work opportunities, or travel.
 * **Platform (MVP):** Mobile-first responsive **Web Application**.
-* **Design Philosophy:** Calm, distraction-free, non-gamified utility designed to blend into daily routines (focused morning lesson + casual transit/downtime flashcard checks + real-world reading). No leaderboards, XP, hearts, badges, or nagging push notifications.
+* **Design Philosophy:** Calm, distraction-free, non-gamified utility designed to blend into daily routines (focused morning lesson + casual transit/downtime flashcard checks + real-world reading). No leaderboards, XP, hearts, badges, or nagging push notifications. One optional daily reminder is allowed under the [reminder policy](docs/superpowers/specs/2026-12-27-daily-reminder-design.md).
 * **Experience Character:** Warm and approachable while remaining quiet and academic—the kind of focused tool a user would comfortably open during downtime for a few flashcards.
 * **Product Name:** **Unwash**.
 * **Name Meaning:** A light play on “whitewashed,” not a heavy identity or assimilation statement. User-facing brand language should focus on the practical promise of helping people who already speak Chinese learn to read it.
@@ -245,4 +245,4 @@ These stories summarize user intent; the detailed interaction rules in Section 2
 * **Japanese (Kanji + Kana) curriculum** (launch MVP with Mandarin first; keep data model script-agnostic).
 * **Audio on individual compound words & full sentence TTS.**
 * **Handwriting / stroke-order practice** (intentionally excluded to remain reading-focused).
-* **Gamification elements** (leaderboards, hearts, badges, XP, push notification nags).
+* **Gamification elements** (leaderboards, hearts, badges, XP, push notification nags). The optional daily reminder never mentions streaks or missed days, and never follows up.

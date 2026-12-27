@@ -45,6 +45,39 @@ Never put secret values in chat, an issue, or evidence.
 
 Merging to `main` deploys automatically. Other branches do not deploy. Deployment does not change the database, so apply any new migration before merging the code that needs it.
 
+## Turn on daily reminders
+
+Do these steps in order. Never put the private key or the secret in chat, an issue, or evidence.
+
+1. Create the key pair on your own computer:
+
+   ```powershell
+   corepack pnpm --filter @unwash/api exec web-push generate-vapid-keys
+   ```
+
+2. In Vercel, add these values for the **Production** environment only:
+
+   | Name | Value |
+   | --- | --- |
+   | `VAPID_PUBLIC_KEY` | The public key from step 1 |
+   | `VAPID_PRIVATE_KEY` | The private key from step 1. Mark it as sensitive. |
+   | `CRON_SECRET` | At least 32 random characters. Mark it as sensitive. Vercel sends it with each scheduled run. |
+
+3. Apply migration 0024 with `apply-unwash-migrations.ps1`. The new code needs it before Home can load for learners.
+4. Merge to `main`.
+5. In Vercel, confirm that the `daily-reminder` schedule exists. After the next quarter hour, find `DAILY_REMINDERS_SENT` in the runtime logs. The entry contains only counts.
+6. Run the [reminder checks](installable-app.md#reminder-checks) on real phones.
+
+The schedule runs every 15 minutes. The free plan allows [no shorter interval](https://vercel.com/docs/cli/schedules) and can start each run up to 15 minutes late.
+
+| Problem | Meaning |
+| --- | --- |
+| Status 401 | `CRON_SECRET` is missing, shorter than 32 characters, or was changed without a new deployment. |
+| Status 503 | A VAPID key is missing. The app also says reminders are not available. |
+| `failed` stays above zero | The push services refused the messages, or a learner's data could not be read. Check that the two VAPID keys are a pair. |
+
+To stop all reminders, disable the schedule in Vercel. Learners keep their settings. Replacing the VAPID keys stops every existing reminder until each learner turns reminders on again.
+
 ## Release security checks
 
 The build sets browser response headers through the generated Build Output API routes. Use a real, environment-specific Clerk publishable key for an authorized hosted preview. Verify the CSP on the entry page and a deep link, then exercise email code, Google sign-in, sign-out, lesson audio and a protected API request. Check the browser console for blocked resources and verify the API response carries `Cache-Control: no-store`. Inline styles support the existing Clerk UI. The app serves pronunciation only from its HTTPS R2 media domain. [Vercel routing headers](https://vercel.com/docs/build-output-api/configuration#routes), [Clerk CSP guidance](https://clerk.com/docs/guides/secure/best-practices/csp-headers).

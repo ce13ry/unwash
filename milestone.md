@@ -99,7 +99,7 @@ Every sprint must preserve these rules unless `features.md` is deliberately revi
 - Curriculum releases and already-assigned lesson items are immutable.
 - Audio never autoplays and every published pronunciation is explicitly defined and human-reviewed.
 - HSK 3.0 defines scope; Unwash controls the heritage-speaker teaching order.
-- No XP, hearts, badges, leaderboards, or notification pressure is introduced.
+- No XP, hearts, badges, leaderboards, or notification pressure is introduced. The optional [daily reminder](docs/superpowers/specs/2026-12-27-daily-reminder-design.md) follows this rule.
 - Core learning behavior is available through the authenticated HTTP API for a future Expo client.
 
 ## 3. Roadmap overview
@@ -1290,7 +1290,9 @@ Execute one checkpoint at a time.
 
 - **HSK 1–6.** The [HSK 1–6 release](docs/evidence/hsk-1-6-v1-review.md) passed the agent's review and has been live on the hosted site since 2026-12-27. Most of its recordings have not been listened to, and the owner decided they need no human review. The [second version](docs/evidence/hsk-1-6-v2-review.md) ends every milestone with a reading passage and went live the same day. The [third version](docs/evidence/hsk-1-6-v3-review.md), also live since that day, gives each milestone more characters. Lessons now mix in core characters that no ranked milestone needs. Home links to finished milestones so learners can reread them.
 
-- **Installable app.** The website now has a manifest, icons, safe-area spacing and install help in Settings. It has no service worker or offline support. The build checks the manifest and icons, and Chrome 159 on Windows reports the built app as installable. The [phone checklist](docs/runbooks/installable-app.md) has not been run on a real phone.
+- **Installable app.** The website now has a manifest, icons, safe-area spacing and install help in Settings. It has no offline support. The build checks the manifest and icons, and Chrome 159 on Windows reports the built app as installable. The [phone checklist](docs/runbooks/installable-app.md) has not been run on a real phone.
+
+- **Daily reminder.** The owner asked for push notifications on 2026-12-27 and approved the [low-pressure policy](docs/superpowers/specs/2026-12-27-daily-reminder-design.md). Home offers one optional reminder a day, at 5:00 PM unless the learner changes it. Nothing is sent once the lesson or Sunday review is finished. It is built and tested locally. It needs the [rollout steps](docs/runbooks/s01b-vercel.md#turn-on-daily-reminders) and phone checks before it is finished.
 
 Checkpoint 7 stays open until the hosted and manual checks are recorded. The approved content is published, and account deletion through the signed Clerk webhook works on the live site. Gate E, production changes and public launch remain separate decisions.
 
@@ -1396,7 +1398,7 @@ The following may receive separate roadmaps only after the web MVP reaches Gate 
 
 - Expo native mobile application.
 - Home/lock-screen widget.
-- Push notifications with an explicitly low-pressure product policy.
+- Push notifications beyond the approved daily reminder.
 - Japanese curriculum.
 - Offline lesson/practice synchronization.
 - Handwriting or stroke-order practice.
