@@ -132,6 +132,27 @@ it('stays off when the permission prompt is closed', async () => {
   );
 });
 
+it('shows progress, then explains a closed permission prompt', async () => {
+  let finish!: (value: null) => void;
+  subscribe.mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  show();
+  fireEvent.click(await button('Turn on reminders'));
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Turning on reminders. Choose Allow if your browser asks. This can take up to half a minute.',
+  );
+  finish(null);
+  expect(
+    await screen.findByText(
+      'Reminders are still off. To turn them on, choose Allow when your browser asks.',
+    ),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Turning on reminders/)).not.toBeInTheDocument();
+});
+
 it('explains how to recover when permission is refused', async () => {
   subscribe.mockImplementation(async () => {
     support.mockReturnValue('blocked');

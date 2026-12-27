@@ -87,7 +87,7 @@ function exportSections(userId: string) {
     `,
     // Push addresses and keys stay out because they work like credentials.
     reminderSettings: sql`
-      select minute_of_day, last_opened_at, last_reminder_date,
+      select minute_of_day, last_opened_at, last_reminder_date, skipped_date,
         (select count(*)::int from unwash.push_subscriptions where user_id = ${userId}) as devices
       from unwash.reminder_settings where user_id = ${userId}
     `,

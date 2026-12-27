@@ -9,7 +9,7 @@ import {
   removeDevice,
   type DeviceState,
 } from './reminders';
-import { turnOnReminders } from './turn-on-reminders';
+import { stillOff, turningOn, turnOnReminders } from './turn-on-reminders';
 
 const times = Array.from({ length: 94 }, (_, index) => index * 15);
 const explanations = {
@@ -72,6 +72,7 @@ export function ReminderSettings({
     try {
       await work();
     } catch {
+      setNotice('');
       setIssue('Reminders could not be updated. Try again.');
     } finally {
       setBusy(false);
@@ -80,9 +81,15 @@ export function ReminderSettings({
 
   const turnOn = (publicKey: string) =>
     update(async () => {
-      if (await turnOnReminders(getToken, accountId, publicKey, minute))
+      setNotice(turningOn);
+      if (await turnOnReminders(getToken, accountId, publicKey, minute)) {
         setDevice({ publicKey, enabled: true, minuteOfDay: minute });
-      else setSupport(reminderSupport());
+        setNotice('');
+        return;
+      }
+      const next = reminderSupport();
+      setSupport(next);
+      setNotice(next === 'ready' ? stillOff : '');
     });
   const turnOff = (current: DeviceState) =>
     update(async () => {

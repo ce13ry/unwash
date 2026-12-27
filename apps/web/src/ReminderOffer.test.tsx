@@ -65,9 +65,12 @@ it("turns reminders on at the account's time", async () => {
   device.minuteOfDay = 1140;
   show();
   fireEvent.click(await turnOn());
-  expect(await screen.findByRole('status')).toHaveTextContent(
-    'Reminders are on. You can change the time in Settings.',
-  );
+  expect(
+    await screen.findByText(
+      'Reminders are on. You can change the time in Settings.',
+    ),
+  ).toBeInTheDocument();
+  expect(screen.getAllByRole('status')).toHaveLength(1);
   expect(subscribe).toHaveBeenCalledWith('key', 'learner');
   expect(request).toHaveBeenCalledWith(getToken, 'enable', {
     minuteOfDay: 1140,
@@ -132,6 +135,27 @@ it('keeps the offer when the permission prompt is closed', async () => {
   fireEvent.click(await turnOn());
   await waitFor(() => expect(subscribe).toHaveBeenCalled());
   await waitFor(async () => expect(await turnOn()).toBeEnabled());
+});
+
+it('shows progress, then explains a closed permission prompt', async () => {
+  let finish!: (value: null) => void;
+  subscribe.mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  show();
+  fireEvent.click(await turnOn());
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Turning on reminders. Choose Allow if your browser asks. This can take up to half a minute.',
+  );
+  finish(null);
+  expect(
+    await screen.findByText(
+      'Reminders are still off. To turn them on, choose Allow when your browser asks.',
+    ),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Turning on reminders/)).not.toBeInTheDocument();
 });
 
 it('goes away when permission is refused', async () => {

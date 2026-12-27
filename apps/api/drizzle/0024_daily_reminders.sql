@@ -5,7 +5,9 @@ CREATE TABLE unwash.reminder_settings (
   -- The latest choice is 11:15 PM, so a late run still falls on the same day.
   minute_of_day smallint NOT NULL CHECK (minute_of_day BETWEEN 0 AND 1395 AND minute_of_day % 15 = 0),
   last_opened_at timestamptz NOT NULL,
-  last_reminder_date date
+  last_reminder_date date,
+  -- The day whose chosen time had already passed when it was chosen.
+  skipped_date date
 );
 
 CREATE TABLE unwash.push_subscriptions (

@@ -9,7 +9,7 @@ import {
   reminderSupport,
   type DeviceState,
 } from './reminders';
-import { turnOnReminders } from './turn-on-reminders';
+import { stillOff, turningOn, turnOnReminders } from './turn-on-reminders';
 
 /** Asks once per device. Phones show their own prompt only after this tap. */
 export function ReminderOffer({
@@ -25,6 +25,7 @@ export function ReminderOffer({
   const [device, setDevice] = useState<DeviceState | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     if (hidden) return;
@@ -52,10 +53,12 @@ export function ReminderOffer({
   async function accept(key: string) {
     setBusy(true);
     setFailed(false);
+    setDismissed(false);
     try {
       if (await turnOnReminders(getToken, accountId, key, minuteOfDay))
         setDevice({ publicKey: key, minuteOfDay, enabled: true });
-      else if (reminderSupport() !== 'ready') setHidden(true);
+      else if (reminderSupport() === 'ready') setDismissed(true);
+      else setHidden(true);
     } catch {
       setFailed(true);
     } finally {
@@ -96,6 +99,8 @@ export function ReminderOffer({
           </div>
         </>
       )}
+      {busy && <p role="status">{turningOn}</p>}
+      {dismissed && <p role="status">{stillOff}</p>}
       {failed && <p role="alert">Reminders could not be updated. Try again.</p>}
     </Card>
   );

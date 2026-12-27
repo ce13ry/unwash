@@ -94,15 +94,15 @@ async function saveTime(
       from (select ${day.serverNow}::timestamptz at time zone ${day.timezone} as local) as clock
     )
     insert into unwash.reminder_settings as saved
-      (user_id, minute_of_day, last_opened_at, last_reminder_date)
+      (user_id, minute_of_day, last_opened_at, skipped_date)
     select ${userId}, ${minute}, now, case when passed then day end from today
     on conflict (user_id) do update set
       minute_of_day = excluded.minute_of_day,
       last_opened_at = excluded.last_opened_at,
-      last_reminder_date = case
+      skipped_date = case
         when saved.minute_of_day = excluded.minute_of_day and (select active from today)
-          then saved.last_reminder_date
-        else coalesce(excluded.last_reminder_date, saved.last_reminder_date)
+          then saved.skipped_date
+        else excluded.skipped_date
       end
   `);
 }

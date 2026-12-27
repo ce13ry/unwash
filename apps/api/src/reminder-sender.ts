@@ -33,6 +33,7 @@ async function findDue(database: NodePgDatabase, now: string) {
     where account.deleted_at is null
       and settings.last_opened_at >= ${now}::timestamptz - interval '7 days'
       and settings.last_reminder_date is distinct from local.time::date
+      and settings.skipped_date is distinct from local.time::date
       and extract(hour from local.time) * 60 + extract(minute from local.time)
         - settings.minute_of_day >= 0
       and extract(hour from local.time) * 60 + extract(minute from local.time)
@@ -53,6 +54,7 @@ function claimToday(database: NodePgDatabase, userId: string, now: Date) {
     const { rowCount } = await tx.execute(sql`
       update unwash.reminder_settings set last_reminder_date = ${day.localDate}::date
       where user_id = ${userId} and last_reminder_date is distinct from ${day.localDate}::date
+        and skipped_date is distinct from ${day.localDate}::date
     `);
     if (!rowCount) return null;
     const action = getAction(

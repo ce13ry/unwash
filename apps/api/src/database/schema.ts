@@ -398,6 +398,7 @@ export const reminderSettings = unwash
       minuteOfDay: smallint('minute_of_day').notNull(),
       lastOpenedAt: instant('last_opened_at').notNull(),
       lastReminderDate: date('last_reminder_date'),
+      skippedDate: date('skipped_date'),
     },
     (t) => [
       foreignKey({

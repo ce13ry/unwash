@@ -54,8 +54,9 @@ describe.runIf(Boolean(testDatabaseUrl))('Daily reminder settings', () => {
         minute: number;
         opened: Date;
         reminded: string | null;
+        skipped: string | null;
       }>(
-        `select minute_of_day as minute, last_opened_at as opened, last_reminder_date::text as reminded
+        `select minute_of_day as minute, last_opened_at as opened, last_reminder_date::text as reminded, skipped_date::text as skipped
          from unwash.reminder_settings where user_id = $1`,
         [learner],
       )
@@ -125,17 +126,20 @@ describe.runIf(Boolean(testDatabaseUrl))('Daily reminder settings', () => {
   it('starts tomorrow when the chosen time has already passed today', async () => {
     const late = await fixtures.seedLearner('user_reminder_late');
     await enable(late, 'late', sixPm);
-    expect((await settings(late))[0]!.reminded).toBe('2026-03-03');
+    expect((await settings(late))[0]).toMatchObject({
+      reminded: null,
+      skipped: '2026-03-03',
+    });
 
     const early = await fixtures.seedLearner('user_reminder_early');
     await enable(early, 'early', fourPm, 1140);
-    expect((await settings(early))[0]!.reminded).toBeNull();
+    expect((await settings(early))[0]!.skipped).toBeNull();
     await setReminderTime(database, early, { minuteOfDay: 1140 }, sixPm);
-    expect((await settings(early))[0]!.reminded).toBeNull();
+    expect((await settings(early))[0]!.skipped).toBeNull();
     await setReminderTime(database, early, { minuteOfDay: 1020 }, sixPm);
     expect((await settings(early))[0]).toMatchObject({
       minute: 1020,
-      reminded: '2026-03-03',
+      skipped: '2026-03-03',
     });
   });
 
@@ -143,7 +147,7 @@ describe.runIf(Boolean(testDatabaseUrl))('Daily reminder settings', () => {
     const learner = await fixtures.seedLearner('user_reminder_second');
     await enable(learner, 'second-a');
     await enable(learner, 'second-b', fivePast5);
-    expect((await settings(learner))[0]!.reminded).toBeNull();
+    expect((await settings(learner))[0]!.skipped).toBeNull();
   });
 
   it('removes the oldest device after ten', async () => {

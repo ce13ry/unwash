@@ -2,7 +2,7 @@ import { v7 } from 'uuid';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { PushSender } from '../src/push';
 import { sendDueReminders } from '../src/reminder-sender';
-import { enableDevice, recordOpen } from '../src/reminders';
+import { enableDevice, recordOpen, setReminderTime } from '../src/reminders';
 import { fixture, testDatabaseUrl } from './database-fixtures';
 import { at, reminderDatabase } from './reminder-fixtures';
 
@@ -91,6 +91,32 @@ describe.runIf(Boolean(testDatabaseUrl))('Daily reminder sending', () => {
       counts: { claimed: 1, sent: 1, gone: 0, failed: 0 },
     });
     expect(await bodies(tuesday('17:15'))).toEqual([]);
+  });
+
+  const move = (id: string, minuteOfDay: number, clock: () => Date) =>
+    setReminderTime(fixtures.database, id, { minuteOfDay }, clock);
+
+  it('still reminds today when a passed time is moved later', async () => {
+    const id = await learner({ enabled: '2026-03-03T18:00:00-08:00' });
+    expect(await bodies(tuesday('18:05'))).toEqual([]);
+    await move(id, 1260, tuesday('18:10'));
+    expect(await bodies(tuesday('21:05'))).toEqual([lessonBody]);
+  });
+
+  it('does not remind twice when the time moves after a reminder', async () => {
+    const id = await learner();
+    expect(await bodies(tuesday('17:05'))).toEqual([lessonBody]);
+    await move(id, 1260, tuesday('17:10'));
+    await move(id, 1020, tuesday('17:20'));
+    await move(id, 1080, tuesday('17:30'));
+    expect(await bodies(tuesday('18:05'))).toEqual([]);
+  });
+
+  it('starts tomorrow when the time moves to one that has passed', async () => {
+    const id = await learner({ minuteOfDay: 1260 });
+    await move(id, 1020, tuesday('17:30'));
+    expect(await bodies(tuesday('17:35'))).toEqual([]);
+    expect(await bodies(at('2026-03-04T17:05:00-08:00'))).toEqual([lessonBody]);
   });
 
   it('reminds about a half-done lesson', async () => {
