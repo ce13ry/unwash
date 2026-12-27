@@ -52,6 +52,7 @@ const receipt = z.strictObject({ recorded: z.number().int().positive() });
 
 const difficultyWindow = 5;
 const difficultyMisses = 3;
+const practiceWriteLimit = 60;
 
 /**
  * Characters from lessons completed since the given Monday, once each with
@@ -262,6 +263,21 @@ export function recordPass(
     parseResult: (value) => receipt.parse(value),
     async apply(tx) {
       const account = await lockLearningAccount(tx, userId);
+      // The account lock serializes fresh claims. Matching receipt retries
+      // return before this check, including when the write budget is full.
+      const {
+        rows: [budget],
+      } = await tx.execute<{ exceeded: boolean }>(sql`
+        select count(*) > ${practiceWriteLimit} as exceeded from (
+          select 1 from unwash.operation_idempotency
+          where user_id = ${userId}
+            and operation_name in ('practice.record_pass.v2', 'practice.record_pass.v3')
+            and created_at > statement_timestamp() - interval '1 minute'
+          limit ${practiceWriteLimit + 1}
+        ) recent
+      `);
+      if (budget?.exceeded) throw new TRPCError({ code: 'TOO_MANY_REQUESTS' });
+
       const { trackId } = account;
       let timezone = account.timezone;
       if (periodId !== undefined && timezone) {
@@ -305,16 +321,19 @@ export function recordPass(
         });
 
       // 'today' predates the weekly deck. It is still the only mode.
+      const occurredAt = clock
+        ? sql`${clock().toISOString()}::timestamptz`
+        : sql`now()`;
       const rows = sql.join(
         attempts.map(
           ({ characterId, result }, index) =>
-            sql`(${userId}::uuid, ${operationId}::uuid, ${index + 1}::integer, ${trackId}::uuid, ${characterId}::text, 'today', ${result}::text)`,
+            sql`(${userId}::uuid, ${operationId}::uuid, ${index + 1}::integer, ${trackId}::uuid, ${characterId}::text, 'today', ${result}::text, ${occurredAt})`,
         ),
         sql`, `,
       );
       await tx.execute(sql`
         insert into unwash.practice_attempts
-          (user_id, pass_id, position, track_id, character_id, mode, result)
+          (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
         values ${rows}
       `);
 
@@ -331,8 +350,8 @@ export function recordPass(
           difficultyMisses;
         if (prompted)
           await tx.execute(sql`
-            insert into unwash.practice_decisions (user_id, pass_id, track_id, character_id, choice)
-            values (${userId}, ${operationId}, ${trackId}, ${characterId}, ${decision})
+            insert into unwash.practice_decisions (user_id, pass_id, track_id, character_id, choice, occurred_at)
+            values (${userId}, ${operationId}, ${trackId}, ${characterId}, ${decision}, ${occurredAt})
           `);
         // Sending back is always the learner's choice, and only a character
         // that is still learned can move.

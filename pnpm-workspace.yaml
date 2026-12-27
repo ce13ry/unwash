@@ -5,6 +5,9 @@ packages:
 allowBuilds:
   esbuild: true
 
+overrides:
+  '@esbuild-kit/core-utils>esbuild': 0.25.12
+
 minimumReleaseAgeExclude:
   - '@vitejs/plugin-react@6.4.0'
   - hono@5.0.5

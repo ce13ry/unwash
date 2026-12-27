@@ -133,73 +133,89 @@ export async function confirmOnboarding(
   userId: string,
   environment: AppEnvironment,
   request: z.infer<typeof confirmOnboardingInput>,
+  clock?: () => Date,
+  afterCompletion?: () => void,
 ) {
   const { operationId, ...input } = request;
-  return applyOperation(database, {
-    userId,
-    operationId,
-    name: 'onboarding.confirm_onboarding.v1',
-    input,
-    parseResult: (value) =>
-      z.object({ completed: z.literal(true) }).parse(value),
-    async apply(tx) {
-      // Preference, diagnosis, ranking, and deletion writes use this same row lock.
-      const [user] = await tx
-        .select({ status: users.onboardingStatus })
-        .from(users)
-        .where(activeUser(userId))
-        .for('no key update');
-      if (!user) throw new TRPCError({ code: 'UNAUTHORIZED' });
-      if (user.status === 'completed') {
-        await getLearningReadiness(tx, userId);
+  let completedNow = false;
+  return applyOperation(
+    database,
+    {
+      userId,
+      operationId,
+      name: 'onboarding.confirm_onboarding.v1',
+      input,
+      parseResult: (value) =>
+        z.object({ completed: z.literal(true) }).parse(value),
+      async apply(tx) {
+        // Preference, diagnosis, ranking, and deletion writes use this same row lock.
+        const [user] = await tx
+          .select({ status: users.onboardingStatus })
+          .from(users)
+          .where(activeUser(userId))
+          .for('no key update');
+        if (!user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+        if (user.status === 'completed') {
+          await getLearningReadiness(tx, userId);
+          return { completed: true };
+        }
+        const {
+          plan,
+          placement,
+          preferenceRevision,
+          profile,
+          targets,
+          eligible,
+          ranking,
+        } = await loadPlan(tx, userId, environment);
+        if (
+          user.status !== 'in_progress' ||
+          !plan ||
+          !ranking ||
+          !isCompleteRanking(eligible, ranking) ||
+          !targets.some(
+            ({ ordinal }) => ordinal === profile.targetLevelOrdinal,
+          ) ||
+          profile.dailyBundleSize === null ||
+          profile.dailyBundleSize < 5 ||
+          profile.dailyBundleSize > 10
+        ) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'ONBOARDING_INCOMPLETE',
+          });
+        }
+        if (
+          plan.revision !== input.revision ||
+          placement.revision !== input.placementRevision ||
+          preferenceRevision !== input.preferenceRevision
+        ) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'STALE_ONBOARDING_REVIEW',
+          });
+        }
+        const now = clock
+          ? sql`${clock().toISOString()}::timestamptz`
+          : sql`statement_timestamp()`;
+        await tx
+          .update(learningProfiles)
+          .set({
+            learningStartedAt: now,
+            placementLockedAt: now,
+            updatedAt: now,
+          })
+          .where(eq(learningProfiles.userId, userId));
+        await tx
+          .update(users)
+          .set({ onboardingStatus: 'completed', updatedAt: now })
+          .where(activeUser(userId));
+        completedNow = true;
         return { completed: true };
-      }
-      const {
-        plan,
-        placement,
-        preferenceRevision,
-        profile,
-        targets,
-        eligible,
-        ranking,
-      } = await loadPlan(tx, userId, environment);
-      if (
-        user.status !== 'in_progress' ||
-        !plan ||
-        !ranking ||
-        !isCompleteRanking(eligible, ranking) ||
-        !targets.some(
-          ({ ordinal }) => ordinal === profile.targetLevelOrdinal,
-        ) ||
-        profile.dailyBundleSize === null ||
-        profile.dailyBundleSize < 5 ||
-        profile.dailyBundleSize > 10
-      ) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: 'ONBOARDING_INCOMPLETE',
-        });
-      }
-      if (
-        plan.revision !== input.revision ||
-        placement.revision !== input.placementRevision ||
-        preferenceRevision !== input.preferenceRevision
-      ) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: 'STALE_ONBOARDING_REVIEW',
-        });
-      }
-      const now = sql`statement_timestamp()`;
-      await tx
-        .update(learningProfiles)
-        .set({ learningStartedAt: now, placementLockedAt: now, updatedAt: now })
-        .where(eq(learningProfiles.userId, userId));
-      await tx
-        .update(users)
-        .set({ onboardingStatus: 'completed', updatedAt: now })
-        .where(activeUser(userId));
-      return { completed: true };
+      },
     },
-  });
+    () => {
+      if (completedNow) afterCompletion?.();
+    },
+  );
 }

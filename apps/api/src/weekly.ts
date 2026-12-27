@@ -378,72 +378,79 @@ export async function completeReview(
   userId: string,
   { operationId, week, sendBack }: z.infer<typeof completeReviewInput>,
   clock?: () => Date,
+  afterCompletion?: () => void,
 ) {
-  const { created } = await applyOperation(database, {
-    userId,
-    operationId,
-    name: 'weekly.complete_review.v1',
-    input: { week, sendBack },
-    parseResult: (value) => receipt.parse(value),
-    async apply(tx) {
-      const account = await lockLearningAccount(tx, userId);
-      // Another device finished first. Its report stands.
-      if (await findReport(tx, userId, week)) return { created: false };
-      const review = await findReview(tx, userId, week);
-      if (!review)
-        throw new TRPCError({ code: 'CONFLICT', message: 'REVIEW_NOT_OPEN' });
-      const { timezone, items } = review;
-      const { localDate } = await readLearningDay(
-        tx,
-        timezone,
-        account.startedAt,
-        clock?.(),
-      );
-      if (localDate > addDays(week, 7))
-        throw new TRPCError({ code: 'CONFLICT', message: 'REVIEW_CLOSED' });
-      const reviewed = new Map(items.map((item) => [item.characterId, item]));
-      if (sendBack.some((id) => !reviewed.has(id)))
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'INVALID_REVIEW_SELECTION',
-        });
+  const { created } = await applyOperation(
+    database,
+    {
+      userId,
+      operationId,
+      name: 'weekly.complete_review.v1',
+      input: { week, sendBack },
+      parseResult: (value) => receipt.parse(value),
+      async apply(tx) {
+        const account = await lockLearningAccount(tx, userId);
+        // Another device finished first. Its report stands.
+        if (await findReport(tx, userId, week)) return { created: false };
+        const review = await findReview(tx, userId, week);
+        if (!review)
+          throw new TRPCError({ code: 'CONFLICT', message: 'REVIEW_NOT_OPEN' });
+        const { timezone, items } = review;
+        const { localDate } = await readLearningDay(
+          tx,
+          timezone,
+          account.startedAt,
+          clock?.(),
+        );
+        if (localDate > addDays(week, 7))
+          throw new TRPCError({ code: 'CONFLICT', message: 'REVIEW_CLOSED' });
+        const reviewed = new Map(items.map((item) => [item.characterId, item]));
+        if (sendBack.some((id) => !reviewed.has(id)))
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'INVALID_REVIEW_SELECTION',
+          });
 
-      const scope = { userId, trackId: account.trackId, timezone, week };
-      const history = await readHistory(tx, scope);
-      // A character learned again since the review opened stays learned.
-      const latest = latestLearned(history, () => true);
-      const moved = await requeueLearned(tx, {
-        userId,
-        trackId: account.trackId,
-        characterIds: sendBack.filter(
-          (id) => (latest.get(id)?.eventId ?? 0) <= reviewed.get(id)!.eventId,
-        ),
-        operationId,
-        source: 'sunday',
-      });
-      const queue = await selectQueue(tx, userId, account);
-      const report: Report = {
-        daysPracticed: await countDaysPracticed(tx, scope, history),
-        charactersLearned: latestLearned(history, history.inWeek).size,
-        charactersReviewed: await countReviewed(tx, history, items),
-        charactersSentBack: await countSentBack(tx, scope, history, moved),
-        milestonesReached: await readMilestonesReached(tx, scope),
-        progress: queue && {
-          learned: queue.learned,
-          target: queue.target,
-          next: queue.progress.find(({ remaining }) => remaining > 0) ?? null,
-        },
-      };
-      await tx.execute(sql`
+        const scope = { userId, trackId: account.trackId, timezone, week };
+        const history = await readHistory(tx, scope);
+        // A character learned again since the review opened stays learned.
+        const latest = latestLearned(history, () => true);
+        const moved = await requeueLearned(tx, {
+          userId,
+          trackId: account.trackId,
+          characterIds: sendBack.filter(
+            (id) => (latest.get(id)?.eventId ?? 0) <= reviewed.get(id)!.eventId,
+          ),
+          operationId,
+          source: 'sunday',
+        });
+        const queue = await selectQueue(tx, userId, account);
+        const report: Report = {
+          daysPracticed: await countDaysPracticed(tx, scope, history),
+          charactersLearned: latestLearned(history, history.inWeek).size,
+          charactersReviewed: await countReviewed(tx, history, items),
+          charactersSentBack: await countSentBack(tx, scope, history, moved),
+          milestonesReached: await readMilestonesReached(tx, scope),
+          progress: queue && {
+            learned: queue.learned,
+            target: queue.target,
+            next: queue.progress.find(({ remaining }) => remaining > 0) ?? null,
+          },
+        };
+        await tx.execute(sql`
         insert into unwash.weekly_reports (user_id, week_start, schema_version, report)
         values (${userId}, ${week}, ${schemaVersion}, ${JSON.stringify(report)}::jsonb)
       `);
-      await tx.execute(sql`
+        await tx.execute(sql`
         delete from unwash.weekly_reviews where user_id = ${userId} and week_start = ${week}::date
       `);
-      return { created: true };
+        return { created: true };
+      },
     },
-  });
+    ({ created }) => {
+      if (created) afterCompletion?.();
+    },
+  );
   const report = await findReport(database, userId, week);
   if (!report) throw new Error('The saved weekly report is missing.');
   return { action: 'report' as const, created, report };

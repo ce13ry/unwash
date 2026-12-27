@@ -2,7 +2,7 @@ import { setTimeout } from 'node:timers/promises';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { v7 } from 'uuid';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { loadMigrations, runMigrations } from '../scripts/migration-runner';
 import { applyOperation } from '../src/database/idempotency';
@@ -89,19 +89,25 @@ describe.runIf(Boolean(testDatabaseUrl))(
     }
 
     it('replays a lost response and rejects a changed input or operation name', async () => {
+      const afterCommit = vi.fn();
       const { database, operation } = command(
         v7({ msecs: await databaseNow() }),
       );
-      await expect(applyOperation(database, operation)).resolves.toEqual({
+      await expect(
+        applyOperation(database, operation, afterCommit),
+      ).resolves.toEqual({
         size: 6,
       });
       const reordered = {
         ...operation,
         input: { source: 'fixture', increaseBy: 1 },
       };
-      await expect(applyOperation(database, reordered)).resolves.toEqual({
+      await expect(
+        applyOperation(database, reordered, afterCommit),
+      ).resolves.toEqual({
         size: 6,
       });
+      expect(afterCommit).toHaveBeenCalledExactlyOnceWith({ size: 6 });
       for (const conflict of [
         { ...operation, input: { increaseBy: 2, source: 'fixture' } },
         { ...operation, name: 'profile.other.v1' },
@@ -124,6 +130,7 @@ describe.runIf(Boolean(testDatabaseUrl))(
     });
 
     it('rolls back both the write and receipt when an operation fails', async () => {
+      const afterCommit = vi.fn();
       const issuedAt = await databaseNow();
       const { database, operation } = command(v7({ msecs: issuedAt }));
       await expect(
@@ -145,14 +152,19 @@ describe.runIf(Boolean(testDatabaseUrl))(
         message: 'Operation receipt is missing a result',
       });
       await expect(
-        applyOperation(database, {
-          ...operation,
-          async apply(tx) {
-            await operation.apply(tx);
-            throw new Error('fixture failure after write');
+        applyOperation(
+          database,
+          {
+            ...operation,
+            async apply(tx) {
+              await operation.apply(tx);
+              throw new Error('fixture failure after write');
+            },
           },
-        }),
+          afterCommit,
+        ),
       ).rejects.toThrow('fixture failure after write');
+      expect(afterCommit).not.toHaveBeenCalled();
       await expect(
         db!.pool.query('select * from unwash.operation_idempotency'),
       ).resolves.toMatchObject({ rowCount: 0 });

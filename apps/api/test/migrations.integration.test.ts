@@ -70,11 +70,14 @@ describe.runIf(Boolean(testDatabaseUrl))(
               attname: column.name,
               type: column.getSQLType(),
               attnotnull: column.notNull,
-              default_sql: column.default
-                ? column.name === 'onboarding_status'
-                  ? "'not_started'::text"
-                  : 'now()'
-                : null,
+              default_sql:
+                typeof column.default === 'boolean'
+                  ? String(column.default)
+                  : column.default
+                    ? column.name === 'onboarding_status'
+                      ? "'not_started'::text"
+                      : 'now()'
+                    : null,
             })),
           );
           const { rows: constraints } = await db.pool.query<{

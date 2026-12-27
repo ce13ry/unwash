@@ -1,13 +1,18 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { installClientErrorReporting } from './client-errors';
 import { shouldLoadS01PreviewHarness } from './entry';
 
 const root = document.getElementById('root');
 
 if (!root) throw new Error('Missing application root.');
 
-const reactRoot = createRoot(root);
+const errorHandlers =
+  import.meta.env.VITE_OBSERVABILITY_ENABLED === '1'
+    ? installClientErrorReporting()
+    : undefined;
+const reactRoot = createRoot(root, errorHandlers);
 
 if (
   shouldLoadS01PreviewHarness(

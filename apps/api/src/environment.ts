@@ -8,6 +8,12 @@ export type ServerBindings = {
   CLERK_SECRET_KEY: string;
   CLERK_WEBHOOK_SIGNING_SECRET?: string;
   DATABASE_URL: string;
+  OBSERVABILITY_RELEASE?: string;
+  OBSERVABILITY_PROBE_TOKEN?: string;
+  OBSERVABILITY_CLIENT_ERRORS?: string;
+  SENTRY_DSN?: string;
+  POSTHOG_PROJECT_TOKEN?: string;
+  POSTHOG_REGION?: string;
 };
 
 export type ServerEnvironment = {
@@ -60,7 +66,12 @@ export function validateServerEnvironment(
     authorizedParties.length === 0 ||
     authorizedParties.some((party) => {
       try {
-        return new URL(party).origin !== party;
+        const { origin, protocol } = new URL(party);
+        return (
+          origin !== party ||
+          (protocol !== 'https:' &&
+            !(appEnvironment === 'local' && protocol === 'http:'))
+        );
       } catch {
         return true;
       }

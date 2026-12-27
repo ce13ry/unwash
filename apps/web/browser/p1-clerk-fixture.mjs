@@ -8,7 +8,7 @@ const listen = (notify) => {
   return () => browser.removeEventListener('storage', notify);
 };
 const getToken = async () => read();
-const setSession = (value) => {
+export const setSession = (value) => {
   if (value) browser.localStorage.setItem(storageKey, value);
   else browser.localStorage.removeItem(storageKey);
   browser.dispatchEvent(new browser.Event('storage'));

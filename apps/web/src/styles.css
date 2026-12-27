@@ -462,10 +462,21 @@ body {
   font-size: 0.875rem;
 }
 
-.learning-settings form {
+.learning-settings form,
+.account-data,
+.account-data form {
   display: grid;
   gap: 0.5rem;
   max-inline-size: 36rem;
+}
+
+.account-data {
+  padding-block: 0.75rem;
+}
+
+.account-data summary {
+  cursor: pointer;
+  width: fit-content;
 }
 
 .learning-settings form :is(h3, p, ol) {

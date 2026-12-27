@@ -248,7 +248,7 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 - Bounded recent attempts for This Week's Flashcards (All Flashcards answers are not stored): character, result, mode, timestamp, and pass identifier. The client submits a batch every ten answers, when a pass ends, when the learner leaves, and after a difficulty decision. `mode` is always `today`, a value that predates the weekly deck. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
 - The week is Monday to Sunday in the learner's timezone, by lesson completion time. The deck supplies each character's results since its latest completed lesson or its last difficulty decision, whichever is later. The client opens the popup immediately on the third miss within a five-appearance window, and the server checks the window again before recording the decision in `practice_decisions`.
-- Each saved pass deletes that learner's attempts and decisions older than 35 days, so no scheduled job is needed.
+- Each saved pass deletes that learner's attempts and decisions older than 35 days. The operator retention pass applies the same cutoff across accounts, including inactive learners. [Database runbook](docs/runbooks/s02-database.md#retention-maintenance).
 - Keep only the detail needed for the rolling window and the current weekly report. Aggregate counts into the report and remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
 
 **`learning_events`**
@@ -256,7 +256,7 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 - Append-only audit/history record: event type, user, character/lesson references, timestamp, reason, and small versioned JSON payload.
 - Examples: `character_assigned`, `marked_already_known`, `lock_in_passed`, `character_learned`, `character_requeued`, `lesson_completed`, `milestone_completed`.
 - Current product state still lives in normal tables; this log exists for weekly metrics, debugging, and later analysis.
-- Retain durable lifecycle events such as learned/re-queued/milestone state, but compact or delete high-volume operational events after 90 days once their weekly report has been snapshotted. Do not duplicate every flashcard answer in this table.
+- Retain durable lifecycle events such as learned/re-queued/milestone state. The operator can compact assignment and completion events older than 90 days for completed lessons with a saved report covering the event and completion week. Do not duplicate every flashcard answer in this table.
 
 **`weekly_reviews`**
 

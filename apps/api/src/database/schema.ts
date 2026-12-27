@@ -251,6 +251,7 @@ export const practiceAttempts = unwash
         t.characterId,
         t.occurredAt.desc(),
       ),
+      index('practice_attempts_expiry_idx').on(t.occurredAt),
       check('practice_attempts_position_check', sql`${t.position} >= 1`),
       check('practice_attempts_mode_check', sql`${t.mode} in ('today')`),
       check(
@@ -290,6 +291,7 @@ export const practiceDecisions = unwash
         'practice_decisions_choice_check',
         sql`${t.choice} in ('send_back', 'keep_practicing')`,
       ),
+      index('practice_decisions_expiry_idx').on(t.occurredAt),
     ],
   )
   .enableRLS();
@@ -422,6 +424,9 @@ export const learningEvents = unwash
         'learning_events_reason_check',
         sql`${t.reason} is null or (${t.kind} = 'character_requeued' and ${t.reason} = 'context')`,
       ),
+      index('learning_events_compaction_idx')
+        .on(t.occurredAt)
+        .where(sql`${t.kind} in ('character_assigned', 'lesson_completed')`),
     ],
   )
   .enableRLS();
@@ -470,6 +475,7 @@ export const users = unwash
       deletedAt: instant('deleted_at'),
       onboardingTrackId: uuid('onboarding_track_id'),
       preferenceRevision: uuid('preference_revision'),
+      erasureComplete: boolean('erasure_complete').notNull().default(false),
     },
     (t) => [
       unique('users_clerk_user_id_key').on(t.clerkUserId),
@@ -488,6 +494,14 @@ export const users = unwash
       ),
       check('users_updated_at_check', sql`${t.updatedAt} >= ${t.createdAt}`),
       check('users_deleted_at_check', sql`${t.deletedAt} >= ${t.createdAt}`),
+      check(
+        'users_erasure_marker_check',
+        sql`not ${t.erasureComplete} or (
+          ${t.deletedAt} is not null and ${t.createdAt} = ${t.deletedAt} and ${t.updatedAt} = ${t.deletedAt}
+          and ${t.timezone} is null and ${t.locale} is null and ${t.onboardingTrackId} is null
+          and ${t.preferenceRevision} is null and ${t.onboardingStatus} = 'not_started'
+        )`,
+      ),
       foreignKey({
         name: 'users_onboarding_track_fkey',
         columns: [t.onboardingTrackId],

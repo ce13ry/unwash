@@ -18,6 +18,7 @@ import {
 import type { getDatabase } from './database/client';
 import { OperationError } from './database/idempotency';
 import type { AppEnvironment } from './environment';
+import type { ProductEvent } from './observability';
 import {
   getPlan,
   rankMilestonesInput,
@@ -78,6 +79,7 @@ export type TrpcContext = {
   subject: string | null;
   /** Fixes the time in browser fixtures. Real requests use the database clock. */
   clock?: (() => Date) | undefined;
+  productEvent?: (event: ProductEvent) => void;
 };
 
 function toAppCode(error: { code: string; cause?: unknown }) {
@@ -209,6 +211,8 @@ export const appRouter = t.router({
             ctx.userId,
             ctx.appEnvironment,
             input,
+            ctx.clock,
+            () => ctx.productEvent?.('onboarding_completed'),
           ),
         ),
       ),
@@ -241,7 +245,13 @@ export const appRouter = t.router({
       .input(completeContextInput)
       .mutation(({ ctx, input }) =>
         handleOperation(
-          completeContextReading(ctx.database, ctx.userId, input),
+          completeContextReading(
+            ctx.database,
+            ctx.userId,
+            input,
+            ctx.clock,
+            () => ctx.productEvent?.('lesson_completed'),
+          ),
         ),
       ),
     markAlreadyKnown: learningProcedure
@@ -301,7 +311,9 @@ export const appRouter = t.router({
       .input(completeReviewInput)
       .mutation(({ ctx, input }) =>
         handleOperation(
-          completeReview(ctx.database, ctx.userId, input, ctx.clock),
+          completeReview(ctx.database, ctx.userId, input, ctx.clock, () =>
+            ctx.productEvent?.('weekly_review_completed'),
+          ),
         ),
       ),
   }),

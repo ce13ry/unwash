@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    build: { sourcemap: 'hidden' },
     server: {
       proxy: {
         '/api': 'http://127.0.0.1:8787',

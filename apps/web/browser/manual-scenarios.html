@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unwash test scenarios</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f2efe0;
+        color: #27261e;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 52rem;
+        margin-inline: auto;
+        padding: clamp(1rem, 5vw, 3rem);
+      }
+      h1 {
+        margin-block: 0 0.5rem;
+      }
+      ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+        gap: 0.75rem;
+        padding: 0;
+        list-style: none;
+      }
+      button {
+        width: 100%;
+        height: 100%;
+        padding: 1rem;
+        border: 1px solid #8d876d;
+        border-radius: 0.8rem;
+        background: #fffdf4;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      button strong,
+      button span {
+        display: block;
+      }
+      button span {
+        margin-top: 0.25rem;
+      }
+      button:focus-visible {
+        outline: 3px solid #355b47;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        cursor: wait;
+      }
+    </style>
+    <script type="module" src="/browser/manual-scenarios.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Unwash test scenarios</h1>
+      <p>
+        Each selection starts a fresh local test account. Use your browser’s
+        Back button to choose another scenario.
+      </p>
+      <ul>
+        <li>
+          <button type="button" data-scenario="onboarding">
+            <strong>Fresh onboarding</strong
+            ><span>Choose a Mandarin track and set up a learning plan.</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-scenario="flashcards">
+            <strong>Weekly flashcards ready</strong
+            ><span>Open a three-character deck from a completed lesson.</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-scenario="sunday">
+            <strong>Sunday review ready</strong
+            ><span>Review three characters and save the weekly report.</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-scenario="report">
+            <strong>Saved report</strong
+            ><span>Open a completed Sunday report.</span>
+          </button>
+        </li>
+      </ul>
+      <p role="status"></p>
+      <p role="alert"></p>
+    </main>
+  </body>
+</html>

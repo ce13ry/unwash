@@ -115,6 +115,46 @@ describe('S01 API contract', () => {
     expect(JSON.stringify(body)).not.toContain('stack');
   });
 
+  it('rejects oversized API bodies before authentication or parsing', async () => {
+    const verifyAuth = vi.fn(async () => null);
+    const app = createApp({ createRequestId: () => requestId, verifyAuth });
+    const body = ' '.repeat(1024 * 1024 + 1);
+    for (const path of [
+      '/api/trpc/practice.recordPass',
+      '/api/webhooks/clerk',
+    ]) {
+      const response = await app.request(
+        path,
+        {
+          method: 'POST',
+          body,
+          headers: { 'content-type': 'application/json' },
+        },
+        bindings,
+      );
+      expect(response.status).toBe(413);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(await response.json()).toMatchObject({
+        error: { code: 'PAYLOAD_TOO_LARGE', requestId },
+      });
+    }
+    expect(verifyAuth).not.toHaveBeenCalled();
+  });
+
+  it('keeps unrecognized procedure paths out of operational logs', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const app = createApp({ createRequestId: () => requestId });
+    const response = await app.request(
+      '/api/trpc/unknown.learner-example',
+      {},
+      bindings,
+    );
+    expect(response.status).toBe(404);
+    expect(log.mock.calls).toEqual([
+      [JSON.stringify({ code: 'NOT_FOUND', requestId })],
+    ]);
+  });
+
   it('returns only the subject established by the verifier', async () => {
     const databasePing = vi.fn(async () => undefined);
     const app = createApp({

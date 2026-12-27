@@ -89,7 +89,10 @@ function DiagnosticRunner() {
 
 export function PreviewAuthHarness() {
   return (
-    <ClerkProvider publishableKey={environment.clerkPublishableKey}>
+    <ClerkProvider
+      publishableKey={environment.clerkPublishableKey}
+      telemetry={false}
+    >
       <main className="harness-shell">
         <Show when="signed-out">
           <section aria-labelledby="s01-sign-in-title" className="harness-card">

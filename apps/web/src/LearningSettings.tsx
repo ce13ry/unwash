@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { v7 } from 'uuid';
 import { AccountRequestError, requestAccountProcedure } from './api';
 import { Button } from './design/primitives';
@@ -35,10 +35,12 @@ export function LearningSettings({
   getToken,
   effectiveTimezone,
   onExit,
+  accountData,
 }: {
   getToken: () => Promise<string | null>;
   effectiveTimezone: string | null;
   onExit: () => void;
+  accountData?: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const pendingSave = useRef<{ key: string; operationId: string } | null>(null);
@@ -348,6 +350,7 @@ export function LearningSettings({
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}
+      {accountData}
     </section>
   );
 }
