@@ -50,6 +50,17 @@ import {
 } from './library';
 import { getWeekDeck, recordPass, recordPassInput } from './practice';
 import {
+  disableDevice,
+  disableDeviceInput,
+  enableDevice,
+  enableDeviceInput,
+  getDevice,
+  getDeviceInput,
+  recordOpen,
+  reminderTimeInput,
+  setReminderTime,
+} from './reminders';
+import {
   completeReview,
   completeReviewInput,
   getReport,
@@ -81,6 +92,7 @@ export type TrpcContext = {
   databasePing: () => Promise<void>;
   requestId: string;
   subject: string | null;
+  pushPublicKey: string | null;
   /** Fixes the time in browser fixtures. Real requests use the database clock. */
   clock?: (() => Date) | undefined;
   productEvent?: (event: ProductEvent) => void;
@@ -225,9 +237,11 @@ export const appRouter = t.router({
     getReadiness: productProcedure.query(({ ctx }) =>
       getLearningReadiness(ctx.database, ctx.userId),
     ),
-    getDashboard: learningProcedure.query(({ ctx }) =>
-      getDashboard(ctx.database, ctx.userId, ctx.clock),
-    ),
+    getDashboard: learningProcedure.query(async ({ ctx }) => {
+      const dashboard = await getDashboard(ctx.database, ctx.userId, ctx.clock);
+      await recordOpen(ctx.database, ctx.userId, ctx.clock);
+      return dashboard;
+    }),
     getActivityMonth: learningProcedure
       .input(activityMonthInput)
       .query(({ ctx, input }) =>
@@ -344,6 +358,29 @@ export const appRouter = t.router({
         handleOperation(
           updateTimezone(ctx.database, ctx.userId, input, ctx.clock),
         ),
+      ),
+  }),
+  reminders: t.router({
+    // A mutation, so the device's push address never appears in a URL.
+    getDevice: learningProcedure
+      .input(getDeviceInput)
+      .mutation(({ ctx, input }) =>
+        getDevice(ctx.database, ctx.userId, input, ctx.pushPublicKey),
+      ),
+    enable: learningProcedure
+      .input(enableDeviceInput)
+      .mutation(({ ctx, input }) =>
+        enableDevice(ctx.database, ctx.userId, input, ctx.clock),
+      ),
+    setTime: learningProcedure
+      .input(reminderTimeInput)
+      .mutation(({ ctx, input }) =>
+        setReminderTime(ctx.database, ctx.userId, input, ctx.clock),
+      ),
+    disable: learningProcedure
+      .input(disableDeviceInput)
+      .mutation(({ ctx, input }) =>
+        disableDevice(ctx.database, ctx.userId, input),
       ),
   }),
   auth: t.router({

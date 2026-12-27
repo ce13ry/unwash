@@ -302,6 +302,16 @@ describe.runIf(Boolean(testDatabaseUrl))(
           [userId],
         ],
         [
+          'reminder_settings',
+          "(user_id, minute_of_day, last_opened_at) values ($1, 1020, '2026-12-27T01:00Z')",
+          [userId],
+        ],
+        [
+          'push_subscriptions',
+          "(id, user_id, endpoint, p256dh, auth) values ($1, $2, 'https://web.push.apple.com/secret-address', 'secret-p256dh', 'secret-auth')",
+          [v7(), userId],
+        ],
+        [
           'operation_idempotency',
           `(user_id, operation_id, operation_name, input_hash, result, expires_at)
           values ($1, $2, 'test.receipt.v1', decode(repeat('00', 32), 'hex'), '{"saved":true}',
@@ -347,6 +357,7 @@ describe.runIf(Boolean(testDatabaseUrl))(
         diagnosis: [{ answers: { estimate: 'unknown' } }],
         lessonItems: [{ character_id: 'han-8eca' }],
         weeklyReports: [{ report: { charactersLearned: 5 } }],
+        reminderSettings: [{ minute_of_day: 1020, devices: 1 }],
       });
       for (const name of [
         'learningProfile',
@@ -368,7 +379,7 @@ describe.runIf(Boolean(testDatabaseUrl))(
         position: 129,
       });
       expect(JSON.stringify(exported)).not.toMatch(
-        /clerk_user_id|input_hash|test.receipt|preference_revision/u,
+        /clerk_user_id|input_hash|test.receipt|preference_revision|secret-/u,
       );
       const other = await accountData(otherSubject, 'export');
       expect(await other.json()).toMatchObject({

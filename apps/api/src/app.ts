@@ -303,6 +303,10 @@ export function createApp(dependencies: AppDependencies = {}) {
         databasePing,
         requestId,
         subject,
+        // Learners cannot turn reminders on until the server can send them.
+        pushPublicKey:
+          (context.env.VAPID_PRIVATE_KEY && context.env.VAPID_PUBLIC_KEY) ||
+          null,
         clock: dependencies.clock,
         productEvent: (event) => telemetry.product(context.env, event),
       }),
