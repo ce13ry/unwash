@@ -139,13 +139,7 @@ export async function getLessonSession(
             : [],
         reading:
           !lesson.completed && lesson.section === 'read'
-            ? await getContextReading(
-                tx,
-                userId,
-                account.trackId,
-                lesson,
-                history,
-              )
+            ? await getContextReading(tx, userId, account, lesson, history)
             : [],
         summary: lesson.completed
           ? await getCompletionSummary(tx, lesson, history)

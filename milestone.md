@@ -1297,7 +1297,14 @@ Execute one checkpoint at a time.
 - The private probe passed against disposable PostgreSQL. `pnpm check` passed with 190 tests and the local Vercel build smoke test. The build verified matching private source maps and no `.map` files in the deployable tree. All 16 learner Playwright tests passed. The Windows sandbox left the browser fixture API running after the assertions, and closing that test process allowed Playwright to exit successfully.
 - The [observability runbook](docs/runbooks/s22-observability.md) records activation, data fields, caps, alert thresholds and provider outage and quota handling. The owner approves telemetry providers and region, retention and project-wide limits, browser endpoint rate limiting and the named alert recipient. The authorized preview must confirm ingestion, source map matching, alert delivery and the approved limits. Request timings are available through host metrics and failure logs. Sentry performance traces remain off pending a collection decision.
 
-Checkpoint 7 is next. Hosted verification, native accessibility, the capacity decision and separate decisions for Gate E, production changes and public launch remain open.
+#### P5 checkpoint 7 evidence
+
+- **Scope.** On 2026-12-26 the owner approved a Simplified-only launch with at most 250 daily learners. The server already withholds Traditional outside local development. The learner limit is an operating rule without enforcement in the app.
+- **Content.** The launch slice matches its S04 approval hashes, and all 65 live audio clips match their approved bytes. New learners get no reading sentences for their first one to six lessons, depending on placement and pace, and ranges starting at HSK 2 or 3 never get one. The longest path is 13 lessons. A [second draft release](docs/evidence/transit-v2-review.md) closes the sentence gap in simulation. The owner approved it, and it is not yet published to the shared database. The reading selector now counts characters below the starting level as known.
+- **Regression evidence.** All 190 repository tests, the build smoke test and 13 onboarding and curriculum browser tests passed. The 16 learner browser tests passed in both Chrome and Edge.
+- **Checklist.** The [release checklist](docs/evidence/p5-release-checklist.md) records the content gaps, browser and device matrix, hosted checks and owner decisions.
+
+Checkpoint 7 stays open until the approved content is published and the hosted and manual checks are recorded. The live site has no Clerk webhook signing secret, so account deletion cannot finish there yet. Gate E, production changes and public launch remain separate decisions.
 
 ## 7. Product-story traceability
 
@@ -1368,7 +1375,7 @@ This table preserves the historical S00-S04 closeouts. Track future progress in 
 | S19 | Not started | — | — |
 | S20 | Not started | — | — |
 | S21 | Done | Activity history, saved reports, and permitted settings passed local verification and owner review. Shared Supabase migrations completed through 0021. | PR #17 merged and Vercel reported a successful deployment. |
-| S22 | Verifying | [P5 contract and checkpoint evidence](#p5-contract-pass) | Native accessibility, fresh-bundle reading coverage, hosted checks, the capacity decision, checkpoint 7 and owner gates remain open. |
+| S22 | Verifying | [P5 contract and checkpoint evidence](#p5-contract-pass) | The [release checklist](docs/evidence/p5-release-checklist.md) is ready for owner review. Launch content, native accessibility, hosted checks and owner gates remain open. |
 
 ## 10. Prompt boundary template
 

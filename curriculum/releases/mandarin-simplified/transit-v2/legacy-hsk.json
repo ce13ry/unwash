@@ -1,0 +1,25 @@
+[
+  {
+    "id": "legacy-level-1",
+    "legacyLevel": 1,
+    "locator": "Legacy outline pp. 1–4 and HSK 3.0 Level 1 tasks",
+    "rationale": "Both describe basic recognition in familiar situations. This provisional overlap compares reading demands.",
+    "status": "provisional",
+    "range": {
+      "min": "hsk-1",
+      "max": "hsk-1"
+    },
+    "sourceId": "hsk-legacy-outline",
+    "scale": "hsk-legacy-1-6"
+  },
+  {
+    "id": "legacy-level-6",
+    "legacyLevel": 6,
+    "locator": "Legacy outline p. 2",
+    "rationale": "The advanced reading described there falls outside this fixture.",
+    "status": "unmapped",
+    "range": null,
+    "sourceId": "hsk-legacy-outline",
+    "scale": "hsk-legacy-1-6"
+  }
+]

@@ -63,7 +63,7 @@ export function completeContextReading(
         const reading = await getContextReading(
           tx,
           userId,
-          trackId,
+          account,
           lesson,
           items,
         );

@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
     build: { sourcemap: 'hidden' },
     server: {
       proxy: {
-        '/api': 'http://127.0.0.1:8787',
+        '/api': `http://127.0.0.1:${process.env.API_PORT ?? '8787'}`,
       },
     },
   };

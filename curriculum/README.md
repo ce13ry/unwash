@@ -27,6 +27,8 @@ corepack pnpm --filter @unwash/api curriculum:check mandarin-traditional s04-tra
 corepack pnpm --filter @unwash/api curriculum:check schema sentences.json
 ```
 
+Run `corepack pnpm --filter @unwash/api curriculum:coverage <track> <version>` to simulate new learners across level ranges, paces and Already Know choices. It fails when any lesson has fewer than three reading sentences. Pass `--minimum` to change that number.
+
 The structural schema is generated from Zod on demand. The curriculum validator handles reference, span, notation and permission checks across files. Pass `--media-dir ../../curriculum/media` to verify the local files by size and SHA-256. `--require-approvals` requires completed rights, coverage and listening reviews. The command reads local files and emits a report. The project owner approved original content and rights for both tracks. They also approved all 65 final audio clips for both tracks and public playback.
 
 The provider-independent budget module remains available for separately approved synthesis. The licensed recording workflow uses existing human recordings and runs without a synthesis provider account.

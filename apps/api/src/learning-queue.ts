@@ -2,7 +2,11 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
-import { eligibleMilestones, readPlanContent } from './learning-plan-rules';
+import {
+  compareTeachingOrder,
+  eligibleMilestones,
+  readPlanContent,
+} from './learning-plan-rules';
 import type { loadLearningAccount } from './onboarding-completion';
 
 type Account = Awaited<ReturnType<typeof loadLearningAccount>>;
@@ -128,12 +132,10 @@ export async function selectQueue(
         (!byCharacter.has(id) || byCharacter.get(id)?.state === 'queued'),
     )
     .sort(
-      (a, b) =>
-        (priorities.get(a.id) ?? 101) - (priorities.get(b.id) ?? 101) ||
-        (byCharacter.get(b.id)?.queue_priority ?? 0) -
-          (byCharacter.get(a.id)?.queue_priority ?? 0) ||
-        a.rank - b.rank ||
-        (a.id < b.id ? -1 : Number(a.id > b.id)),
+      compareTeachingOrder(
+        priorities,
+        (id) => byCharacter.get(id)?.queue_priority ?? 0,
+      ),
     );
   return {
     releaseId: release.id,

@@ -94,7 +94,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     );
   }
 
-  async function seedCompletedLearner(clerkId: string) {
+  async function seedCompletedLearner(clerkId: string, startLevel = 1) {
     const learner = v7();
     await db.pool.query(
       "insert into unwash.users (id, clerk_user_id, timezone, onboarding_status) values ($1, $2, $3, 'completed')",
@@ -103,10 +103,10 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     await db.pool.query(
       `insert into unwash.learning_profiles (user_id, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
         placement_algorithm_version, placement_locked_at, learning_started_at)
-        select $1, track_id, pronunciation_system, start_level_ordinal, target_level_ordinal, daily_bundle_size,
+        select $1, track_id, pronunciation_system, $3, target_level_ordinal, daily_bundle_size,
           placement_algorithm_version, placement_locked_at, learning_started_at
         from unwash.learning_profiles where user_id = $2`,
-      [learner, userId],
+      [learner, userId, startLevel],
     );
     return learner;
   }
@@ -1708,6 +1708,69 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     );
     expect(refreshed).toMatchObject({ pendingAchievementLessonId: undefined });
     expect(await countAwards()).toBe(1);
+  });
+
+  it('reads sentences with characters below the starting level without offering them for re-queue', async () => {
+    const subject = 'user_hsk_two_start';
+    const learner = await seedCompletedLearner(subject, 2);
+    await activate(reviewed.snapshot.release.releaseId);
+    const levelOf = new Map(
+      reviewed.snapshot.characters.map(({ id, level }) => [id, level]),
+    );
+    const assignment = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (assignment.action !== 'lesson') throw new Error('Expected a lesson.');
+    const lessonId = assignment.lesson.id;
+    const request = (procedure: string, input: object) =>
+      call(procedure, { lessonId, ...input }, subject);
+    let revision = assignment.lesson.revision;
+    for (const action of [
+      'complete_warmup',
+      'complete_learn',
+      'complete_review',
+    ]) {
+      const operationId = v7();
+      expect(
+        (
+          await request('lesson.moveCheckpoint', {
+            revision,
+            operationId,
+            action,
+          })
+        ).status,
+      ).toBe(200);
+      revision = operationId;
+    }
+
+    const session = await getToday(
+      database,
+      learner,
+      { operationId: v7() },
+      saturday,
+    );
+    if (session.action !== 'lesson') throw new Error('Expected a lesson.');
+    const spans = session.reading.flatMap((sentence) => sentence.spans);
+    const assumed = spans.filter(
+      ({ characterId }) => levelOf.get(characterId) === 'hsk-1',
+    );
+    expect(session.reading.length).toBeGreaterThan(0);
+    expect(assumed.length).toBeGreaterThan(0);
+    expect(assumed.every(({ selectable }) => !selectable)).toBe(true);
+    expect(spans.some(({ selectable }) => selectable)).toBe(true);
+
+    expect(
+      (
+        await request('lesson.completeContextReading', {
+          revision,
+          operationId: v7(),
+          unknown: [spans.find(({ selectable }) => selectable)!.characterId],
+        })
+      ).status,
+    ).toBe(200);
   });
 
   it('waits for Finish when the last required character was marked Already Know', async () => {
