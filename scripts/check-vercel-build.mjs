@@ -103,6 +103,11 @@ const iconSizes = (purpose) =>
 assert.deepEqual(iconSizes('any'), ['192x192', '512x512']);
 assert.deepEqual(iconSizes('maskable'), ['512x512']);
 
+// A worker that answered requests could serve an old lesson.
+const worker = await staticFile('push-worker.js').then(String);
+assert.match(worker, /addEventListener\('push'/u);
+assert.doesNotMatch(worker, /addEventListener\('fetch'|\bcaches\b/u);
+
 const copy = await mkdtemp(join(tmpdir(), 'unwash-api-'));
 Object.assign(process.env, {
   APP_ENV: 'preview',

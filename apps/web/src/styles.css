@@ -732,13 +732,13 @@ body {
   justify-self: start;
 }
 
-.install-help {
+:is(.install-help, .reminder-settings) {
   display: grid;
   justify-items: start;
   gap: var(--space-8);
 }
 
-.install-help :is(h3, p) {
+:is(.install-help, .reminder-settings) :is(h3, p) {
   margin-block: 0;
 }
 

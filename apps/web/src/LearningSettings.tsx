@@ -5,6 +5,7 @@ import { Credits } from './Credits';
 import { Button } from './design/primitives';
 import { InstallHelp } from './InstallHelp';
 import { MilestoneOrder, type Milestone } from './MilestoneOrder';
+import { ReminderSettings } from './ReminderSettings';
 
 type TimezoneSettings = {
   timezone: string | null;
@@ -39,11 +40,13 @@ const knownErrors: Record<string, string> = {
 
 export function LearningSettings({
   getToken,
+  accountId,
   effectiveTimezone,
   onExit,
   accountData,
 }: {
   getToken: () => Promise<string | null>;
+  accountId: string;
   effectiveTimezone: string | null;
   onExit: () => void;
   accountData?: ReactNode;
@@ -333,6 +336,11 @@ export function LearningSettings({
       )}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}
+      <ReminderSettings
+        getToken={getToken}
+        accountId={accountId}
+        hasTimezone={effectiveTimezone !== null}
+      />
       <InstallHelp />
       <Credits />
       {accountData}

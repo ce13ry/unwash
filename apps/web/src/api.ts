@@ -86,7 +86,11 @@ export async function requestAccountProcedure<Result>(
     | 'getSettings'
     | 'updateBundleSize'
     | 'reorderMilestones'
-    | 'updateTimezone',
+    | 'updateTimezone'
+    | 'getDevice'
+    | 'enable'
+    | 'setTime'
+    | 'disable',
   command?: object,
   signal?: AbortSignal,
 ): Promise<Result> {
@@ -99,35 +103,42 @@ export async function requestAccountProcedure<Result>(
     'reorderMilestones',
     'updateTimezone',
   ].includes(procedure);
+  const reminders = ['getDevice', 'enable', 'setTime', 'disable'].includes(
+    procedure,
+  );
   const router = settings
     ? 'settings'
-    : [
-          'getToday',
-          'getSession',
-          'moveCheckpoint',
-          'completeContextReading',
-          'claimAchievement',
-          'markAlreadyKnown',
-        ].includes(procedure)
-      ? 'lesson'
+    : reminders
+      ? 'reminders'
       : [
-            'getReadiness',
-            'getDashboard',
-            'getActivityMonth',
-            'setInitialTimezone',
+            'getToday',
+            'getSession',
+            'moveCheckpoint',
+            'completeContextReading',
+            'claimAchievement',
+            'markAlreadyKnown',
           ].includes(procedure)
-        ? 'home'
-        : ['getWeekDeck', 'recordPass', 'getAllDeck'].includes(procedure)
-          ? 'practice'
-          : [
-                'listCharacters',
-                'listFinishedMilestones',
-                'sendBackToLearn',
-              ].includes(procedure)
-            ? 'library'
-            : ['openReview', 'completeReview', 'getReport'].includes(procedure)
-              ? 'weekly'
-              : 'onboarding';
+        ? 'lesson'
+        : [
+              'getReadiness',
+              'getDashboard',
+              'getActivityMonth',
+              'setInitialTimezone',
+            ].includes(procedure)
+          ? 'home'
+          : ['getWeekDeck', 'recordPass', 'getAllDeck'].includes(procedure)
+            ? 'practice'
+            : [
+                  'listCharacters',
+                  'listFinishedMilestones',
+                  'sendBackToLearn',
+                ].includes(procedure)
+              ? 'library'
+              : ['openReview', 'completeReview', 'getReport'].includes(
+                    procedure,
+                  )
+                ? 'weekly'
+                : 'onboarding';
   const queryWithInput = [
     'getSession',
     'listCharacters',

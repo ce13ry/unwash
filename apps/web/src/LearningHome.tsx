@@ -386,6 +386,7 @@ export function LearningHome({
       <Card>
         <LearningSettings
           getToken={getToken}
+          accountId={accountId}
           accountData={accountData}
           effectiveTimezone={
             dashboard.action === 'timezone_required' ? null : dashboard.timezone
