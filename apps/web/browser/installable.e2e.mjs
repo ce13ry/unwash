@@ -66,10 +66,13 @@ const responses = {
   },
 };
 
-async function openHome(page) {
+async function openHome(page, home = dashboard) {
   await page.route('**/api/trpc/*', (route) => {
     const procedure = new URL(route.request().url()).pathname.split('/').at(-1);
-    return result(route, responses[procedure]);
+    return result(
+      route,
+      procedure === 'home.getDashboard' ? home : responses[procedure],
+    );
   });
   await page.goto('/home');
   await page.getByRole('button', { name: 'Sign in fixture' }).click();
@@ -227,3 +230,45 @@ for (const [width, height, area] of [
     await expect(page.getByRole('heading', { name: 'steam 0' })).toBeVisible();
     await inside('learn');
   });
+
+test('Home does not scroll when everything fits on the phone', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await setInsets(page, { top: 59, right: 0, bottom: 34, left: 0 });
+  await openHome(page, {
+    ...dashboard,
+    profile: { ...dashboard.profile, start: 'HSK 2', target: 'HSK 4' },
+    action: 'sunday',
+    localDate: '2026-03-08',
+    progress: {
+      learned: 0,
+      target: 725,
+      levels: [
+        { label: 'HSK 3', learned: 0, target: 284 },
+        { label: 'HSK 4', learned: 0, target: 441 },
+      ],
+      milestones: Array.from({ length: 4 }, (_, index) => ({
+        id: 'goal-' + index,
+        goal: 'Follow a group chat about weekend plans.',
+        remaining: 90,
+      })),
+    },
+    week: Array.from({ length: 7 }, (_, index) => ({
+      date: '2026-03-0' + (index + 2),
+      weekday: index + 1,
+      current: index === 6,
+      state: index === 6 ? 'review' : 'open',
+    })),
+  });
+  const last = page.getByRole('button', { name: 'All Flashcards' });
+  await expect(last).toBeVisible();
+  await page.screenshot({ path: info.outputPath('home-fits.png') });
+  const { bottom, scrollable } = await last.evaluate((element) => ({
+    bottom: element.getBoundingClientRect().bottom,
+    scrollable:
+      globalThis.document.documentElement.scrollHeight - globalThis.innerHeight,
+  }));
+  expect(bottom).toBeLessThanOrEqual(852 - 34);
+  expect(scrollable).toBe(0);
+});
