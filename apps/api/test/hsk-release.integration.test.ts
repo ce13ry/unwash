@@ -17,6 +17,7 @@ import {
 } from '../scripts/curriculum/published';
 import { loadMigrations, runMigrations } from '../scripts/migration-runner';
 import { createApp } from '../src/app';
+import type { listFinishedMilestones } from '../src/claim-milestone';
 import type { getLessonSession } from '../src/lesson-session';
 import type { getOnboardingState } from '../src/onboarding';
 import type { getDiagnosis } from '../src/placement';
@@ -65,6 +66,20 @@ it('explains every silent reading and says who checked each recording', () => {
       review.reviewer === 'ai-agent-file-check-not-listened',
   );
   expect(unheard.length).toBeGreaterThan(800);
+});
+
+it('ends every goal with a passage made of the characters it teaches', () => {
+  const { milestones, sentences } = releases.at(-1)!.snapshot;
+  expect(milestones).toHaveLength(13);
+  for (const { id, characterIds, challenge } of milestones) {
+    const passage = sentences.find((row) => row.id === challenge?.sentenceId);
+    expect(passage?.spans.length, id).toBeGreaterThan(5);
+    expect(characterIds, id).toEqual(
+      expect.arrayContaining(
+        passage!.spans.map(({ characterId }) => characterId),
+      ),
+    );
+  }
 });
 
 describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
@@ -237,5 +252,45 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     await next('complete_review');
     await open();
     expect(session!.reading.length).toBeGreaterThan(0);
+
+    // A finished goal can be reopened once its first showing is over.
+    const finished = () =>
+      call<Awaited<ReturnType<typeof listFinishedMilestones>>>(
+        'library.listFinishedMilestones',
+      );
+    const goal = releases
+      .at(-1)!
+      .snapshot.milestones.find(({ id }) => id === 'read-contract-terms')!;
+    await db.pool.query(
+      `insert into unwash.user_milestone_completions (user_id, milestone_id, lesson_id, rank)
+       select user_id, $1, id, 1 from unwash.lesson_instances where id = $2`,
+      [goal.id, lesson.id],
+    );
+    expect(await finished()).toEqual({ milestones: [] });
+    expect(await call('home.getDashboard')).toMatchObject({
+      hasFinishedMilestones: false,
+    });
+    await db.pool.query(
+      'update unwash.user_milestone_completions set presented_at = now()',
+    );
+    expect(await finished()).toEqual({
+      milestones: [
+        {
+          id: goal.id,
+          goal: goal.goal,
+          action: goal.action,
+          challenge: {
+            text: expect.stringMatching(/^乙方应于每月五日前偿还贷款。/u),
+            language: 'zh-Hans',
+            prompt: goal.challenge!.prompt,
+            answer: goal.challenge!.answer,
+            sample: false,
+          },
+        },
+      ],
+    });
+    expect(await call('home.getDashboard')).toMatchObject({
+      hasFinishedMilestones: true,
+    });
   });
 });

@@ -412,6 +412,16 @@ body {
   background: var(--surface-positive);
 }
 
+.finished-milestones {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-16);
+}
+
+.finished-milestones > .milestone-ability {
+  justify-self: stretch;
+}
+
 .milestone-ability h3,
 .milestone-ability p {
   margin: 0;

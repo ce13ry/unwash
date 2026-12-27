@@ -14,6 +14,36 @@ export type EarnedMilestone = {
   } | null;
 };
 
+export function MilestoneAbility({
+  milestone: { goal, action, challenge },
+}: {
+  milestone: EarnedMilestone;
+}) {
+  return (
+    <div className="milestone-ability">
+      <h3>{goal}</h3>
+      <p>{action}</p>
+      {challenge && (
+        <>
+          {challenge.sample && (
+            <p>
+              <small>Sample · local preview</small>
+            </p>
+          )}
+          <p className="design-han milestone-passage" lang={challenge.language}>
+            {challenge.text}
+          </p>
+          <p>{challenge.prompt}</p>
+          <details>
+            <summary>Check your answer</summary>
+            <p>{challenge.answer}</p>
+          </details>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function MilestoneAchievement({
   achievements,
   heading,
@@ -66,31 +96,8 @@ export function MilestoneAchievement({
       <h2 ref={heading} tabIndex={-1}>
         Milestone reached
       </h2>
-      {achievements.map(({ id, goal, action, challenge }) => (
-        <div className="milestone-ability" key={id}>
-          <h3>{goal}</h3>
-          <p>{action}</p>
-          {challenge && (
-            <>
-              {challenge.sample && (
-                <p>
-                  <small>Sample · local preview</small>
-                </p>
-              )}
-              <p
-                className="design-han milestone-passage"
-                lang={challenge.language}
-              >
-                {challenge.text}
-              </p>
-              <p>{challenge.prompt}</p>
-              <details>
-                <summary>Check your answer</summary>
-                <p>{challenge.answer}</p>
-              </details>
-            </>
-          )}
-        </div>
+      {achievements.map((milestone) => (
+        <MilestoneAbility key={milestone.id} milestone={milestone} />
       ))}
       {sound !== 'unavailable' && (
         <Button

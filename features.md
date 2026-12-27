@@ -152,7 +152,8 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 * Uses a brief audio cue and restrained celebratory visual treatment such as confetti.
 * Clearly explains the practical ability the user has unlocked and presents one real-world action prompt tied to that milestone (e.g., *"You can start reading common menu items—try ordering from a Chinese menu"*, or *"Try switching your phone language"*).
 * The moment should feel warm and meaningful without introducing badges, points, or recurring challenge pressure. No daily nag challenges.
-* Ends with the final **`Return Home`** action.
+* Ends with a short passage in the milestone's own characters, a comprehension question and a hidden answer.
+* Offers a final **`Return Home`** action. The Home progress card then links to **`Finished milestones`**, where the learner can reread each passage.
 
 
 

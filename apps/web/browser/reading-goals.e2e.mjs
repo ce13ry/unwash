@@ -14,7 +14,7 @@ const transit = 'Read transit signs and short travel directions.';
 for (const goal of [family, transit]) {
   test(`ranking ${goal} first leads to its reading challenge`, async ({
     page,
-  }) => {
+  }, info) => {
     test.setTimeout(120_000);
     const button = (name) => page.getByRole('button', { name, exact: true });
     const heading = (name) => page.getByRole('heading', { name, exact: true });
@@ -178,6 +178,17 @@ for (const goal of [family, transit]) {
     await expect(answer).toBeHidden();
     await page.getByText('Check your answer', { exact: true }).press('Enter');
     await expect(answer).toBeVisible();
+    await activate('Return Home');
+
+    // The passage stays available after its first showing.
+    await activate('Finished milestones');
+    await expect(heading('Finished milestones')).toBeFocused();
+    await expect(page.locator('.milestone-passage')).toHaveText(passage);
+    await expect(answer).toBeHidden();
+    await checkPhoneLayout();
+    await page
+      .locator('.finished-milestones')
+      .screenshot({ path: info.outputPath('finished-milestones.png') });
     await activate('Return Home');
 
     if (goal === family) {

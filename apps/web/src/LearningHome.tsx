@@ -11,6 +11,7 @@ import { isReadingGoalsPreview } from './reading-goals-preview';
 import { ActivityHistory } from './ActivityHistory';
 import { LessonSession, type LessonSessionData } from './LessonSession';
 import { AllFlashcards } from './AllFlashcards';
+import { FinishedMilestones } from './FinishedMilestones';
 import { SundayReview } from './SundayReview';
 import { WeekPractice } from './WeekPractice';
 import { LearningSettings } from './LearningSettings';
@@ -35,6 +36,7 @@ type Dashboard = { profile: Profile } & (
       completedLessonId?: string;
       weeklyReportSaved?: boolean;
       pendingAchievementLessonId?: string;
+      hasFinishedMilestones: boolean;
       week: {
         date: string;
         weekday: number;
@@ -117,7 +119,7 @@ export function LearningHome({
     { action: 'lesson' }
   > | null>(null);
   const [view, setView] = useState<
-    'week' | 'all' | 'sunday' | 'history' | 'settings' | null
+    'week' | 'all' | 'sunday' | 'history' | 'finished' | 'settings' | null
   >(() => {
     if (
       import.meta.env.DEV &&
@@ -140,7 +142,8 @@ export function LearningHome({
   const heading = useRef<HTMLHeadingElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const historyButton = useRef<HTMLButtonElement>(null);
-  const restoreFocus = useRef<'settings' | 'history' | null>(null);
+  const finishedButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef<'settings' | 'history' | 'finished' | null>(null);
   const zoneOperation = useRef<{
     timezone: string;
     operationId: string;
@@ -220,10 +223,12 @@ export function LearningHome({
   useEffect(() => {
     if (!dashboardLoaded || view || lesson) return;
     if (restoreFocus.current) {
-      (restoreFocus.current === 'settings'
-        ? settingsButton
-        : historyButton
-      ).current?.focus();
+      const buttons = {
+        settings: settingsButton,
+        history: historyButton,
+        finished: finishedButton,
+      };
+      buttons[restoreFocus.current].current?.focus();
       restoreFocus.current = null;
     } else {
       heading.current?.focus();
@@ -407,6 +412,19 @@ export function LearningHome({
       </Card>
     );
 
+  if (view === 'finished')
+    return (
+      <Card>
+        <FinishedMilestones
+          getToken={getToken}
+          onExit={() => {
+            restoreFocus.current = 'finished';
+            setView(null);
+          }}
+        />
+      </Card>
+    );
+
   const { profile } = dashboard;
   const progress =
     dashboard.action === 'timezone_required' ? null : dashboard.progress;
@@ -486,6 +504,20 @@ export function LearningHome({
             )}
           </>
         )}
+        {dashboard.action !== 'timezone_required' &&
+          dashboard.hasFinishedMilestones && (
+            <Button
+              ref={finishedButton}
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                setIssue('');
+                setView('finished');
+              }}
+            >
+              Finished milestones
+            </Button>
+          )}
       </Card>
       {dashboard.action === 'timezone_required' ? (
         <Card>

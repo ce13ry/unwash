@@ -24,7 +24,7 @@ Choose **Try the family meals lesson** to jump to five new HSK 1 cards and read 
 
 ## Try the full HSK character inventory
 
-The scenario picker publishes the stored `hsk-1-6-v1` release into the disposable database and shows **Explore HSK 1–6**. It needs no other files. Set `UNWASH_HSK_RELEASE` to `0` for the smaller reading goals sample.
+The scenario picker publishes the stored `hsk-1-6-v2` release into the disposable database and shows **Explore HSK 1–6**. It needs no other files. Set `UNWASH_HSK_RELEASE` to `0` for the smaller reading goals sample.
 
 ### Rebuild it from the sources
 
@@ -39,9 +39,9 @@ $env:UNWASH_HSK_AUDIO = 'C:/path/to/audio-cmn'      # optional pronunciation cli
 corepack pnpm --filter @unwash/web test:scenarios
 ```
 
-The owner's copy of the sources behind `hsk-1-6-v1` is in `unwash-sources` in their Windows user folder. On 2026-12-27 a rebuild from it matched the published hashes.
+The owner's copy of the sources behind the HSK 1–6 releases is in `unwash-sources` in their Windows user folder. On 2026-12-27 a rebuild from it matched the published `hsk-1-6-v1` hashes.
 
-To store a new build, run `corepack pnpm --filter @unwash/api curriculum:build-hsk` with all five paths set. It rewrites the release files, copies the clips into `curriculum/media` and prints the hashes to record in `apps/api/scripts/curriculum/published.ts`. `hsk-1-6-v1` is published, so give the next build a new version and ID before storing it.
+To store a new build, run `corepack pnpm --filter @unwash/api curriculum:build-hsk` with all five paths set. It rewrites the release files, copies the clips into `curriculum/media` and prints the hashes to record in `apps/api/scripts/curriculum/published.ts`. Published releases cannot change. Once `hsk-1-6-v2` is published, give the next build a new version, ID and parent before storing it.
 
 Generate the inventory with the [existing syllabus extractor](../../curriculum/README.md). Download the [CC-CEDICT version 1 gzip](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) and the [Jieba frequency list](https://github.com/fxsjy/jieba/blob/master/jieba/dict.txt). CC-CEDICT readings and glosses are adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Jieba frequencies rank example choices during import.
 

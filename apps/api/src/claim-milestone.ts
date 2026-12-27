@@ -2,9 +2,11 @@ import { TRPCError } from '@trpc/server';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
+import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import { applyOperation } from './database/idempotency';
 import { findLesson, lessonIdInput } from './lesson-session';
 import { lockLearningAccount } from './onboarding-completion';
+import { loadSnapshot } from './release-snapshot';
 
 export const claimAchievementInput = lessonIdInput.extend({
   operationId: z.uuidv7(),
@@ -40,39 +42,72 @@ export async function claimAchievement(
   if (!result.presented) return { achievements: [] };
   // A receipt stores only the lesson reference. Award membership and order
   // are stable, and the text comes from the immutable release that was earned.
-  const { rows } = await database.execute<{
-    id: string;
-    goal: string;
-    action: string;
-    challenge: {
-      text: string;
-      language: string;
-      prompt: string;
-      answer: string;
-      sample: boolean;
-    } | null;
-  }>(sql`
-    select award.milestone_id as id, milestone ->> 'goal' as goal, milestone ->> 'action' as action,
-      case when passage is not null then jsonb_build_object(
-        'text', passage ->> 'text',
-        'language', release.snapshot #>> '{track,languageTag}',
-        'prompt', milestone #>> '{challenge,prompt}',
-        'answer', milestone #>> '{challenge,answer}',
-        'sample', release.snapshot #>> '{release,intent}' = 'preview'
-      ) end as challenge
+  const { rows } = await database.execute<Award>(sql`
+    select award.milestone_id, lesson.release_id
     from unwash.user_milestone_completions as award
     join unwash.lesson_instances as lesson on lesson.id = award.lesson_id
-    join unwash.curriculum_releases as release on release.id = lesson.release_id
-    cross join lateral jsonb_array_elements(release.snapshot -> 'milestones') as milestone
-    left join lateral jsonb_array_elements(release.snapshot -> 'sentences') as passage
-      on passage ->> 'id' = milestone #>> '{challenge,sentenceId}'
     where award.user_id = ${userId} and award.lesson_id = ${result.lessonId}
-      and milestone ->> 'id' = award.milestone_id
     order by award.rank, award.milestone_id
   `);
-  return {
-    achievements: rows.map(({ challenge, ...award }) =>
-      challenge ? { ...award, challenge } : award,
-    ),
-  };
+  return { achievements: await describeAwards(database, rows) };
+}
+
+/** Milestones whose achievement moment the learner has already seen. */
+export async function listFinishedMilestones(
+  database: NodePgDatabase,
+  userId: string,
+) {
+  const { rows } = await database.execute<Award>(sql`
+    select award.milestone_id, lesson.release_id
+    from unwash.user_milestone_completions as award
+    join unwash.lesson_instances as lesson on lesson.id = award.lesson_id
+    where award.user_id = ${userId} and award.presented_at is not null
+    order by award.completed_at desc, award.rank, award.milestone_id
+  `);
+  return { milestones: await describeAwards(database, rows) };
+}
+
+type Award = { milestone_id: string; release_id: string };
+const awardContent = z.object({
+  release: z.object({ intent: z.string() }),
+  track: z.object({ languageTag: z.string() }),
+  milestones: releaseFilesSchema.shape.milestones,
+  sentences: z.array(z.object({ id: z.string(), text: z.string() })),
+});
+
+/** The goal and closing passage as they were in the release each was earned in. */
+async function describeAwards(
+  database: NodePgDatabase,
+  awards: readonly Award[],
+) {
+  const contents = new Map<string, z.infer<typeof awardContent>>();
+  const described = [];
+  for (const { milestone_id, release_id } of awards) {
+    let content = contents.get(release_id);
+    if (!content) {
+      content = awardContent.parse(await loadSnapshot(database, release_id));
+      contents.set(release_id, content);
+    }
+    const milestone = content.milestones.find(({ id }) => id === milestone_id);
+    if (!milestone) continue;
+    const { id, goal, action, challenge } = milestone;
+    const passage =
+      challenge &&
+      content.sentences.find((row) => row.id === challenge.sentenceId);
+    described.push({
+      id,
+      goal,
+      action,
+      ...(passage && {
+        challenge: {
+          text: passage.text,
+          language: content.track.languageTag,
+          prompt: challenge!.prompt,
+          answer: challenge!.answer,
+          sample: content.release.intent === 'preview',
+        },
+      }),
+    });
+  }
+  return described;
 }

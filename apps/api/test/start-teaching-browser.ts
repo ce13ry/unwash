@@ -323,17 +323,15 @@ async function seedReadingGoals() {
     await compileRelease(root, join(root, 'releases', track, 's04-transit-v1')),
   );
   if (storedHsk) {
-    const release = await compileRelease(
-      root,
-      join(root, 'releases', track, hskReleaseVersion),
-    );
-    await publishRelease(
-      db.pool,
-      release,
-      approvedReleases[1].approval,
-      media,
-      parent,
-    );
+    let release = parent;
+    for (const { version, approval } of approvedReleases.slice(1)) {
+      const next = await compileRelease(
+        root,
+        join(root, 'releases', track, version),
+      );
+      await publishRelease(db.pool, next, approval, media, release);
+      release = next;
+    }
     console.log(
       `Published ${hskReleaseVersion} locally with ${release.snapshot.characters.length} characters.`,
     );

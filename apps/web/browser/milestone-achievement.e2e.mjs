@@ -122,4 +122,22 @@ test('earned lesson requires Continue and presents the achievement once after a 
     page.getByRole('heading', { name: 'Milestone reached' }),
   ).toHaveCount(0);
   expect(claims).toHaveLength(2);
+
+  await page.getByRole('button', { name: 'Return Home' }).click();
+  const finished = page.getByRole('button', { name: 'Finished milestones' });
+  await finished.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Finished milestones' }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Read transit signs and short travel directions.',
+    }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => globalThis.document.documentElement.scrollWidth),
+  ).toBe(320);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Return Home' }).click();
+  await expect(finished).toBeFocused();
 });
