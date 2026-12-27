@@ -575,6 +575,12 @@ body {
   font-size: 1.125rem;
 }
 
+.reminder-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
 .home-feature-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

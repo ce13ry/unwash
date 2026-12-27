@@ -114,6 +114,9 @@ it('turns on at the chosen time, changes it, and turns off', async () => {
   fireEvent.click(await button('Turn off on this device'));
   expect(await button('Turn on reminders')).toBeEnabled();
   expect(reminders.removeDevice).toHaveBeenCalledWith(getToken);
+  // Home must not offer them again.
+  expect(reminders.offerDeclined('learner')).toBe(true);
+  expect(reminders.offerDeclined('someone-else')).toBe(false);
 });
 
 it('stays off when the permission prompt is closed', async () => {

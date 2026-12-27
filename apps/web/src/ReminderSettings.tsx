@@ -3,13 +3,13 @@ import { requestAccountProcedure } from './api';
 import { Button } from './design/primitives';
 import {
   currentEndpoint,
+  declineOffer,
   formatReminderTime,
   reminderSupport,
   removeDevice,
-  subscribeDevice,
-  unsubscribeDevice,
   type DeviceState,
 } from './reminders';
+import { turnOnReminders } from './turn-on-reminders';
 
 const times = Array.from({ length: 94 }, (_, index) => index * 15);
 const explanations = {
@@ -80,25 +80,14 @@ export function ReminderSettings({
 
   const turnOn = (publicKey: string) =>
     update(async () => {
-      const subscription = await subscribeDevice(publicKey, accountId);
-      if (!subscription) {
-        setSupport(reminderSupport());
-        return;
-      }
-      try {
-        await requestAccountProcedure(getToken, 'enable', {
-          minuteOfDay: minute,
-          subscription,
-        });
-      } catch (error) {
-        await unsubscribeDevice();
-        throw error;
-      }
-      setDevice({ publicKey, enabled: true, minuteOfDay: minute });
+      if (await turnOnReminders(getToken, accountId, publicKey, minute))
+        setDevice({ publicKey, enabled: true, minuteOfDay: minute });
+      else setSupport(reminderSupport());
     });
   const turnOff = (current: DeviceState) =>
     update(async () => {
       await removeDevice(getToken);
+      declineOffer(accountId);
       setDevice({ ...current, enabled: false });
     });
   const saveTime = (current: DeviceState) =>

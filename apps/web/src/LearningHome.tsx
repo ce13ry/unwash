@@ -11,6 +11,7 @@ import { isReadingGoalsPreview } from './reading-goals-preview';
 import { ActivityHistory } from './ActivityHistory';
 import { LessonSession, type LessonSessionData } from './LessonSession';
 import { AllFlashcards } from './AllFlashcards';
+import { ReminderOffer } from './ReminderOffer';
 import { FinishedMilestones } from './FinishedMilestones';
 import { SundayReview } from './SundayReview';
 import { WeekPractice } from './WeekPractice';
@@ -672,6 +673,7 @@ export function LearningHome({
                 </Button>
               )}
           </Card>
+          <ReminderOffer getToken={getToken} accountId={accountId} />
           <div className="home-feature-links">
             <Button
               variant="secondary"

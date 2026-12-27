@@ -10,6 +10,7 @@ export type ReminderSupport = 'ready' | 'install' | 'blocked' | 'unsupported';
 type GetToken = () => Promise<string | null>;
 
 const ownerKey = 'unwash.reminder-owner';
+const declinedKey = (userId: string) => 'unwash.reminder-declined.' + userId;
 const serverWaitMs = 3000;
 
 export function reminderSupport(): ReminderSupport {
@@ -26,6 +27,12 @@ export function reminderSupport(): ReminderSupport {
     return 'unsupported';
   return Notification.permission === 'denied' ? 'blocked' : 'ready';
 }
+
+/** Stops Home from offering reminders to this learner on this device. */
+export const declineOffer = (userId: string) =>
+  localStorage.setItem(declinedKey(userId), '1');
+export const offerDeclined = (userId: string) =>
+  localStorage.getItem(declinedKey(userId)) !== null;
 
 const timeFormat = new Intl.DateTimeFormat('en', {
   hour: 'numeric',

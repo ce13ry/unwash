@@ -112,6 +112,24 @@ const reminders = (page) =>
   page.getByRole('region', { name: 'Daily reminder' });
 
 for (const width of [320, 390]) {
+  test(`offers reminders on Home at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await setPermission(page, 'default');
+    await openHome(page);
+    const offer = reminders(page);
+    await expect(
+      offer.getByRole('button', { name: 'Turn on reminders' }),
+    ).toBeVisible();
+    await checkScreen(page, width);
+    await offer.getByRole('button', { name: 'Not now' }).click();
+    await expect(offer).toHaveCount(0);
+    await page.reload();
+    await expect(
+      page.getByRole('button', { name: 'Resume Lesson' }),
+    ).toBeVisible();
+    await expect(offer).toHaveCount(0);
+  });
+
   test(`shows reminder settings at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await setPermission(page, 'default');
