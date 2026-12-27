@@ -39,7 +39,9 @@ $env:UNWASH_HSK_AUDIO = 'C:/path/to/audio-cmn'      # optional pronunciation cli
 corepack pnpm --filter @unwash/web test:scenarios
 ```
 
-To store a new build, run `corepack pnpm --filter @unwash/api curriculum:build-hsk` with all five paths set. It rewrites the release files, copies the clips into `curriculum/media` and prints the hashes to record in `apps/api/scripts/curriculum/published.ts`. Give the release a new version and ID once this one has been published.
+The owner's copy of the sources behind `hsk-1-6-v1` is in `unwash-sources` in their Windows user folder. On 2026-12-27 a rebuild from it matched the published hashes.
+
+To store a new build, run `corepack pnpm --filter @unwash/api curriculum:build-hsk` with all five paths set. It rewrites the release files, copies the clips into `curriculum/media` and prints the hashes to record in `apps/api/scripts/curriculum/published.ts`. `hsk-1-6-v1` is published, so give the next build a new version and ID before storing it.
 
 Generate the inventory with the [existing syllabus extractor](../../curriculum/README.md). Download the [CC-CEDICT version 1 gzip](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) and the [Jieba frequency list](https://github.com/fxsjy/jieba/blob/master/jieba/dict.txt). CC-CEDICT readings and glosses are adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Jieba frequencies rank example choices during import.
 

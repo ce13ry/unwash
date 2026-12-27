@@ -1,6 +1,6 @@
 # Transit content, second draft: owner review
 
-**Status:** The project owner approved the content and its use in the repository and app on 2026-12-26. It is published only in a local preview database. This covers Simplified Mandarin only.
+**Status:** The project owner approved the content and its use in the repository and app on 2026-12-26. It was published to the shared database on 2026-12-27 and replaced the same day by [`hsk-1-6-v1`](hsk-1-6-v1-review.md). This covers Simplified Mandarin only.
 
 - Candidate SHA-256: `dd6eecd0a69ffdb8eac558f67073a6fa7d704b88022db37985ec21110be2d2b7`
 - Report SHA-256: `a270830df7336608a82d40b7fd4fb61ab49bbef00a32945ee2e9d5dee790c367`
@@ -149,4 +149,4 @@ Check two pronunciations in particular. 一次 uses the spoken tone, yí cì. �
 - [x] Owner approved the teaching order, sentences and example words, and their rights.
 - [x] Owner approved the 35-character achievement.
 - [x] Publication rehearsed on a disposable local database, replacing `s04-transit-v1` as the active release.
-- [ ] Publish to the shared database with separate approval.
+- [x] Published to the shared database on 2026-12-27.

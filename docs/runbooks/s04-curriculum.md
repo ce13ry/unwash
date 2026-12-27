@@ -26,7 +26,7 @@ Pass `--approval <file>` and `--media-dir <path>` to `curriculum:rehearse <track
 
 ## Publish the next approved release
 
-With separate authorization and a fresh backup, set `MIGRATION_DATABASE_URL` privately as in the [database runbook](s02-database.md#shared-supabase-rollout). The first command only reports the live release and the next one. The second switches to it. Releases go live one at a time in the order of `apps/api/scripts/curriculum/published.ts`, so run it once for `transit-v2` and again for `hsk-1-6-v1`. Deploy the matching app and upload the new clips to R2 before `hsk-1-6-v1`. Add `--undo` to go back one release.
+With separate authorization and a fresh backup, set `MIGRATION_DATABASE_URL` privately as in the [database runbook](s02-database.md#shared-supabase-rollout). The first command only reports the live release and the next one. The second switches to it. Releases go live one at a time in the order of `apps/api/scripts/curriculum/published.ts`, so run it once for `transit-v2` and again for `hsk-1-6-v1`. Deploy the matching app and upload the new clips to R2 before `hsk-1-6-v1`. Add `--undo` to go back one release. Both were published on 2026-12-27, and `hsk-1-6-v1` is live.
 
 ```powershell
 corepack pnpm --filter @unwash/api curriculum:publish --project-ref <unwash-project-ref>

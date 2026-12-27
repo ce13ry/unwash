@@ -1284,13 +1284,13 @@ Execute one checkpoint at a time.
 #### P5 checkpoint 7 evidence
 
 - **Scope.** On 2026-12-26 the owner approved a Simplified-only launch with at most 250 daily learners. The server already withholds Traditional outside local development. The learner limit is an operating rule without enforcement in the app.
-- **Content.** The launch slice matches its S04 approval hashes, and all 65 live audio clips match their approved bytes. New learners get no reading sentences for their first one to six lessons, depending on placement and pace, and ranges starting at HSK 2 or 3 never get one. The longest path is 13 lessons. A [second draft release](docs/evidence/transit-v2-review.md) closes the sentence gap in simulation. The owner approved it, and it is not yet published to the shared database. The reading selector now counts characters below the starting level as known.
+- **Content.** The launch slice matches its S04 approval hashes, and all 65 live audio clips match their approved bytes. New learners get no reading sentences for their first one to six lessons, depending on placement and pace, and ranges starting at HSK 2 or 3 never get one. The longest path is 13 lessons. A [second draft release](docs/evidence/transit-v2-review.md) closes the sentence gap in simulation. The owner approved it, and it was published on 2026-12-27 before the HSK 1–6 release replaced it. The reading selector now counts characters below the starting level as known.
 - **Regression evidence.** All 190 repository tests, the build smoke test and 13 onboarding and curriculum browser tests passed. The 16 learner browser tests passed in both Chrome and Edge.
 - **Checklist.** The [release checklist](docs/evidence/p5-release-checklist.md) records the content gaps, browser and device matrix, hosted checks and owner decisions.
 
-- **HSK 1–6.** The [HSK 1–6 release](docs/evidence/hsk-1-6-v1-review.md) is stored and passed the agent's review and a local publication rehearsal. It is not published. Most of its recordings have not been listened to.
+- **HSK 1–6.** The [HSK 1–6 release](docs/evidence/hsk-1-6-v1-review.md) passed the agent's review and has been live on the hosted site since 2026-12-27. Most of its recordings have not been listened to, and the owner decided they need no human review.
 
-Checkpoint 7 stays open until the approved content is published and the hosted and manual checks are recorded. The live site has no Clerk webhook signing secret, so account deletion cannot finish there yet. Gate E, production changes and public launch remain separate decisions.
+Checkpoint 7 stays open until the hosted and manual checks are recorded. The approved content is published, and account deletion through the signed Clerk webhook works on the live site. Gate E, production changes and public launch remain separate decisions.
 
 ## 7. Product-story traceability
 
