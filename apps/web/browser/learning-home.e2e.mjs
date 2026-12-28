@@ -659,7 +659,14 @@ test('keeps the finished flashcard buttons at the bottom of a phone screen', asy
       };
     }),
   ).toEqual({ active: true, ring: 'none', overlay: 'rgba(0, 0, 0, 0)' });
+  // The card gives under the finger, then settles as the answer appears.
+  const grid = page.locator('.review-card .design-grid');
+  await expect(grid).toHaveCSS('transform', 'matrix(0.96, 0, 0, 0.96, 0, 0)');
   await page.mouse.up();
+  await expect(grid).toHaveCSS('animation-name', 'review-settle');
+  await expect(grid).toHaveCSS('transform', 'none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(grid).toHaveCSS('animation-name', 'none');
   await page.getByRole('button', { name: 'Got it' }).click();
 
   const saveAgain = page.getByRole('button', { name: 'Save again' });
