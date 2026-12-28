@@ -8,6 +8,7 @@ import { sendBackQuestion } from './confirm-send-back';
 import { Button } from './design/primitives';
 import { nextCard, removeCard, startCycle } from './practice-cycle';
 import { RevealCard, type ReviewCard } from './RevealCard';
+import { upcomingCards, useCharacterFonts } from './use-character-fonts';
 import { useConfirm } from './use-confirm';
 
 type Deck = {
@@ -42,6 +43,17 @@ export function AllPractice({
     ({ characterId }) => characterId === cycle.remaining[0],
   );
   const empty = deck !== null && !card;
+
+  useCharacterFonts(
+    cycle.remaining
+      .slice(0, upcomingCards)
+      .map(
+        (id) =>
+          deck?.cards.find(({ characterId }) => characterId === id)?.glyph,
+      )
+      .join(''),
+    deck?.track,
+  );
 
   useEffect(() => heading.current?.focus(), [empty]);
 

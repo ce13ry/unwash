@@ -7,6 +7,7 @@ import {
   type Track,
 } from './api';
 import { Button } from './design/primitives';
+import { useCharacterFonts } from './use-character-fonts';
 import { useConfirm } from './use-confirm';
 import { Warmup, type WarmupCard } from './Warmup';
 import { Learn, type TeachingCard } from './Learn';
@@ -84,6 +85,15 @@ export function LessonSession({
   const pending = useRef<{ key: string; id: string } | null>(null);
   const current = sections.indexOf(lesson.section);
   const achievementKey = 'unwash.achievement-claim.' + lesson.id;
+
+  useCharacterFonts(
+    [
+      ...[...warmup, ...teaching, ...review].map(({ glyph }) => glyph),
+      ...teaching.flatMap(({ compounds }) => compounds.map(({ text }) => text)),
+      ...reading.map(({ text }) => text),
+    ].join(''),
+    track,
+  );
 
   useEffect(() => {
     heading.current?.focus();

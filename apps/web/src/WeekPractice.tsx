@@ -7,6 +7,7 @@ import {
 } from './api';
 import { sendBackQuestion } from './confirm-send-back';
 import { Button, CharacterDisplay } from './design/primitives';
+import { upcomingCards, useCharacterFonts } from './use-character-fonts';
 import { useConfirm } from './use-confirm';
 import {
   isRepeatedDifficulty,
@@ -86,6 +87,14 @@ export function WeekPractice({
   const prompted = prompt?.attempt;
   const ready = deck?.action === 'deck' ? deck : null;
   const finished = ready !== null && answers.length === ready.cards.length;
+
+  useCharacterFonts(
+    ready?.cards
+      .slice(answers.length, answers.length + upcomingCards)
+      .map(({ glyph }) => glyph)
+      .join('') ?? '',
+    ready?.track,
+  );
 
   useEffect(() => heading.current?.focus(), []);
 

@@ -176,6 +176,29 @@ try {
     /media-src https:\/\/unwash-audio\.ubcguessr\.com$/u,
   );
   assert.doesNotMatch(headers['Content-Security-Policy'], /'unsafe-eval'/u);
+
+  // File names in /assets change with their content. A missing asset must not
+  // answer with index.html, which browsers would then keep under its URL.
+  const phase = (name) => {
+    const start = routes.findIndex(({ handle }) => handle === name) + 1;
+    assert.ok(start > 0, name);
+    const end = routes.findIndex(({ handle }, i) => i >= start && handle);
+    return routes.slice(start, end < 0 ? undefined : end);
+  };
+  const missing = (path) =>
+    phase('filesystem').find(({ src }) => new RegExp(src).test(path));
+  assert.equal(missing('/assets/old-font.woff2').status, 404);
+  assert.equal(missing('/home').dest, '/index.html');
+  const [cacheRoute, ...others] = phase('hit');
+  assert.deepEqual(others, []);
+  assert.equal(cacheRoute.continue, true);
+  assert.equal(
+    cacheRoute.headers['Cache-Control'],
+    'public, max-age=31536000, immutable',
+  );
+  assert.match('/assets/font.woff2', new RegExp(cacheRoute.src));
+  for (const path of ['/index.html', '/push-worker.js', '/api/health'])
+    assert.doesNotMatch(path, new RegExp(cacheRoute.src));
   console.log('Built API function starts and answers correctly.');
   console.log('Web app manifest and icons are valid.');
 } finally {

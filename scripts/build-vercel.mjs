@@ -101,6 +101,16 @@ await writeJson(new URL('config.json', output), {
     // API paths never fall through to the web app.
     { src: '^/api(?:/.*)?$', dest: '/api' },
     { handle: 'filesystem' },
+    // A missing asset must not answer with a page that browsers then keep.
+    { src: '^/assets/.*$', status: 404 },
     { src: '^/.*$', dest: '/index.html' },
+    // Asset names change with their content, so browsers can keep the files.
+    { handle: 'hit' },
+    {
+      src: '^/assets/.*$',
+      headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
+      continue: true,
+      important: true,
+    },
   ],
 });
