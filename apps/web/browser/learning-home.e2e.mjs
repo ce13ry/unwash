@@ -692,3 +692,73 @@ test('keeps the finished flashcard buttons at the bottom of a phone screen', asy
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({ path: info.outputPath('finished.png') });
 });
+
+test('keeps Back to library beside the All Flashcards practice title', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  const character = {
+    characterId: 'one',
+    glyph: '方',
+    pinyin: 'fāng',
+    zhuyin: 'ㄈㄤ',
+    audioKey: null,
+  };
+  const reading = { track: 'mandarin-simplified', pronunciation: 'pinyin' };
+  await page.route('**/api/trpc/*', (route) => {
+    const procedure = new URL(route.request().url()).pathname.split('/').at(-1);
+    switch (procedure) {
+      case 'onboarding.getState':
+        return result(route, { nextStep: 'home' });
+      case 'home.getDashboard':
+        return result(route, { ...day, action: 'resume' });
+      case 'library.listCharacters':
+        return result(route, {
+          ...reading,
+          learned: 1,
+          total: 1,
+          items: [{ ...character, compounds: [] }],
+          nextCursor: null,
+          filters: { levels: [], milestones: [] },
+        });
+      case 'practice.getAllDeck':
+        return result(route, {
+          ...reading,
+          cards: [{ ...character, gloss: 'direction; side; square' }],
+        });
+      default:
+        throw new Error('Unexpected fixture procedure ' + procedure);
+    }
+  });
+  await page.goto('/home');
+  await page.getByRole('button', { name: 'Sign in fixture' }).click();
+  await page.getByRole('button', { name: 'All Flashcards' }).click();
+  await page.getByRole('button', { name: 'Practice all characters' }).click();
+
+  const title = page.getByRole('heading', { name: 'All Flashcards practice' });
+  const back = page.getByRole('button', { name: 'Back to library' });
+  const grid = page.locator('.review-card .design-grid');
+  await expect(grid).toBeVisible();
+  await page.screenshot({ path: info.outputPath('practice-front.png') });
+  const backBox = await back.boundingBox();
+  const titleBox = await title.boundingBox();
+  expect(backBox.x + backBox.width).toBeLessThanOrEqual(titleBox.x);
+  expect(backBox.y).toBeLessThan(titleBox.y + titleBox.height);
+  expect(backBox.y + backBox.height).toBeGreaterThan(titleBox.y);
+
+  const front = await grid.boundingBox();
+  await page.getByRole('button', { name: /Tap to Reveal/ }).click();
+  await expect(
+    page.getByRole('button', { name: 'Next character' }),
+  ).toBeVisible();
+  // The card settles for a moment after the press.
+  await expect.poll(() => grid.boundingBox()).toEqual(front);
+  expect(await back.boundingBox()).toEqual(backBox);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: info.outputPath('practice-back.png') });
+
+  await back.click();
+  await expect(
+    page.getByRole('heading', { name: 'All Flashcards', exact: true }),
+  ).toBeFocused();
+});
