@@ -113,6 +113,16 @@ export function AllPractice({
   return (
     <div className="lesson-session lesson-session--study">
       <div className="lesson-title">
+        <Button
+          variant="secondary"
+          className="lesson-home-icon lesson-back-icon"
+          aria-label="Back to library"
+          title="Back to library"
+          disabled={busy}
+          onClick={onExit}
+        >
+          <span aria-hidden="true" />
+        </Button>
         <h2 ref={heading} tabIndex={-1}>
           All Flashcards practice
         </h2>
@@ -170,9 +180,6 @@ export function AllPractice({
         <p role="status">Loading flashcards…</p>
       )}
       {message && <p role={message.role}>{message.text}</p>}
-      <Button variant="secondary" disabled={busy} onClick={onExit}>
-        Back to library
-      </Button>
     </div>
   );
 }
