@@ -1,4 +1,10 @@
-import { cleanup, render, renderHook, screen } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AllPractice } from './AllPractice';
 import { LessonSession, type LessonSessionData } from './LessonSession';
@@ -104,7 +110,8 @@ it.each([
   });
   render(screenUnderTest);
   await screen.findByRole('button', { name: /Tap to Reveal/ });
-  expect(loaded()).toBe(glyphs.slice(0, 10).join(''));
+  // The load starts in an effect, which can run just after the card appears.
+  await waitFor(() => expect(loaded()).toBe(glyphs.slice(0, 10).join('')));
 });
 
 it('a lesson loads the characters of every section', () => {
