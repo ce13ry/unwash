@@ -99,7 +99,7 @@ body {
     flex-direction: column;
   }
 
-  .bottom-action > :is(.design-button, .learn-actions) {
+  .bottom-action > :is(.design-button, .learn-actions, .finish-actions) {
     margin-block-start: auto;
   }
 
@@ -467,6 +467,15 @@ body {
 .learn-actions {
   display: grid;
   gap: var(--space-4);
+}
+
+.finish-actions {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.finish-actions p {
+  margin: 0;
 }
 
 /* Keep Next in reach when a card is taller than the screen. */

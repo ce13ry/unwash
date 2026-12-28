@@ -303,24 +303,26 @@ export function WeekPractice({
           )}
         </div>
       ) : finished ? (
-        <div className="review-card">
+        <div className="review-card bottom-action">
           <p className="review-progress" role="status">
             You’ve gone through all of this week’s characters.
           </p>
-          {saveFailed && (
-            <>
-              <p role="alert">Your answers could not be saved.</p>
-              <Button variant="secondary" onClick={() => void savePasses()}>
-                Save again
-              </Button>
-            </>
-          )}
-          <Button ref={tryAgain} onClick={restart}>
-            Try Again
-          </Button>
-          <Button variant="secondary" onClick={exit}>
-            Return Home
-          </Button>
+          <div className="finish-actions">
+            {saveFailed && (
+              <>
+                <p role="alert">Your answers could not be saved.</p>
+                <Button variant="secondary" onClick={() => void savePasses()}>
+                  Save again
+                </Button>
+              </>
+            )}
+            <Button ref={tryAgain} onClick={restart}>
+              Try Again
+            </Button>
+            <Button variant="secondary" onClick={exit}>
+              Return Home
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="review-card">

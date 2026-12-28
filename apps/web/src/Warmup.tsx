@@ -36,7 +36,7 @@ export function Warmup({
 
   if (!card)
     return (
-      <div className="review-card">
+      <div className="review-card bottom-action">
         <p>No characters to review yet.</p>
         <Button disabled={busy} onClick={() => onComplete([])}>
           Continue to Learn

@@ -133,6 +133,14 @@ test('saves detection, retries a lost lesson response after refresh, and resumes
   await expect(
     page.getByRole('heading', { name: 'Warmup', exact: true }),
   ).toBeVisible();
+  // With nothing to review, the button sits at the bottom of the phone screen.
+  await expect(page.getByText('No characters to review yet.')).toBeVisible();
+  const box = await page
+    .getByRole('button', { name: 'Continue to Learn' })
+    .boundingBox();
+  expect(box.y + box.height).toBeGreaterThan(740);
+  expect(box.y + box.height).toBeLessThanOrEqual(780);
+  await page.screenshot({ path: test.info().outputPath('empty-warmup.png') });
   expect(starts).toHaveLength(2);
   expect(starts[1]).toBe(starts[0]);
 
@@ -595,3 +603,68 @@ for (const [width, height] of [
     ).toBe(width);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
+
+test('keeps the finished flashcard buttons at the bottom of a phone screen', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  let saves = 0;
+  await page.route('**/api/trpc/*', (route) => {
+    const procedure = new URL(route.request().url()).pathname.split('/').at(-1);
+    switch (procedure) {
+      case 'onboarding.getState':
+        return result(route, { nextStep: 'home' });
+      case 'home.getDashboard':
+        return result(route, { ...day, action: 'resume' });
+      case 'practice.getWeekDeck':
+        return result(route, {
+          action: 'deck',
+          week: '2026-03-02',
+          track: 'mandarin-simplified',
+          pronunciation: 'pinyin',
+          cards: [
+            {
+              characterId: 'one',
+              glyph: '汽',
+              gloss: 'steam',
+              pinyin: 'qì',
+              zhuyin: 'ㄑㄧˋ',
+              audioKey: null,
+              learned: true,
+              recent: [],
+            },
+          ],
+        });
+      case 'practice.recordPass':
+        saves += 1;
+        return saves === 1 ? route.abort() : result(route, {});
+      default:
+        throw new Error('Unexpected fixture procedure ' + procedure);
+    }
+  });
+  await page.goto('/home');
+  await page.getByRole('button', { name: 'Sign in fixture' }).click();
+  await page.getByRole('button', { name: 'This Week’s Flashcards' }).click();
+  await page.getByRole('button', { name: /Tap to Reveal/ }).click();
+  await page.getByRole('button', { name: 'Got it' }).click();
+
+  const saveAgain = page.getByRole('button', { name: 'Save again' });
+  const again = page.getByRole('button', { name: 'Try Again' });
+  const home = page.getByRole('button', { name: 'Return Home' });
+  await expect(saveAgain).toBeVisible();
+  await page.screenshot({ path: info.outputPath('finished-unsaved.png') });
+  const failed = await again.boundingBox();
+  const save = await saveAgain.boundingBox();
+  expect(failed.y - (save.y + save.height)).toBeLessThan(20);
+
+  await saveAgain.click();
+  await expect(saveAgain).toHaveCount(0);
+  const first = await again.boundingBox();
+  const last = await home.boundingBox();
+  expect(first.y).toBe(failed.y);
+  expect(last.y - (first.y + first.height)).toBeLessThan(20);
+  expect(last.y + last.height).toBeGreaterThan(740);
+  expect(last.y + last.height).toBeLessThanOrEqual(780);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: info.outputPath('finished.png') });
+});
