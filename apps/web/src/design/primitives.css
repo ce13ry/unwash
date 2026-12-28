@@ -244,7 +244,9 @@
 
 .design-speaker {
   position: relative;
-  flex: 0 0 1em;
+  /* Safari ignores flex-basis when it sizes a button, which squeezes the text. */
+  flex: none;
+  inline-size: 1em;
   block-size: 1em;
 }
 
