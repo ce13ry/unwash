@@ -12,9 +12,6 @@ export function Warmup({
   track,
   pronunciation,
   busy,
-  heading = 'h4',
-  emptyText = 'No characters to review yet.',
-  finishLabel = 'Continue to Learn',
   onDirty,
   onComplete,
 }: {
@@ -22,11 +19,6 @@ export function Warmup({
   track: Track;
   pronunciation: PronunciationSystem;
   busy: boolean;
-  /** One level below the heading of the screen that shows the cards. */
-  heading?: 'h3' | 'h4';
-  emptyText?: string;
-  /** Names what follows the last card. */
-  finishLabel?: string;
   onDirty: (dirty: boolean) => void;
   onComplete: (selected: string[]) => void;
 }) {
@@ -45,9 +37,9 @@ export function Warmup({
   if (!card)
     return (
       <div className="review-card">
-        <p>{emptyText}</p>
+        <p>No characters to review yet.</p>
         <Button disabled={busy} onClick={() => onComplete([])}>
-          {finishLabel}
+          Continue to Learn
         </Button>
       </div>
     );
@@ -66,7 +58,7 @@ export function Warmup({
         revealed={revealed}
         turn={index}
         busy={busy}
-        heading={heading}
+        heading="h4"
         onReveal={() => setRevealed(true)}
         actions={
           <>
@@ -80,7 +72,7 @@ export function Warmup({
                 }
               }}
             >
-              {last ? finishLabel : 'Next character'}
+              {last ? 'Continue to Learn' : 'Next character'}
             </Button>
             {card.requeued ? (
               <p className="review-note">Sent back to To-Learn.</p>

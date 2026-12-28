@@ -212,7 +212,7 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 **`character_requeues`**
 
-- One row per character sent back outside a lesson: user, operation, character, source (`library`, `practice`, or `sunday`), and timestamp. One save can send back several characters. Weekly counts add these to the re-queue events recorded in lessons.
+- One row per character sent back outside a lesson: user, operation, character, source (`library` or `practice`), and timestamp. Older rows can have the source `sunday`, from the removed Sunday review.
 
 **`lesson_instances`**
 
@@ -241,28 +241,23 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 - Bounded recent attempts for This Week's Flashcards (All Flashcards answers are not stored): character, result, mode, timestamp, and pass identifier. The client submits a batch every ten answers, when a pass ends, when the learner leaves, and after a difficulty decision. `mode` is always `today`, a value that predates the weekly deck. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
 - The week is Monday to Sunday in the learner's timezone, by lesson completion time. The deck supplies each character's results since its latest completed lesson or its last difficulty decision, whichever is later. The client opens the popup immediately on the third miss within a five-appearance window, and the server checks the window again before recording the decision in `practice_decisions`.
 - Each saved pass deletes that learner's attempts and decisions older than 35 days. The operator retention pass applies the same cutoff across accounts, including inactive learners. [Database runbook](docs/runbooks/s02-database.md#retention-maintenance).
-- Keep only the detail needed for the rolling window and the current weekly report. Aggregate counts into the report and remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
+- Keep only the detail needed for the rolling window. Remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
 
 **`learning_events`**
 
 - Append-only audit/history record: event type, user, character/lesson references, timestamp, reason, and small versioned JSON payload.
 - Examples: `character_assigned`, `marked_already_known`, `lock_in_passed`, `character_learned`, `character_requeued`, `lesson_completed`, `milestone_completed`.
-- Current product state still lives in normal tables; this log exists for weekly metrics, debugging, and later analysis.
-- Retain durable lifecycle events such as learned/re-queued/milestone state. The operator can compact assignment and completion events older than 90 days for completed lessons with a saved report covering the event and completion week. Do not duplicate every flashcard answer in this table.
-
-**`weekly_reviews`**
-
-- The open Sunday review: week start, timezone, and the fixed card list with each character's release. It is deleted when its report is saved or when a later week's review opens.
+- Current product state still lives in normal tables; this log exists for metrics, debugging, and later analysis.
+- Retain durable lifecycle events such as learned/re-queued/milestone state. The operator can compact assignment and completion events older than 90 days for completed lessons. Do not duplicate every flashcard answer in this table.
 
 **`reminder_settings`** and **`push_subscriptions`**
 
 - One settings row per learner who has turned reminders on: chosen time, last opened time, and the last local date used for a reminder. The sender claims that date before it sends, so overlapping runs cannot send twice.
 - One subscription row per device, at most ten per learner. An address belongs to one learner at a time. Addresses and keys work like credentials: never log or export them.
 
-**`weekly_reports`**
+**`weekly_reviews`** and **`weekly_reports`**
 
-- One row per user and week. Snapshot generated when Sunday review completes: week start, counts, milestone progress, and schema version. The runtime role can insert and read reports but cannot change or delete them.
-- Past reports remain historically stable even if later data changes.
+- Kept from the Sunday review, which was removed on 2026-12-27. Nothing writes to them. Account exports still include them, and account deletion removes them.
 
 ### Required indexes
 
@@ -286,7 +281,7 @@ At minimum:
 - For v1, timezone changes take effect on the next unassigned day. Rate-limit suspicious repeated changes rather than inventing complex anti-cheat rules.
 - The countdown is a display derived from the server-returned next unlock instant; the browser clock is not authoritative.
 
-No midnight cron job is needed. Create a daily lesson or Sunday review the first time the user opens it. The daily reminder runs on a schedule, but it only reads lesson state.
+No midnight cron job is needed. Create a daily lesson the first time the user opens it. The daily reminder runs on a schedule, but it only reads lesson state.
 
 ### Daily assignment
 
@@ -300,12 +295,6 @@ Within one database transaction:
 6. Append assignment events.
 
 When “Already Know” is selected, atomically mark that item learned, append its required review eligibility, and pull the next eligible replacement. A unique client operation ID prevents double replacements on retry.
-
-### Sunday review
-
-- The first open on the learner's local Sunday fixes the review list. No lesson is assigned.
-- Finishing commits the send backs and the report in one transaction. The first saved report stands across devices.
-- A review opened on Sunday can be finished until the end of the next local day and is reported for the week it started in.
 
 ### Section navigation
 
@@ -358,9 +347,6 @@ practice.getAllDeck
 practice.recordPass
 library.listCharacters
 library.sendBackToLearn
-weekly.openReview
-weekly.completeReview
-weekly.getReport
 settings.get
 settings.updateBundleSize
 settings.reorderMilestones
@@ -489,7 +475,6 @@ Use a small explicit event dictionary, for example:
 - `character_marked_already_known`
 - `character_sent_back`
 - `difficulty_prompt_shown` / `difficulty_prompt_resolved`
-- `weekly_review_completed`
 - `milestone_completed`
 
 Server-side events are authoritative for completions. Client events may describe UI exposure. Document event properties and versions; disable broad DOM autocapture to avoid collecting learning content accidentally.
@@ -504,7 +489,7 @@ Give the highest coverage to `packages/domain`:
 - Pass-3 rotation and missed-card behavior.
 - Rolling three-misses-in-five logic, including three consecutive misses.
 - Already-known replacement behavior.
-- Two-day and Sunday eligibility across timezones and DST.
+- Two-day eligibility across timezones and DST.
 - Character lifecycle transition invariants.
 - Placement scoring against fixed fixtures.
 
@@ -529,7 +514,6 @@ Playwright covers a small critical matrix:
 - Already-known replacement.
 - Lock-In Review with misses.
 - Context demotion and lesson completion.
-- Sunday empty and non-empty review.
 - Reordering milestones affects only future assignments.
 
 Use Clerk's supported testing helpers and separate test credentials. Test the narrow mobile viewport first, plus one desktop viewport and major browser engines.
@@ -572,7 +556,7 @@ These are engineering budgets, not a promise that every provider will sustain ex
 - Make TTS generation an offline, manual release command with no production credentials in the runtime application.
 - Cache immutable audio publicly with long-lived content-hash URLs so repeat playback does not reach application code.
 - Submit lesson work once per completed section, not once per card. Submit practice attempts every ten answers, at the end of a pass, on exit, and after a difficulty decision. The client counts misses during a pass so the difficulty prompt can appear immediately, and the server confirms the decision ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
-- Review storage growth monthly. Detailed practice rows expire after 35 days and high-volume operational events after 90 days once weekly snapshots exist.
+- Review storage growth monthly. Detailed practice rows expire after 35 days and high-volume operational events after 90 days.
 - Review sustained usage at 70% of a hard quota and reduce load or pause expansion to keep the project within its free-plan limits. Any paid upgrade requires the project owner's approval.
 
 ## 16. Environments and delivery
@@ -614,7 +598,7 @@ Database migrations are committed SQL artifacts. An operator applies them manual
 ### Phase 3 — Practice and weekly loop
 
 - This Week's Flashcards, All Flashcards deck/library, difficulty window, manual re-queue.
-- Sunday review, report snapshots, and activity calendar.
+- Activity calendar.
 
 ### Phase 4 — Production hardening
 

@@ -430,25 +430,13 @@ try {
         DATABASE_URL: target!.url,
       },
     );
-  const saved = await request(
-    '/api/trpc/weekly.getReport?input=' +
-      encodeURIComponent(JSON.stringify({ week })),
-    retained,
-  );
-  assert.equal(saved.status, 200);
-  assert.deepEqual(await saved.json(), {
-    result: {
-      data: {
-        schemaVersion: 1,
-        weekStart: week,
-        weekEnd: '2026-03-08',
-        ...report,
-      },
-    },
-  });
   const exported = await request('/api/account/export', retained);
   assert.equal(exported.status, 200);
-  const data = (await exported.json()) as { characters: { state: string }[] };
+  const data = (await exported.json()) as {
+    characters: { state: string }[];
+    weeklyReports: { report: unknown }[];
+  };
+  assert.deepEqual(data.weeklyReports[0]?.report, report);
   assert.equal(data.characters[0]?.state, 'learned');
   assert.equal(
     (await request('/api/trpc/diagnostic.database', retained)).status,

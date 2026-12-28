@@ -29,7 +29,6 @@ export default defineConfig({
     'milestone-achievement.e2e.mjs',
     'week-practice.e2e.mjs',
     'all-flashcards.e2e.mjs',
-    'sunday-review.e2e.mjs',
     'history-settings.e2e.mjs',
     'account-data.e2e.mjs',
     'full-story.e2e.mjs',

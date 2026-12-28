@@ -254,7 +254,7 @@ export async function requeueLearned(
     trackId: string;
     characterIds: string[];
     operationId: string;
-    source: 'library' | 'practice' | 'sunday';
+    source: 'library' | 'practice';
   },
 ) {
   if (!characterIds.length) return [];

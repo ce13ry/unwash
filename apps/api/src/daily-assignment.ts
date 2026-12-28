@@ -16,19 +16,13 @@ import {
   lockLearningAccount,
 } from './onboarding-completion';
 import { initializeWarmup } from './warmup';
-import { hasReport } from './weekly';
 
 export const firstOpenInput = z.strictObject({ operationId: z.uuidv7() });
 export const initialTimezoneInput = firstOpenInput.extend({
   timezone: z.string().min(1).max(100),
 });
 
-const noLesson = z.enum([
-  'timezone_required',
-  'sunday',
-  'unavailable',
-  'empty',
-]);
+const noLesson = z.enum(['timezone_required', 'unavailable', 'empty']);
 const assignmentReceipt = z.union([
   z.object({ action: noLesson }),
   z.object({ action: z.literal('lesson'), lessonId: z.uuid() }),
@@ -59,12 +53,10 @@ export async function setInitialTimezone(
 }
 
 export function getAction(
-  day: { weekday: number },
   lesson: Lesson | undefined,
   queue: Awaited<ReturnType<typeof selectQueue>>,
 ) {
   if (lesson) return lesson.completed ? 'completed' : 'resume';
-  if (day.weekday === 7) return 'sunday';
   if (!queue) return 'unavailable';
   return queue.candidates.length ? 'start' : 'empty';
 }
@@ -93,10 +85,8 @@ export function getDashboard(
     `);
       const completed = new Set(activity.rows.map(({ date }) => date));
       return {
-        action: getAction(day, lesson, queue),
+        action: getAction(lesson, queue),
         completedLessonId: lesson?.completed ? lesson.id : undefined,
-        weeklyReportSaved:
-          day.weekday === 7 && (await hasReport(tx, userId, day.week[0]!.date)),
         pendingAchievementLessonId: await pendingAchievementLesson(tx, userId),
         hasFinishedMilestones: await hasFinishedMilestones(tx, userId),
         profile: account.profile,
@@ -110,6 +100,7 @@ export function getDashboard(
           current: date === day.localDate,
           state: activityState({
             completed: completed.has(date),
+            date,
             weekday,
             scheduled,
             past: date < day.localDate,
@@ -148,7 +139,6 @@ export async function getToday(
         if (!lesson.completed) await initializeWarmup(tx, userId, lesson.id);
         return { action: 'lesson', lessonId: lesson.id };
       }
-      if (day.weekday === 7) return { action: 'sunday' };
       const queue = await selectQueue(tx, userId, account);
       if (!queue) return { action: 'unavailable' };
       const items = queue.choose(account.profile.pace);

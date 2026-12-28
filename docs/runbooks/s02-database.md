@@ -21,7 +21,7 @@ With disposable PostgreSQL running, start the scenario picker from the repositor
 corepack pnpm --filter @unwash/web test:scenarios
 ```
 
-Open [local test scenarios](http://127.0.0.1:5197/scenarios). Choose fresh onboarding, weekly flashcards, Sunday review, or a saved report. Each selection creates its own test account. The review-based scenarios use a fixed Sunday and the same reviewed curriculum as the browser tests. Use your browser's Back button to return to the menu.
+Open [local test scenarios](http://127.0.0.1:5197/scenarios). Choose fresh onboarding or weekly flashcards. Each selection creates its own test account. The flashcards scenario uses a fixed Sunday and the same reviewed curriculum as the browser tests. Use your browser's Back button to return to the menu.
 
 The picker defaults to the Compose database on port 54329. Set `TEST_DATABASE_URL` first to use another disposable loopback PostgreSQL 17 cluster. The picker uses test sign-in and a temporary database. Stop it with Ctrl+C.
 
@@ -52,7 +52,7 @@ corepack pnpm --filter @unwash/api db:retention --project-ref <unwash-project-re
 corepack pnpm --filter @unwash/api db:retention --project-ref <unwash-project-ref> --apply --confirm-rollout
 ```
 
-Each table runs in a separate transaction. A failed pass can leave earlier batches committed. Preview before retrying. Pruning removes expired 48-hour operation receipts and practice attempts and decisions older than 35 days, including for inactive learners. It compacts assignment and completion events older than 90 days for a completed lesson whose event and completion dates fall within a saved report week in the lesson’s time zone. Durable learning events, reports, and ambiguous or unsnapshotted weeks remain available. Track PostgreSQL database size and table growth separately from deletion counts. PostgreSQL can reuse freed space after vacuuming, and allocated size can stay high after a successful cleanup. See the [capacity report](../evidence/p5-capacity.md) for the usage checklist and warning levels.
+Each table runs in a separate transaction. A failed pass can leave earlier batches committed. Preview before retrying. Pruning removes expired 48-hour operation receipts and practice attempts and decisions older than 35 days, including for inactive learners. It compacts assignment and completion events older than 90 days for completed lessons. Durable learning events, saved weekly reports, and events of unfinished lessons remain available. Track PostgreSQL database size and table growth separately from deletion counts. PostgreSQL can reuse freed space after vacuuming, and allocated size can stay high after a successful cleanup. See the [capacity report](../evidence/p5-capacity.md) for the usage checklist and warning levels.
 
 The [capacity rehearsal](../../apps/api/test/capacity.rehearsal.ts) exercises Hono and PostgreSQL on synthetic learners. To repeat it locally, set `TEST_DATABASE_URL` as above and run `corepack pnpm --filter @unwash/api db:rehearse-capacity`. It creates and drops its own database.
 

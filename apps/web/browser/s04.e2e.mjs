@@ -129,7 +129,7 @@ test('audio is user-initiated and the same day can be reviewed in either notatio
   ).toBeVisible();
 });
 
-test('placement marks occurrences and Sunday lists distinct learned characters', async ({
+test('placement marks occurrences and recordings lists every clip', async ({
   page,
 }) => {
   await page.goto(url);
@@ -139,15 +139,6 @@ test('placement marks occurrences and Sunday lists distinct learned characters',
     .first();
   await occurrence.click();
   await expect(occurrence).toHaveAttribute('aria-pressed', 'true');
-  await page.getByLabel('Review section').selectOption('sunday');
-  await expect(page.getByRole('button')).toHaveCount(30);
-  const reveal = page.getByRole('button', { name: '车', exact: true });
-  await reveal.click();
-  await expect(reveal).toHaveAttribute('aria-expanded', 'true');
-  await page.getByLabel('Review section').selectOption('empty');
-  await expect(
-    page.getByText('There are no new characters to review this week.'),
-  ).toBeVisible();
   await page.getByLabel('Review section').selectOption('recordings');
   await expect(
     page.getByRole('button', { name: /^Play pronunciation of/ }),

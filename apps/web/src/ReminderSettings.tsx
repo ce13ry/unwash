@@ -177,10 +177,7 @@ export function ReminderSettings({
   return (
     <section className="reminder-settings" aria-labelledby="reminder-title">
       <h3 id="reminder-title">Daily reminder</h3>
-      <p>
-        Get one reminder a day if your lesson or Sunday review isn&apos;t
-        finished.
-      </p>
+      <p>Get one reminder a day if your lesson isn&apos;t finished.</p>
       {content()}
       {issue && <p role="alert">{issue}</p>}
       {notice && <p role="status">{notice}</p>}

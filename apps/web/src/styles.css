@@ -392,24 +392,6 @@ body {
   text-underline-offset: 0.15em;
 }
 
-.weekly-report {
-  display: grid;
-  gap: var(--space-8);
-  margin: 0;
-}
-
-.weekly-report > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-12);
-  border-block-end: 1px solid var(--border-subtle);
-}
-
-.weekly-report dd {
-  margin: 0;
-  font-weight: 600;
-}
-
 .lesson-summary {
   display: grid;
   gap: var(--space-8);
@@ -722,8 +704,7 @@ body {
   padding: 0;
 }
 
-.activity-grid time,
-.activity-grid button {
+.activity-grid time {
   display: grid;
   place-content: center;
   min-block-size: 2.75rem;
@@ -733,11 +714,6 @@ body {
   color: inherit;
   background: transparent;
   font: inherit;
-}
-
-.activity-grid button {
-  cursor: pointer;
-  border-color: currentColor;
 }
 
 .activity-grid [data-state='completed'] {
@@ -752,11 +728,6 @@ body {
 .activity-grid [aria-current='date'] {
   outline: 2px solid currentColor;
   outline-offset: -2px;
-}
-
-.activity-grid button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
 }
 
 .activity-legend {

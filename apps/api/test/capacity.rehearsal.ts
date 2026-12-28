@@ -26,7 +26,6 @@ const saturday = new Date();
 saturday.setUTCDate(saturday.getUTCDate() + ((13 - saturday.getUTCDay()) % 7));
 saturday.setUTCHours(12, 0, 0, 0);
 const date = (offset: number) => new Date(saturday.getTime() + offset * dayMs);
-const week = date(-5).toISOString().slice(0, 10);
 const sunday = date(1);
 const track = fixture.simplified;
 const curriculum = fileURLToPath(
@@ -142,7 +141,7 @@ async function attemptsSize(pool: Pool) {
 
 async function seedPracticeHistory(pool: Pool) {
   // Model the previous 35 days at two passes/day, growing from one daily
-  // bundle on Monday to six on Saturday and Sunday.
+  // bundle on Monday to six on Saturday. Sunday's lesson is not finished yet.
   await pool.query(
     `
     with pass_days as (
@@ -320,24 +319,8 @@ try {
     }
     await call('onboarding.getState', sundayApp, sundaySamples);
     await call('home.getDashboard', sundayApp, sundaySamples);
-    const review = await call<Deck>(
-      'weekly.openReview',
-      sundayApp,
-      sundaySamples,
-      {},
-    );
-    assert.equal(review.cards.length, 6 * pace);
-    await call('weekly.completeReview', sundayApp, sundaySamples, {
-      operationId: v7(),
-      week,
-      sendBack: [],
-    });
-    await call('home.getDashboard', sundayApp, sundaySamples);
     await call('home.getActivityMonth', sundayApp, sundaySamples, undefined, {
       month: sunday.toISOString().slice(0, 7),
-    });
-    await call('weekly.getReport', sundayApp, sundaySamples, undefined, {
-      week,
     });
     return { pace, saturdaySamples, sundaySamples };
   }

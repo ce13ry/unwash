@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { requestAccountProcedure } from './api';
 import { Button } from './design/primitives';
-import { WeeklyReport, type WeeklyReportData } from './WeeklyReport';
 
 type ActivityDate = {
   date: string;
   weekday: number;
-  reportWeek: string | null;
-  state: 'completed' | 'missed' | 'review' | 'open';
+  state: 'completed' | 'missed' | 'open';
 };
 type ActivityMonth = {
   month: string;
@@ -22,10 +20,9 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const activity = {
   completed: 'Completed',
   missed: 'Missed',
-  review: 'Review day',
   open: 'No completed lesson',
 };
-const marks = { completed: '✓', missed: '×', review: '★', open: '' };
+const marks = { completed: '✓', missed: '×', open: '' };
 const monthFormat = new Intl.DateTimeFormat('en', {
   month: 'long',
   year: 'numeric',
@@ -47,23 +44,11 @@ export function ActivityHistory({
 }) {
   const [month, setMonth] = useState(initialMonth);
   const [data, setData] = useState<ActivityMonth | null>(null);
-  const [week, setWeek] = useState<string | null>(null);
-  const [report, setReport] = useState<WeeklyReportData | null>(null);
-  const [failure, setFailure] = useState<'month' | 'report' | null>(null);
-  const [monthAttempt, retryMonth] = useState(0);
-  const [reportAttempt, retryReport] = useState(0);
-  const [sunday, setSunday] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  const reportButton = useRef<HTMLButtonElement>(null);
-  const isReport = week !== null;
 
-  useEffect(() => {
-    if (!isReport && sunday && reportButton.current) {
-      reportButton.current.focus();
-    } else {
-      heading.current?.focus();
-    }
-  }, [isReport, month, sunday]);
+  useEffect(() => heading.current?.focus(), [month]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -77,36 +62,16 @@ export function ActivityHistory({
         if (!controller.signal.aborted) setData(result);
       },
       () => {
-        if (!controller.signal.aborted) setFailure('month');
+        if (!controller.signal.aborted) setFailed(true);
       },
     );
     return () => controller.abort();
-  }, [getToken, month, monthAttempt]);
-
-  useEffect(() => {
-    if (!week) return;
-    const controller = new AbortController();
-    requestAccountProcedure<WeeklyReportData>(
-      getToken,
-      'getReport',
-      { week },
-      controller.signal,
-    ).then(
-      (result) => {
-        if (!controller.signal.aborted) setReport(result);
-      },
-      () => {
-        if (!controller.signal.aborted) setFailure('report');
-      },
-    );
-    return () => controller.abort();
-  }, [getToken, week, reportAttempt]);
+  }, [getToken, month, attempt]);
 
   const current = data?.month === month ? data : null;
   function move(next: string | null) {
     if (!next) return;
-    setFailure(null);
-    setSunday(null);
+    setFailed(false);
     setMonth(next);
   }
 
@@ -117,50 +82,27 @@ export function ActivityHistory({
     >
       <div className="home-title">
         <h2 id="history-title" ref={heading} tabIndex={-1}>
-          {isReport ? 'Weekly report' : 'Activity history'}
+          Activity history
         </h2>
-        <Button
-          variant="secondary"
-          onClick={
-            isReport
-              ? () => {
-                  setWeek(null);
-                  setReport(null);
-                  setFailure(null);
-                }
-              : onExit
-          }
-        >
-          {isReport ? 'Back to calendar' : 'Back to Home'}
+        <Button variant="secondary" onClick={onExit}>
+          Back to Home
         </Button>
       </div>
-      {failure && (
+      {failed && (
         <div>
-          <p role="alert">
-            {failure === 'month'
-              ? 'The calendar could not load.'
-              : 'The weekly report could not load.'}
-          </p>
+          <p role="alert">The calendar could not load.</p>
           <Button
             variant="secondary"
             onClick={() => {
-              setFailure(null);
-              (failure === 'month' ? retryMonth : retryReport)(
-                (value) => value + 1,
-              );
+              setFailed(false);
+              setAttempt((value) => value + 1);
             }}
           >
             Try again
           </Button>
         </div>
       )}
-      {isReport ? (
-        report ? (
-          <WeeklyReport report={report} />
-        ) : (
-          !failure && <p role="status">Loading report…</p>
-        )
-      ) : current ? (
+      {current ? (
         <>
           <p>
             {current.totalDaysLearned}{' '}
@@ -193,60 +135,29 @@ export function ActivityHistory({
             ))}
           </div>
           <ol className="activity-grid" aria-label="Calendar dates">
-            {current.dates.map(
-              ({ date, weekday, state, reportWeek }, index) => {
-                const label =
-                  dateFormat.format(new Date(date)) +
-                  ', ' +
-                  (reportWeek ? 'View weekly report' : activity[state]);
-                const cell = {
-                  'aria-current':
-                    date === current.today ? ('date' as const) : undefined,
-                  'aria-label': label,
-                  'data-state': state,
-                };
-                const content = (
-                  <>
-                    <span>{Number(date.slice(-2))}</span>
-                    <span aria-hidden="true">{marks[state]}</span>
-                  </>
-                );
-                return (
-                  <li
-                    key={date}
-                    style={
-                      index === 0 ? { gridColumnStart: weekday } : undefined
-                    }
-                  >
-                    {reportWeek ? (
-                      <button
-                        type="button"
-                        {...cell}
-                        ref={sunday === date ? reportButton : undefined}
-                        onClick={() => {
-                          setSunday(date);
-                          setFailure(null);
-                          setWeek(reportWeek);
-                        }}
-                      >
-                        {content}
-                      </button>
-                    ) : (
-                      <time dateTime={date} {...cell}>
-                        {content}
-                      </time>
-                    )}
-                  </li>
-                );
-              },
-            )}
+            {current.dates.map(({ date, weekday, state }, index) => (
+              <li
+                key={date}
+                style={index === 0 ? { gridColumnStart: weekday } : undefined}
+              >
+                <time
+                  dateTime={date}
+                  aria-current={date === current.today ? 'date' : undefined}
+                  aria-label={
+                    dateFormat.format(new Date(date)) + ', ' + activity[state]
+                  }
+                  data-state={state}
+                >
+                  <span>{Number(date.slice(-2))}</span>
+                  <span aria-hidden="true">{marks[state]}</span>
+                </time>
+              </li>
+            ))}
           </ol>
-          <p className="activity-legend">
-            ✓ Completed · × Missed · ★ Sunday review
-          </p>
+          <p className="activity-legend">✓ Completed · × Missed</p>
         </>
       ) : (
-        !failure && <p role="status">Loading calendar…</p>
+        !failed && <p role="status">Loading calendar…</p>
       )}
     </section>
   );

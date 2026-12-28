@@ -147,9 +147,11 @@ for (const goal of [family, transit]) {
       await expect(heading('Lesson complete')).toBeFocused();
     }
 
-    // Core characters share each lesson, so transit needs two weeks. Sundays have no lesson.
-    const lessonDays =
-      goal === family ? [0, 1, 2] : [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12];
+    // Core characters share each lesson, so transit needs twelve lessons.
+    const lessonDays = Array.from(
+      { length: goal === family ? 3 : 12 },
+      (_, day) => day,
+    );
     let currentDay = 0;
     for (const day of lessonDays) {
       while (currentDay < day) {
@@ -210,26 +212,6 @@ for (const goal of [family, transit]) {
       await expect(heading('All Flashcards')).toBeFocused();
       await expect(button('Practice all characters')).toBeVisible();
       await activate('Back to Home');
-      for (let day = 3; day <= 6; day += 1) await advanceDay(day);
-      await expect(button('Start')).toHaveCount(0);
-      await activate('Start review');
-      for (let index = 1; index <= 15; index += 1) {
-        await expect(page.getByText(`Character ${index} of 15`)).toBeVisible();
-        await page
-          .getByRole('button', { name: /Tap to Reveal/ })
-          .press('Enter');
-        if (index < 15) await activate('Next character');
-      }
-      await activate('See weekly report');
-      await expect(heading('Weekly report')).toBeFocused();
-      await expect(
-        page.getByText('Milestone reached: ' + family),
-      ).toBeVisible();
-      await page.reload();
-      await activate('View weekly report');
-      await expect(
-        page.getByText('Milestone reached: ' + family),
-      ).toBeVisible();
 
       await page.goto('/scenarios');
       const review = page.locator('#reading-goals-review');

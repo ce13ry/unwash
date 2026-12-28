@@ -3,8 +3,7 @@ import { waitUntil } from '@vercel/functions';
 import { z } from 'zod';
 import type { ServerBindings } from './environment';
 
-export type ProductEvent =
-  'onboarding_completed' | 'lesson_completed' | 'weekly_review_completed';
+export type ProductEvent = 'onboarding_completed' | 'lesson_completed';
 
 export type ErrorArea =
   'api' | 'lesson_creation' | 'clerk_webhook' | 'database_health' | 'client';

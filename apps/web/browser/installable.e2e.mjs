@@ -289,7 +289,7 @@ test('Home does not scroll when everything fits on the phone', async ({
   await openHome(page, {
     ...dashboard,
     profile: { ...dashboard.profile, start: 'HSK 2', target: 'HSK 4' },
-    action: 'sunday',
+    action: 'start',
     localDate: '2026-03-08',
     progress: {
       learned: 0,
@@ -308,7 +308,7 @@ test('Home does not scroll when everything fits on the phone', async ({
       date: '2026-03-0' + (index + 2),
       weekday: index + 1,
       current: index === 6,
-      state: index === 6 ? 'review' : 'open',
+      state: 'open',
     })),
   });
   const last = page.getByRole('button', { name: 'All Flashcards' });
