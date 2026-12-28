@@ -645,7 +645,21 @@ test('keeps the finished flashcard buttons at the bottom of a phone screen', asy
   await page.goto('/home');
   await page.getByRole('button', { name: 'Sign in fixture' }).click();
   await page.getByRole('button', { name: 'This Week’s Flashcards' }).click();
-  await page.getByRole('button', { name: /Tap to Reveal/ }).click();
+  // Pressing a card must not flash a dark ring or tap overlay over it.
+  const card = page.getByRole('button', { name: /Tap to Reveal/ });
+  await card.hover();
+  await page.mouse.down();
+  expect(
+    await card.evaluate((element) => {
+      const style = globalThis.getComputedStyle(element);
+      return {
+        active: element.matches(':active'),
+        ring: style.boxShadow,
+        overlay: style.webkitTapHighlightColor,
+      };
+    }),
+  ).toEqual({ active: true, ring: 'none', overlay: 'rgba(0, 0, 0, 0)' });
+  await page.mouse.up();
   await page.getByRole('button', { name: 'Got it' }).click();
 
   const saveAgain = page.getByRole('button', { name: 'Save again' });

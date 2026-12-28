@@ -336,6 +336,12 @@ html:has(.lesson-title--sticky) {
     calc(2 * (var(--review-action) + var(--space-12)));
   border: 0;
   background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The card flips when pressed, so a pressed ring would only flash. */
+.review-card .review-reveal:not(:disabled):active {
+  box-shadow: none;
 }
 
 .review-prompt {
