@@ -259,7 +259,7 @@ export function AllFlashcards({
 
   return (
     <div className="lesson-session lesson-session--study">
-      <div className="lesson-title">
+      <div className="lesson-title lesson-title--sticky">
         <Button
           variant="secondary"
           className="lesson-home-icon"
@@ -282,7 +282,11 @@ export function AllFlashcards({
       ) : (
         library && (
           <>
-            <Button disabled={busy} onClick={() => setPracticing(true)}>
+            <Button
+              className="library-practice"
+              disabled={busy}
+              onClick={() => setPracticing(true)}
+            >
               Practice all characters
             </Button>
             <div className="library-filters">
