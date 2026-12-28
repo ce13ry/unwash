@@ -68,6 +68,8 @@ const responses = {
       position: index + 1,
     })),
     teaching,
+    review: [],
+    reading: [],
   },
 };
 
@@ -405,3 +407,62 @@ for (const top of [0, 59])
     expect((await settings.boundingBox()).y).toBeGreaterThanOrEqual(height);
     await page.screenshot({ path: info.outputPath('installed-home.png') });
   });
+
+test.describe('touch gestures', () => {
+  test.use({
+    viewport: { width: 393, height: 600 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test('a finger moves the page only up and down', async ({ page }) => {
+    await openHome(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Save lesson size' }),
+    ).toBeVisible();
+    const session = await page.context().newCDPSession(page);
+    // Each finger is [start x, start y, distance x, distance y].
+    async function move(...fingers) {
+      const steps = 10;
+      const points = (step) =>
+        fingers.map(([x, y, dx, dy], id) => ({
+          x: x + (dx * step) / steps,
+          y: y + (dy * step) / steps,
+          id,
+        }));
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: points(0),
+      });
+      for (let step = 1; step <= steps; step += 1)
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: points(step),
+        });
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      });
+    }
+    const view = () =>
+      page.evaluate(() => ({
+        scale: globalThis.visualViewport.scale,
+        left: globalThis.visualViewport.pageLeft,
+      }));
+
+    // A zoomed page can be dragged in every direction.
+    await move([180, 300, -100, 0], [220, 300, 100, 0]);
+    await move([300, 300, -200, 0]);
+    await page.waitForTimeout(300);
+    expect(await view()).toEqual({ scale: 1, left: 0 });
+
+    await move([200, 400, 0, -200]);
+    await expect
+      .poll(() => page.evaluate(() => globalThis.scrollY))
+      .toBeGreaterThan(50);
+    expect(await view()).toEqual({ scale: 1, left: 0 });
+    // The page stops at its ends instead of bouncing.
+    await expect(page.locator('html')).toHaveCSS('overscroll-behavior', 'none');
+  });
+});
