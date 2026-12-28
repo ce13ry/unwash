@@ -1,3 +1,12 @@
+/*
+ * One finger scrolls the page up and down, and nothing else. A pinch or quick
+ * double tap would zoom the page, and a zoomed page drags in every direction.
+ */
+html {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
 body {
   margin: 0;
   /* Keeps iPhones from enlarging text when the screen rotates. */

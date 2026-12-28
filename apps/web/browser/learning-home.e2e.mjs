@@ -43,6 +43,9 @@ const day = {
 const lesson = {
   action: 'lesson',
   warmup: [],
+  teaching: [],
+  review: [],
+  reading: [],
   track: 'mandarin-simplified',
   pronunciation: 'pinyin',
   lesson: {
