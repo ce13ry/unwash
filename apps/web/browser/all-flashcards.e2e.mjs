@@ -57,6 +57,17 @@ test('library filters, audio, endless practice and send back work from Home', as
     .allTextContents();
   expect(new Set(glyphs).size).toBe(62);
 
+  // Home and the title stay at the top of the screen, above the scrolled list.
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect(
+    page.getByRole('heading', { name: 'All Flashcards' }),
+  ).toBeInViewport({ ratio: 1 });
+  const homeButton = page.getByRole('button', { name: 'Back to Home' });
+  await expect(homeButton).toBeInViewport({ ratio: 1 });
+  await homeButton.click({ trial: true });
+  expect((await homeButton.boundingBox()).y).toBeLessThan(20);
+  await page.screenshot({ path: info.outputPath('library-scrolled.png') });
+
   await page.getByLabel('Pronunciation starts with').fill('che');
   await expect(rows.filter({ hasText: '车' }).first()).toBeVisible();
   await expect.poll(() => rows.count()).toBeLessThan(10);

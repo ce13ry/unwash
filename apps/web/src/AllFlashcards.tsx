@@ -259,7 +259,7 @@ export function AllFlashcards({
 
   return (
     <div className="lesson-session lesson-session--study">
-      <div className="lesson-title">
+      <div className="lesson-title lesson-title--sticky">
         <Button
           variant="secondary"
           className="lesson-home-icon"
