@@ -16,7 +16,6 @@ import { FlashcardStackIcon } from './FlashcardStackIcon';
 import { GearIcon } from './GearIcon';
 import { ReminderOffer } from './ReminderOffer';
 import { FinishedMilestones } from './FinishedMilestones';
-import { SundayReview } from './SundayReview';
 import { WeekPractice } from './WeekPractice';
 import { LearningSettings } from './LearningSettings';
 
@@ -31,21 +30,19 @@ type Profile = {
 type Dashboard = { profile: Profile } & (
   | { action: 'timezone_required' }
   | {
-      action:
-        'start' | 'resume' | 'completed' | 'sunday' | 'unavailable' | 'empty';
+      action: 'start' | 'resume' | 'completed' | 'unavailable' | 'empty';
       timezone: string;
       localDate: string;
       serverNow: string;
       nextUnlock: string;
       completedLessonId?: string;
-      weeklyReportSaved?: boolean;
       pendingAchievementLessonId?: string;
       hasFinishedMilestones: boolean;
       week: {
         date: string;
         weekday: number;
         current: boolean;
-        state: 'completed' | 'review' | 'missed' | 'open';
+        state: 'completed' | 'missed' | 'open';
       }[];
       progress: {
         learned: number;
@@ -57,8 +54,7 @@ type Dashboard = { profile: Profile } & (
 );
 
 type Today =
-  | { action: 'timezone_required' | 'sunday' | 'unavailable' | 'empty' }
-  | LessonSessionData;
+  { action: 'timezone_required' | 'unavailable' | 'empty' } | LessonSessionData;
 
 const weekdays = [
   'Monday',
@@ -72,10 +68,9 @@ const weekdays = [
 const activity = {
   completed: 'Completed',
   missed: 'Missed',
-  review: 'Review day',
   open: 'No completed lesson',
 };
-const icons = { completed: '✓', missed: '×', review: '★', open: '·' };
+const icons = { completed: '✓', missed: '×', open: '·' };
 const actionText = {
   completed: 'Completed',
   unavailable: 'Curriculum is temporarily unavailable.',
@@ -129,7 +124,7 @@ export function LearningHome({
     { action: 'lesson' }
   > | null>(null);
   const [view, setView] = useState<
-    'week' | 'all' | 'sunday' | 'history' | 'finished' | 'settings' | null
+    'week' | 'all' | 'history' | 'finished' | 'settings' | null
   >(() => {
     if (
       import.meta.env.DEV &&
@@ -138,8 +133,7 @@ export function LearningHome({
       const destination = new URLSearchParams(window.location.search).get(
         'scenarioView',
       );
-      if (destination === 'week' || destination === 'sunday')
-        return destination;
+      if (destination === 'week') return destination;
     }
     return null;
   });
@@ -349,19 +343,6 @@ export function LearningHome({
         onExit={() => {
           setLesson(null);
           setDashboard(null);
-          refresh();
-        }}
-      />
-    );
-
-  if (view === 'sunday')
-    return (
-      <SundayReview
-        getToken={getToken}
-        onDirty={onLessonDirty}
-        onOpenAll={() => setView('all')}
-        onExit={() => {
-          setView(null);
           refresh();
         }}
       />
@@ -625,11 +606,7 @@ export function LearningHome({
             </ul>
           </Card>
           <Card headingId="home-today" className="home-today">
-            <h2 id="home-today">
-              {dashboard.action === 'sunday'
-                ? 'Sunday Review'
-                : 'Today’s Lesson'}
-            </h2>
+            <h2 id="home-today">Today’s Lesson</h2>
             {dashboard.action === 'start' ||
             dashboard.action === 'resume' ||
             pendingStart ? (
@@ -641,18 +618,6 @@ export function LearningHome({
                     : dashboard.action === 'resume'
                       ? 'Resume Lesson'
                       : 'Retry opening lesson'}
-              </Button>
-            ) : dashboard.action === 'sunday' ? (
-              <Button
-                disabled={busy}
-                onClick={() => {
-                  setIssue('');
-                  setView('sunday');
-                }}
-              >
-                {dashboard.weeklyReportSaved
-                  ? 'View weekly report'
-                  : 'Start review'}
               </Button>
             ) : (
               <p>{actionText[dashboard.action]}</p>

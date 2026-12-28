@@ -5,7 +5,7 @@ Paste the block below into a coding chat opened in this repo. Keep using that ch
 ```text
 We're building Unwash, the fastest path from "I can speak Mandarin" to "I can read the Chinese around me." A learner should be able to open this on a phone, pick something they actually want to read, spend 10–15 minutes a day, and eventually recognize it outside the app.
 
-Read README.md and docs/product.md. Then look at the running app or the relevant code and curriculum. The core loop is already there. Keep the Monday–Saturday lesson cadence, This Week's Flashcards, All Flashcards, Sunday review, and the rest of the current experience. The expansion is better learning material, real choices of reading goals, and useful coverage through HSK 6.
+Read README.md and docs/product.md. Then look at the running app or the relevant code and curriculum. The core loop is already there. Keep the daily lesson cadence, This Week's Flashcards, All Flashcards, and the rest of the current experience. The expansion is better learning material, real choices of reading goals, and useful coverage through HSK 6.
 
 Start by making the next version worth using. Reuse the existing transit release and build toward a second real reading goal such as menus or family messages. Show that the learner can rank eligible goals, that their ranking changes what they learn first, and that they can finish with a short passage they can actually read. Use the existing curriculum pipeline and app screens. If an assumption is reversible, make it and keep moving.
 

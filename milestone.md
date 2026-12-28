@@ -1294,6 +1294,8 @@ Execute one checkpoint at a time.
 
 - **Daily reminder.** The owner asked for push notifications on 2026-12-27 and approved the [low-pressure policy](docs/superpowers/specs/2026-12-27-daily-reminder-design.md). Home offers one optional reminder a day, at 5:00 PM unless the learner changes it. Nothing is sent once the lesson or Sunday review is finished. It is built and tested locally. It needs the [rollout steps](docs/runbooks/s01b-vercel.md#turn-on-daily-reminders) and phone checks before it is finished.
 
+- **Lessons every day.** On 2026-12-27 the owner removed the Sunday review and its weekly report. Every day now has a lesson. Sections of this archive that describe Sunday review record the earlier behavior. Saved reports stay in the database and in account exports.
+
 Checkpoint 7 stays open until the hosted and manual checks are recorded. The approved content is published, and account deletion through the signed Clerk webhook works on the live site. Gate E, production changes and public launch remain separate decisions.
 
 ## 7. Product-story traceability

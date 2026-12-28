@@ -144,7 +144,6 @@ export function ReviewPage() {
   const [script, setScript] = useState<Script>('simplified');
   const [system, setSystem] = useState<System>('pinyin');
   const [section, setSection] = useState('monday');
-  const [shown, setShown] = useState<string[]>([]);
   const [selectedOccurrences, setSelectedOccurrences] = useState<string[]>([]);
   const track = tracks[script];
   const day = track.week.weekdays.find((row) => row.day === section);
@@ -196,7 +195,6 @@ export function ReviewPage() {
             value={section}
             onChange={(event) => {
               setSection(event.target.value);
-              setShown([]);
               setSelectedOccurrences([]);
             }}
           >
@@ -205,8 +203,6 @@ export function ReviewPage() {
                 {titleCase(row.day)}
               </option>
             ))}
-            <option value="sunday">Sunday review</option>
-            <option value="empty">Empty Sunday</option>
             <option value="placement">Placement samples</option>
             <option value="pronunciation">Pronunciation examples</option>
             <option value="recordings">All recordings</option>
@@ -373,48 +369,6 @@ export function ReviewPage() {
               );
             })}
           </ol>
-        </Card>
-      )}
-      {(section === 'sunday' || section === 'empty') && (
-        <Card headingId="sunday-review" className="review-card">
-          <h2 id="sunday-review">Sunday review</h2>
-          {section === 'empty' ? (
-            <p>There are no new characters to review this week.</p>
-          ) : (
-            <ul className="review-sunday">
-              {track.week.sunday.expectedCharacterIds.map((id) => {
-                const character = characterById.get(id)!;
-                const reading = readingById.get(character.primaryReadingId)!;
-                const open = shown.includes(id);
-                return (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() =>
-                        setShown((current) =>
-                          open
-                            ? current.filter((item) => item !== id)
-                            : [...current, id],
-                        )
-                      }
-                    >
-                      <CharacterDisplay
-                        script={script}
-                        text={character.glyph}
-                      />
-                    </button>
-                    {open && (
-                      <div>
-                        <Pronunciation system={system} text={reading[system]} />{' '}
-                        {character.gloss}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
         </Card>
       )}
     </PageShell>

@@ -36,7 +36,7 @@ const day = {
       'missed',
       'missed',
       'open',
-      'review',
+      'open',
     ][index],
   })),
 };
@@ -166,7 +166,7 @@ test('offers manual timezone selection when the server rejects detection', async
       return result(
         route,
         timezone
-          ? { ...day, timezone, action: 'sunday' }
+          ? { ...day, timezone, action: 'start' }
           : { profile, action: 'timezone_required' },
       );
     expect(procedure).toBe('home.setInitialTimezone');
@@ -186,10 +186,9 @@ test('offers manual timezone selection when the server rejects detection', async
   await page.getByRole('button', { name: 'Sign in fixture' }).click();
   await page.getByLabel('Time zone').fill('America/Vancouver');
   await page.getByRole('button', { name: 'Save time zone' }).press('Enter');
-  await expect(page.getByText('Sunday Review')).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Start', exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   expect(timezone).toBe('America/Vancouver');
 });
 
@@ -287,7 +286,7 @@ test('uses server time for the completed state and refreshes at the next unlock'
       route,
       ++reads === 1
         ? { ...day, action: 'completed', serverNow: '2026-03-08T07:59:50Z' }
-        : { ...day, action: 'sunday' },
+        : { ...day, action: 'start' },
     );
   });
   await page.goto('/home');
@@ -297,7 +296,9 @@ test('uses server time for the completed state and refreshes at the next unlock'
     page.getByRole('button', { name: 'Start', exact: true }),
   ).toHaveCount(0);
   await page.clock.fastForward(10_000);
-  await expect(page.getByText('Sunday Review')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Start', exact: true }),
+  ).toBeVisible();
 });
 
 test('reveals each warmup card once, restarts after exit, and retries an explicit re-queue', async ({

@@ -12,15 +12,15 @@ To use another PostgreSQL 17 server on `127.0.0.1`, set `PREVIEW_DATABASE_URL` t
 
 **Use a test email.** The preview and the live site share one Clerk test instance, so deleting an account here also deletes that sign-in on the live site. Sign up with an address like `yourname+clerk_test@example.com` and the code `424242`. [Clerk test emails](https://clerk.com/docs/guides/development/testing/test-emails-and-phones).
 
-The preview follows the real calendar: one lesson a day, Monday to Saturday, in your time zone.
+The preview follows the real calendar: one lesson a day, in your time zone.
 
 ## Try sample reading goals locally
 
 Run `corepack pnpm --filter @unwash/web test:scenarios` and open [the scenario picker](http://127.0.0.1:5197/scenarios). It uses a disposable local database and a fixture sign-in. If your local PostgreSQL 17 server is on a different port, set `TEST_DATABASE_URL` first.
 
-Choose **Try two reading goals** and select Simplified Mandarin. To try the HSK 1 start, mark at least two characters as unfamiliar on the first Chinese placement line. Set HSK 2 as the target, select five characters per day, and put family messages first. Complete Monday's lesson, return Home, and select **Advance preview day** to open Tuesday's lesson. Continue from Tuesday's summary to read the family message. Start a fresh scenario and move transit first to see the other teaching order. The transit reading challenge takes seven lessons at five characters per day, across the first Sunday.
+Choose **Try two reading goals** and select Simplified Mandarin. To try the HSK 1 start, mark at least two characters as unfamiliar on the first Chinese placement line. Set HSK 2 as the target, select five characters per day, and put family messages first. Complete Monday's lesson, return Home, and select **Advance preview day** to open Tuesday's lesson. Continue from Tuesday's summary to read the family message. Start a fresh scenario and move transit first to see the other teaching order. The transit reading challenge takes seven lessons at five characters per day.
 
-Choose **Try the family meals lesson** to jump to five new HSK 1 cards and read a sample dinner message. Open **Review sample passages and pronunciation** to listen to the five candidate recordings and read the sample texts. The recordings await fluent review. Learner cards play them in preview releases only, which cannot be published. The picker also opens Sunday review, weekly flashcards, and saved reports on any day.
+Choose **Try the family meals lesson** to jump to five new HSK 1 cards and read a sample dinner message. Open **Review sample passages and pronunciation** to listen to the five candidate recordings and read the sample texts. The recordings await fluent review. Learner cards play them in preview releases only, which cannot be published. The picker also opens weekly flashcards on any day.
 
 ## Try the full HSK character inventory
 

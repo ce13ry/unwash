@@ -19,7 +19,6 @@ import { approvedReleases } from '../scripts/curriculum/published';
 import { loadMigrations, runMigrations } from '../scripts/migration-runner';
 import { createApp } from '../src/app';
 import { getToday } from '../src/daily-assignment';
-import { completeReview, openReview } from '../src/weekly';
 import { listeningReview } from './listening-review';
 import { disposableDatabase, testDatabaseUrl } from './database-fixtures';
 
@@ -43,16 +42,14 @@ const manualScenarios = [
   'onboarding',
   ...(readingGoalsPreview ? ['reading-goals', 'family-meals'] : []),
   'flashcards',
-  'sunday',
-  'report',
 ] as const;
 let simplifiedFixture: {
   trackId: string;
   snapshot: Awaited<ReturnType<typeof compileRelease>>['snapshot'];
 };
 let readingGoalsParent: Awaited<ReturnType<typeof compileRelease>>;
-// The Sunday learners always see the most recent Sunday, whatever today is.
-const sundaySubjects = new Set(['sunday', 'sunday-empty', 'history']);
+// These learners always see the most recent Sunday, whatever today is.
+const sundaySubjects = new Set(['history']);
 const sunday = new Date();
 sunday.setUTCDate(sunday.getUTCDate() - sunday.getUTCDay());
 sunday.setUTCHours(12, 0, 0, 0);
@@ -80,17 +77,15 @@ async function seedAccount(
   return learner;
 }
 
+/** A weekly report from before Sundays had lessons. Account exports keep it. */
 async function seedSavedReport(learner: string) {
-  await openReview(database, learner, () => sunday);
-  await completeReview(
-    database,
-    learner,
-    {
-      operationId: v7(),
-      week: beforeSunday(6).slice(0, 10),
-      sendBack: [],
-    },
-    () => sunday,
+  await db.pool.query(
+    'insert into unwash.weekly_reports (user_id, week_start, schema_version, report) values ($1, $2, 1, $3)',
+    [
+      learner,
+      beforeSunday(6).slice(0, 10),
+      { daysPracticed: 1, charactersLearned: 3 },
+    ],
   );
 }
 
@@ -131,16 +126,10 @@ async function launchScenario(request: Request) {
   const { trackId, snapshot } = simplifiedFixture;
   const learner = await seedAccount(subject, trackId);
   await seedWeek(learner, trackId, snapshot);
-  if (scenario === 'report') await seedSavedReport(learner);
+  await seedSavedReport(learner);
   subjects.add(subject);
   sundaySubjects.add(subject);
-  return Response.json({
-    subject,
-    destination:
-      scenario === 'flashcards'
-        ? '/home?scenarioView=week'
-        : '/home?scenarioView=sunday',
-  });
+  return Response.json({ subject, destination: '/home?scenarioView=week' });
 }
 
 /** A Monday lesson with two new characters and one marked Already Know. */
@@ -250,9 +239,8 @@ async function seed() {
         subject === 'review-ten' ? 10 : 5,
       );
       if (sundaySubjects.has(subject)) {
-        if (subject !== 'sunday-empty')
-          await seedWeek(learner, trackRow!.id, release.snapshot);
-        if (subject === 'history') await seedSavedReport(learner);
+        await seedWeek(learner, trackRow!.id, release.snapshot);
+        await seedSavedReport(learner);
         continue;
       }
       if (subject === 'exhausted' || subject === 'library') {
@@ -297,7 +285,7 @@ async function seed() {
         { operationId: v7() },
         () => new Date('2026-03-07T12:00:00Z'),
       );
-      // Seed the assigned lesson on today's UTC date even if the test runs on Sunday.
+      // Move the assigned lesson to today's UTC date.
       await db.pool.query(
         "update unwash.lesson_instances set local_date = (now() at time zone 'UTC')::date where user_id = $1",
         [learner],
@@ -432,7 +420,7 @@ const storyDays = new Map(
     [
       ['lesson', '2030-01-07T12:00:00Z'],
       ['practice', '2030-01-09T12:00:00Z'],
-      ['review', '2030-01-13T12:00:00Z'],
+      ['sunday', '2030-01-13T12:00:00Z'],
       ['history', '2030-01-14T12:00:00Z'],
     ] as const
   ).map(([day, instant]): [string, ReturnType<typeof createApp>] => [

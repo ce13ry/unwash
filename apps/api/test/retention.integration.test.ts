@@ -10,7 +10,7 @@ import {
 } from './database-fixtures';
 
 describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
-  it('bounds cleanup for inactive users, skips locks, and compacts only snapshotted operational events', async () => {
+  it('bounds cleanup for inactive users, skips locks, and compacts only old events of completed lessons', async () => {
     const db = await disposableDatabase();
     try {
       await runMigrations(db.connection, await loadMigrations());
@@ -52,13 +52,11 @@ describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
         );
       }
 
-      const saved = v7();
-      const unsaved = v7();
+      const old = v7();
       const unfinished = v7();
       const recent = v7();
       for (const [id, back, complete] of [
-        [saved, 112, true],
-        [unsaved, 105, true],
+        [old, 112, true],
         [unfinished, 111, false],
         [recent, 7, true],
       ] as const) {
@@ -81,14 +79,6 @@ describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
       }
       await db.pool.query(
         `
-        insert into unwash.weekly_reports (user_id, week_start, schema_version, report)
-        select user_id, local_date, 1, '{"daysPracticed":1,"charactersLearned":1}'
-        from unwash.lesson_instances where id in ($1, $2)
-      `,
-        [saved, recent],
-      );
-      await db.pool.query(
-        `
         insert into unwash.learning_events (lesson_id, character_id, kind, occurred_at)
         select id, 'han-8eca', 'character_assigned', assigned_at
         from unwash.lesson_instances where user_id = $1
@@ -99,17 +89,6 @@ describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
       `,
         [inactive],
       );
-      await db.pool.query(
-        `insert into unwash.learning_events (lesson_id, character_id, kind, occurred_at)
-         select id, 'han-4e86', 'character_assigned', assigned_at + interval '7 days'
-         from unwash.lesson_instances where id = $1`,
-        [saved],
-      );
-      const reports = (
-        await db.pool.query(
-          'select * from unwash.weekly_reports order by week_start',
-        )
-      ).rows;
       const counts = async (apply = false) =>
         Object.fromEntries(
           (await runRetention(db.pool, apply)).map(({ table, count }) => [
@@ -160,14 +139,11 @@ describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
         (
           await db.pool.query(
             'select kind from unwash.learning_events where lesson_id = $1 order by kind',
-            [saved],
+            [old],
           )
         ).rows,
-      ).toEqual([
-        { kind: 'character_assigned' },
-        { kind: 'character_learned' },
-      ]);
-      for (const id of [unsaved, unfinished, recent])
+      ).toEqual([{ kind: 'character_learned' }]);
+      for (const id of [unfinished, recent])
         expect(
           (
             await db.pool.query(
@@ -176,13 +152,6 @@ describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
             )
           ).rowCount,
         ).toBe(1);
-      expect(
-        (
-          await db.pool.query(
-            'select * from unwash.weekly_reports order by week_start',
-          )
-        ).rows,
-      ).toEqual(reports);
     } finally {
       await db.close();
     }

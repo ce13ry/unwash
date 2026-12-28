@@ -134,16 +134,11 @@ export async function requestAccountProcedure<Result>(
                   'sendBackToLearn',
                 ].includes(procedure)
               ? 'library'
-              : ['openReview', 'completeReview', 'getReport'].includes(
-                    procedure,
-                  )
-                ? 'weekly'
-                : 'onboarding';
+              : 'onboarding';
   const queryWithInput = [
     'getSession',
     'listCharacters',
     'getActivityMonth',
-    'getReport',
   ].includes(procedure);
   const path =
     '/api/trpc/' +

@@ -6,11 +6,10 @@ import { selectQueue } from './learning-queue';
 import { findLesson } from './lesson-session';
 import { loadLearningAccount } from './onboarding-completion';
 import type { PushSender, PushTarget } from './push';
-import { hasReport } from './weekly';
 
-const messages = {
-  lesson: { title: 'Daily lesson', body: "Don't forget your daily lesson." },
-  sunday: { title: 'Sunday review', body: "Don't forget your Sunday review." },
+const message = {
+  title: 'Daily lesson',
+  body: "Don't forget your daily lesson.",
 };
 const windowMinutes = 120;
 const maxLearnersAtOnce = 3;
@@ -44,7 +43,7 @@ async function findDue(database: NodePgDatabase, now: string) {
   return rows.map(({ userId }) => userId);
 }
 
-/** Uses up the learner's reminder for today and returns what to send, if anything. */
+/** Uses up the learner's reminder for today and returns the devices to remind, if any. */
 function claimToday(database: NodePgDatabase, userId: string, now: Date) {
   return database.transaction(async (tx) => {
     const account = await loadLearningAccount(tx, userId);
@@ -58,22 +57,14 @@ function claimToday(database: NodePgDatabase, userId: string, now: Date) {
     `);
     if (!rowCount) return null;
     const action = getAction(
-      day,
       await findLesson(tx, userId, { date: day.localDate }),
       await selectQueue(tx, userId, account),
     );
-    const message =
-      action === 'start' || action === 'resume'
-        ? messages.lesson
-        : action === 'sunday' &&
-            !(await hasReport(tx, userId, day.week[0]!.date))
-          ? messages.sunday
-          : null;
-    if (!message) return null;
+    if (action !== 'start' && action !== 'resume') return null;
     const { rows: targets } = await tx.execute<PushTarget>(sql`
       select endpoint, p256dh, auth from unwash.push_subscriptions where user_id = ${userId}
     `);
-    return { message, targets };
+    return targets;
   });
 }
 
@@ -88,12 +79,12 @@ export async function sendDueReminders(
   const started = performance.now();
 
   async function remind(userId: string) {
-    const reminder = await claimToday(database, userId, now);
-    if (!reminder) return;
+    const targets = await claimToday(database, userId, now);
+    if (!targets) return;
     counts.claimed += 1;
     await Promise.all(
-      reminder.targets.map(async (target) => {
-        const result = await send(target, reminder.message).catch(
+      targets.map(async (target) => {
+        const result = await send(target, message).catch(
           () => 'failed' as const,
         );
         counts[result] += 1;

@@ -41,8 +41,7 @@ body {
 
 .review-controls,
 .review-character,
-.review-reading,
-.review-sunday {
+.review-reading {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -58,7 +57,6 @@ body {
 }
 
 .review-controls select,
-.review-sunday button,
 .review-span {
   font: inherit;
   min-height: 44px;
@@ -96,10 +94,6 @@ body {
 }
 .review-recordings > li + li {
   margin-block-start: 1rem;
-}
-.review-sunday {
-  list-style: none;
-  padding: 0;
 }
 .review-span {
   background: transparent;

@@ -29,14 +29,8 @@ const targets = [
       and entry.occurred_at < statement_timestamp() - interval '90 days'
       and exists (
         select from unwash.lesson_instances lesson
-        join unwash.weekly_reports report on report.user_id = lesson.user_id
-          and report.week_start = date_trunc('week', lesson.local_date::timestamp)::date
         where lesson.id = entry.lesson_id
           and lesson.completed_at is not null
-          and (entry.occurred_at at time zone lesson.timezone)::date
-            between report.week_start and report.week_start + 6
-          and (lesson.completed_at at time zone lesson.timezone)::date
-            between report.week_start and report.week_start + 6
       )
     `,
   },

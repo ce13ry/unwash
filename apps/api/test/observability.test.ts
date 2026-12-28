@@ -158,8 +158,7 @@ it('samples errors and bounds aggregate-only product events without learner iden
   );
   for (let i = 0; i < 12; i++)
     telemetry.error(bindings, 'lesson_creation', requestId);
-  for (let i = 0; i < 122; i++)
-    telemetry.product(bindings, 'weekly_review_completed');
+  for (let i = 0; i < 122; i++) telemetry.product(bindings, 'lesson_completed');
   await Promise.all(tasks);
   expect(send).toHaveBeenCalledTimes(130);
   const analytics = send.mock.calls.slice(10);
@@ -170,7 +169,7 @@ it('samples errors and bounds aggregate-only product events without learner iden
   for (const event of events)
     expect(event).toEqual({
       api_key: bindings.POSTHOG_PROJECT_TOKEN,
-      event: 'weekly_review_completed',
+      event: 'lesson_completed',
       distinct_id: expect.stringMatching(/^[a-f0-9-]{36}$/u),
       timestamp: '2026-12-26T15:02:00.000Z',
       properties: {

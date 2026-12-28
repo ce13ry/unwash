@@ -61,14 +61,6 @@ import {
   setReminderTime,
 } from './reminders';
 import {
-  completeReview,
-  completeReviewInput,
-  getReport,
-  openReview,
-  openReviewInput,
-  reportInput,
-} from './weekly';
-import {
   bundleSizeInput,
   getSettings,
   reorderMilestones,
@@ -317,25 +309,6 @@ export const appRouter = t.router({
       .input(recordPassInput)
       .mutation(({ ctx, input }) =>
         handleOperation(recordPass(ctx.database, ctx.userId, input, ctx.clock)),
-      ),
-  }),
-  weekly: t.router({
-    getReport: learningProcedure
-      .input(reportInput)
-      .query(({ ctx, input }) =>
-        getReport(ctx.database, ctx.userId, input.week),
-      ),
-    openReview: learningProcedure
-      .input(openReviewInput)
-      .mutation(({ ctx }) => openReview(ctx.database, ctx.userId, ctx.clock)),
-    completeReview: learningProcedure
-      .input(completeReviewInput)
-      .mutation(({ ctx, input }) =>
-        handleOperation(
-          completeReview(ctx.database, ctx.userId, input, ctx.clock, () =>
-            ctx.productEvent?.('weekly_review_completed'),
-          ),
-        ),
       ),
   }),
   settings: t.router({

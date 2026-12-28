@@ -364,13 +364,8 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect((await getDashboard(database, userId, saturday)).action).toBe(
       'resume',
     );
-    expect((await getDashboard(database, userId, sunday)).action).toBe(
-      'sunday',
-    );
+    expect((await getDashboard(database, userId, sunday)).action).toBe('start');
     expect(await getToday(database, userId, request, sunday)).toEqual(lesson);
-    expect(
-      await getToday(database, userId, { operationId: v7() }, sunday),
-    ).toEqual({ action: 'sunday' });
 
     const later = structuredClone(reviewed.snapshot);
     later.release = {
@@ -654,13 +649,19 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       saturdayOnly,
       'character_learned',
     );
-    const sundayEnd = await getToday(
+    const sundaySession = await getToday(
       database,
       learner,
       { operationId: v7() },
       at('2026-03-09T06:59:59Z'),
     );
-    expect(sundayEnd).toEqual({ action: 'sunday' });
+    if (sundaySession.action !== 'lesson')
+      throw new Error('Expected Sunday assignment.');
+    expect(sundaySession.lesson.localDate).toBe('2026-03-08');
+    expect(sundaySession.warmup.map(({ characterId }) => characterId)).toEqual([
+      saturdayOnly,
+      older,
+    ]);
     const mondaySession = await getToday(
       database,
       learner,
@@ -1645,9 +1646,6 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect(sundayDashboard).toMatchObject({
       pendingAchievementLessonId: milestoneLessonId,
       progress: { milestones: [{ id: milestone.id, remaining: 0 }] },
-      week: expect.arrayContaining([
-        expect.objectContaining({ state: 'review' }),
-      ]),
     });
     expect(
       'week' in sundayDashboard &&
@@ -1944,7 +1942,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       ).rows[0];
 
     expect(await deckAt(saturday)).toEqual({ action: 'lesson_first' });
-    expect(await deckAt(sunday)).toEqual({ action: 'empty' });
+    expect(await deckAt(sunday)).toEqual({ action: 'lesson_first' });
     const today = await getToday(
       database,
       learner,
@@ -2368,7 +2366,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     await activate(reviewed.snapshot.release.releaseId);
     const deckAt = (clock: () => Date) => getWeekDeck(database, learner, clock);
     expect(await deckAt(saturday)).toEqual({ action: 'lesson_first' });
-    expect(await deckAt(sunday)).toEqual({ action: 'empty' });
+    expect(await deckAt(sunday)).toEqual({ action: 'lesson_first' });
     await db.pool.query(
       `insert into unwash.user_characters (user_id, track_id, character_id, state, queue_priority)
        select $1, $2, id, 'learned', 0 from unnest($3::text[]) as id`,

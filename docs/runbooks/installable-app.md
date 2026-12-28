@@ -32,7 +32,7 @@ Unwash can be installed from the browser on Android, iPhone and computers. The i
 | 3. In Settings, set the reminder time to the next quarter hour. Leave the lesson unfinished and close the app. | One reminder arrives within about 15 minutes of that time. |
 | 4. Tap the reminder. | Unwash opens. If it was already open, it stays on the same screen. |
 | 5. The next day, finish the lesson before the reminder time. | No reminder arrives. |
-| 6. On Sunday, leave the review unfinished. | The reminder is titled **Sunday review** and says **Don't forget your Sunday review.** On Android, the small icon at the top of the screen is the Unwash character. |
+| 6. On Sunday, leave the lesson unfinished. | The reminder is titled **Daily lesson** and says **Don't forget your daily lesson.** On Android, the small icon at the top of the screen is the Unwash character. |
 | 7. Tap **Turn off on this device** in Settings. | No reminder arrives the next day, and Home does not offer reminders again. |
 | 8. Turn reminders on again, then sign out. | No reminder arrives while signed out. |
 

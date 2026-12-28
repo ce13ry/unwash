@@ -196,7 +196,6 @@ export function getWeekDeck(
       if (!characters.length) {
         const lesson = await findLesson(tx, userId, { date: day.localDate });
         const action = getAction(
-          day,
           lesson,
           lesson ? null : await selectQueue(tx, userId, account),
         );

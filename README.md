@@ -10,7 +10,7 @@ It's a free, non-commercial web app designed for phones first. It teaches Simpli
 
 - **Start at your own level.** A short placement check finds where your reading breaks down, from HSK 1 to HSK 6. HSK is China's standard Mandarin proficiency test.
 - **Choose what you want to read.** Rank goals such as family messages, transit signs, delivery updates, or bank announcements. Your ranking decides which characters come first.
-- **Take one lesson a day.** Each lesson teaches 5–10 new characters, Monday to Saturday. Sunday is for review.
+- **Take one lesson a day.** Each lesson teaches 5–10 new characters.
 - **Finish each goal by reading.** Every goal ends with a short passage and a comprehension question.
 - **Practice whenever you like.** Flashcard decks for this week's characters and for everything you've learned are always open.
 
@@ -101,7 +101,7 @@ The server decides what you've learned, so you can stop partway through a lesson
 PostgreSQL holds two kinds of data:
 
 - **Course releases:** each published version is a snapshot that never changes. A lesson stays tied to the release it started with, so a course update can't alter it midway.
-- **Learner records:** placement, goal rankings, lessons, the state of each character, practice results, and weekly reports.
+- **Learner records:** placement, goal rankings, lessons, the state of each character, and practice results.
 
 ### Choosing a lesson
 

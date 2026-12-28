@@ -137,7 +137,6 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     const database = drizzle(runtime);
     app = createApp({
       database: () => database,
-      // A Monday, since Sundays have no new lesson.
       clock: () => new Date('2030-01-07T12:00:00Z'),
       verifyAuth: async (request) => {
         const subject = request.headers.get('authorization');

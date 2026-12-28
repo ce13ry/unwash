@@ -10,10 +10,6 @@ const lesson = {
   title: 'Daily lesson',
   body: "Don't forget your daily lesson.",
 };
-const sunday = {
-  title: 'Sunday review',
-  body: "Don't forget your Sunday review.",
-};
 // Los Angeles is UTC-8 until 2026-03-08 and UTC-7 after it.
 const tuesday = (time: string) =>
   at(new Date(`2026-03-03T${time}:00-08:00`).toISOString());
@@ -140,27 +136,12 @@ describe.runIf(Boolean(testDatabaseUrl))('Daily reminder sending', () => {
     expect(await messages(tuesday('17:05'))).toEqual([lesson]);
   });
 
-  it('uses the Sunday wording until the report is saved', async () => {
+  it('reminds about the lesson on Sunday until it is completed', async () => {
     const sundayEvening = at('2026-03-08T17:05:00-07:00');
     const open = { enabled: '2026-03-07T08:00:00-08:00' };
     await learner(open);
-    expect(await messages(sundayEvening)).toEqual([sunday]);
-    const finished = await learner(open);
-    await fixtures.pool.query(
-      `insert into unwash.weekly_reports (user_id, week_start, schema_version, report)
-       values ($1, '2026-03-02', 2, $2)`,
-      [
-        finished,
-        {
-          daysPracticed: 0,
-          charactersLearned: 0,
-          charactersReviewed: 0,
-          charactersSentBack: 0,
-          milestonesReached: [],
-          progress: null,
-        },
-      ],
-    );
+    expect(await messages(sundayEvening)).toEqual([lesson]);
+    await seedLesson(await learner(open), '2026-03-08', true);
     expect(await messages(sundayEvening)).toEqual([]);
   });
 
@@ -221,11 +202,11 @@ describe.runIf(Boolean(testDatabaseUrl))('Daily reminder sending', () => {
       enabled: '2026-03-07T08:00:00-08:00',
     });
     expect(await messages(at('2026-03-08T09:45Z'))).toEqual([]);
-    expect(await messages(at('2026-03-08T10:00Z'))).toEqual([sunday]);
+    expect(await messages(at('2026-03-08T10:00Z'))).toEqual([lesson]);
     expect(await messages(at('2026-03-08T10:30Z'))).toEqual([]);
     await fixtures.pool.query('delete from unwash.reminder_settings');
     await learner({ minuteOfDay: 90, enabled: '2026-10-31T08:00:00-07:00' });
-    expect(await messages(at('2026-11-01T08:30Z'))).toEqual([sunday]);
+    expect(await messages(at('2026-11-01T08:30Z'))).toEqual([lesson]);
     expect(await messages(at('2026-11-01T09:30Z'))).toEqual([]);
   });
 

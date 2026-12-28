@@ -122,11 +122,11 @@ test('the built app shows a reminder that is pushed to it', async ({
     for (const [data, title, body] of [
       [
         JSON.stringify({
-          title: 'Sunday review',
-          body: "Don't forget your Sunday review.",
+          title: 'Sent title',
+          body: 'Sent body.',
         }),
-        'Sunday review',
-        "Don't forget your Sunday review.",
+        'Sent title',
+        'Sent body.',
       ],
       ['not json', 'Daily lesson', "Don't forget your daily lesson."],
     ]) {

@@ -7,8 +7,8 @@ test('downloads a saved learner report and retries a blocked account deletion af
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/scenarios');
-  await page.getByRole('button', { name: /Saved report/ }).press('Enter');
-  await page.getByRole('button', { name: 'Return Home' }).press('Enter');
+  await page.getByRole('button', { name: /Weekly flashcards/ }).press('Enter');
+  await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
   await page.getByRole('button', { name: 'Settings' }).press('Enter');
 
   const download = page.waitForEvent('download');

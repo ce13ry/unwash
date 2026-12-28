@@ -9,19 +9,24 @@ export const activityMonthInput = z.strictObject({
   month: z.string().regex(/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/),
 });
 
+// Sundays had no lesson before this date, so an earlier one was never missed.
+const firstSundayLesson = '2027-01-03';
+
 export function activityState({
   completed,
+  date,
   weekday,
   scheduled,
   past,
 }: {
   completed: boolean;
+  date: string;
   weekday: number;
   scheduled: boolean;
   past: boolean;
 }) {
   if (completed) return 'completed';
-  if (weekday === 7) return 'review';
+  if (weekday === 7 && date < firstSundayLesson) return 'open';
   return scheduled && past ? 'missed' : 'open';
 }
 
@@ -30,7 +35,6 @@ type ActivityDate = {
   weekday: number;
   completed: boolean;
   scheduled: boolean;
-  reportWeek: string | null;
 };
 
 export function getActivityMonth(
@@ -75,13 +79,10 @@ export function getActivityMonth(
             select from unwash.learning_timezone_changes changes
             where changes.user_id = ${userId} and changes.effective_at <= ${today.serverNow}::timestamptz
               and days.date > changes.prior_date and days.date < changes.next_date
-          ),
-          'reportWeek', to_char(report.week_start, 'YYYY-MM-DD')
+          )
         ) order by days.date)
         from days
         left join unwash.lesson_instances lesson on lesson.user_id = ${userId} and lesson.local_date = days.date
-        left join unwash.weekly_reports report on report.user_id = ${userId}
-          and extract(isodow from days.date) = 7 and report.week_start = days.date - 6
         ), '[]'::jsonb) as dates
       from bounds
     `);
@@ -94,19 +95,17 @@ export function getActivityMonth(
         month,
         today: today.localDate,
         ...result,
-        dates: result.dates.map(
-          ({ date, weekday, completed, scheduled, reportWeek }) => ({
+        dates: result.dates.map(({ date, weekday, completed, scheduled }) => ({
+          date,
+          weekday,
+          state: activityState({
+            completed,
             date,
             weekday,
-            reportWeek,
-            state: activityState({
-              completed,
-              weekday,
-              scheduled,
-              past: date < today.localDate,
-            }),
+            scheduled,
+            past: date < today.localDate,
           }),
-        ),
+        })),
       };
     },
     { isolationLevel: 'repeatable read', accessMode: 'read only' },

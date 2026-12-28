@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('opens a saved Sunday report from history and saves learning settings', async ({
+test('opens the calendar from Home and saves learning settings', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
@@ -33,16 +33,11 @@ test('opens a saved Sunday report from history and saves learning settings', asy
   await expect(page.getByText('1 day learned')).toBeVisible();
   await page.getByRole('button', { name: 'Previous month' }).press('Enter');
   await page.getByRole('button', { name: 'Next month' }).press('Enter');
-  const sunday = page.getByRole('button', {
-    name: /Sunday.*View weekly report/,
-  });
-  await sunday.press('Enter');
   await expect(
-    page.getByRole('heading', { name: 'Weekly report' }),
+    page.getByRole('heading', { name: 'Activity history' }),
   ).toBeFocused();
-  await expect(page.getByRole('definition')).toHaveText(['1', '3', '3', '0']);
-  await page.getByRole('button', { name: 'Back to calendar' }).press('Enter');
-  await expect(sunday).toBeFocused();
+  await expect(page.getByText('✓ Completed · × Missed')).toBeVisible();
+  await expect(page.getByText('★')).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Back to Home' }).press('Enter');
   await expect(history).toBeFocused();

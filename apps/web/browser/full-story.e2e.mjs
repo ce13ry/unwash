@@ -13,7 +13,7 @@ for (const viewport of [
   test.describe(`release story at ${viewport.width}px`, () => {
     test.use({ viewport });
 
-    test('one learner signs in, learns, practices, reviews, and saves settings', async ({
+    test('one learner signs in, learns, practices, and saves settings', async ({
       page,
     }) => {
       test.setTimeout(90_000);
@@ -159,42 +159,20 @@ for (const viewport of [
       await expect(button('Try Again')).toBeFocused();
       await activate('Return Home');
 
-      learningDay = 'review';
+      learningDay = 'sunday';
       await page.reload();
-      await expect(button('Start')).toHaveCount(0);
-      await activate('Start review');
-      for (let card = 1; card <= 5; card += 1) {
-        await expect(page.getByText(`Character ${card} of 5`)).toBeVisible();
-        await reveal.press('Space');
-        if (card === 1) await checkScreen('Sunday review');
-        if (card < 5) await activate('Next character');
-      }
-      await activate('See weekly report');
-      await expect(heading('Weekly report')).toBeFocused();
-      await expect(page.getByRole('definition')).toHaveText([
-        '2',
-        '5',
-        '5',
-        '0',
-      ]);
-      await checkScreen('weekly report');
-      const savedReport = await page.locator('.weekly-report').innerText();
+      await expect(heading('Today’s Lesson')).toBeVisible();
+      await activate('Start');
+      await expect(heading('Warmup')).toBeFocused();
 
       learningDay = 'history';
       await page.reload();
       await activate('Activity history');
       await expect(heading('Activity history')).toBeFocused();
       await checkScreen('activity history');
-      const savedSunday = page.getByRole('button', {
-        name: /Sunday.*View weekly report/,
-      });
-      await savedSunday.press('Enter');
-      await expect(heading('Weekly report')).toBeFocused();
-      expect(await page.locator('.weekly-report').innerText()).toBe(
-        savedReport,
-      );
-      await activate('Back to calendar');
-      await expect(savedSunday).toBeFocused();
+      await expect(
+        page.getByLabel('Sunday, January 13, 2030, Missed'),
+      ).toBeVisible();
       await activate('Back to Home');
       await expect(button('Activity history')).toBeFocused();
 
