@@ -487,7 +487,11 @@ export function LearningHome({
                 <p>{charactersCount(nextMilestone.remaining)} to go</p>
               </div>
             )}
-            {(progress.milestones.length > 1 ||
+          </>
+        )}
+        <div className="home-milestone-links">
+          {progress &&
+            (progress.milestones.length > 1 ||
               (progress.milestones.length === 1 && !nextMilestone)) && (
               <details className="home-milestone-path">
                 <summary>
@@ -512,22 +516,22 @@ export function LearningHome({
                 </ol>
               </details>
             )}
-          </>
-        )}
-        {dashboard.action !== 'timezone_required' &&
-          dashboard.hasFinishedMilestones && (
-            <Button
-              ref={finishedButton}
-              variant="secondary"
-              disabled={busy}
-              onClick={() => {
-                setIssue('');
-                setView('finished');
-              }}
-            >
-              Finished milestones
-            </Button>
-          )}
+          {dashboard.action !== 'timezone_required' &&
+            dashboard.hasFinishedMilestones && (
+              <Button
+                ref={finishedButton}
+                variant="secondary"
+                className="home-finished"
+                disabled={busy}
+                onClick={() => {
+                  setIssue('');
+                  setView('finished');
+                }}
+              >
+                Finished milestones
+              </Button>
+            )}
+        </div>
       </Card>
       {dashboard.action === 'timezone_required' ? (
         <Card>
@@ -606,7 +610,12 @@ export function LearningHome({
             </ul>
           </Card>
           <Card headingId="home-today" className="home-today">
-            <h2 id="home-today">Today’s Lesson</h2>
+            <div className="home-progress-title">
+              <h2 id="home-today">Today’s Lesson</h2>
+              {dashboard.action === 'completed' && !pendingStart && (
+                <p className="home-plan">{actionText.completed}</p>
+              )}
+            </div>
             {dashboard.action === 'start' ||
             dashboard.action === 'resume' ||
             pendingStart ? (
@@ -620,7 +629,9 @@ export function LearningHome({
                       : 'Retry opening lesson'}
               </Button>
             ) : (
-              <p>{actionText[dashboard.action]}</p>
+              dashboard.action !== 'completed' && (
+                <p>{actionText[dashboard.action]}</p>
+              )
             )}
             {dashboard.action === 'completed' && (
               <>

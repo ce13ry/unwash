@@ -260,6 +260,21 @@ body {
   }
 }
 
+/* Room for four common words above the Learn buttons on most phones. */
+@media (max-width: 39.99rem) and (max-height: 56rem) {
+  .learn-card.design-card {
+    gap: var(--space-8);
+  }
+
+  .learn-card .design-grid {
+    inline-size: 10rem;
+  }
+
+  .learn-card .design-han--display {
+    font-size: 6.25rem;
+  }
+}
+
 .study-reading .design-audio {
   justify-items: center;
   text-align: center;
@@ -597,7 +612,7 @@ body {
   font-size: 0.875rem;
 }
 
-.home-today > .design-button {
+.home-today > .design-button--primary {
   min-block-size: 3.25rem;
   font-size: 1.125rem;
 }
@@ -808,10 +823,52 @@ body {
   font-weight: 650;
 }
 
+.home-milestone-links {
+  position: relative;
+  display: grid;
+  gap: var(--space-8);
+}
+
+.home-milestone-links:empty {
+  display: none;
+}
+
+/* Beside the closed list. The open list then uses the full width below. */
+@media (min-width: 22.5rem) {
+  .home-milestone-path + .home-finished {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    padding-inline: var(--space-12);
+    font-size: 0.875rem;
+  }
+}
+
 .home-milestone-path summary {
   inline-size: fit-content;
   padding-block: var(--space-12);
   cursor: pointer;
+}
+
+/* Most phones are this short. Tighter spacing lets Home fit without scrolling. */
+@media (max-width: 39.99rem) and (max-height: 56rem) {
+  .home-shell:has(.home-dashboard),
+  .home-dashboard {
+    gap: var(--space-8);
+  }
+
+  .home-dashboard > .design-card {
+    gap: var(--space-4);
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .home-next-milestone {
+    margin-block-start: var(--space-8);
+  }
+
+  .home-feature-links .design-button {
+    padding-block: var(--space-12);
+  }
 }
 
 .home-milestones {
