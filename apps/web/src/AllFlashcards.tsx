@@ -282,7 +282,11 @@ export function AllFlashcards({
       ) : (
         library && (
           <>
-            <Button disabled={busy} onClick={() => setPracticing(true)}>
+            <Button
+              className="library-practice"
+              disabled={busy}
+              onClick={() => setPracticing(true)}
+            >
               Practice all characters
             </Button>
             <div className="library-filters">

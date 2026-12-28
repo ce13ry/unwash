@@ -1091,6 +1091,10 @@ html:has(.lesson-title--sticky) {
   }
 }
 
+.lesson-session > .library-practice {
+  justify-self: stretch;
+}
+
 .library-filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
