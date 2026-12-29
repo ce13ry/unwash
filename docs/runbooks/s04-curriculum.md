@@ -45,6 +45,8 @@ corepack pnpm --filter @unwash/api curriculum:publish --project-ref <unwash-proj
 corepack pnpm --filter @unwash/api curriculum:publish --project-ref <unwash-project-ref> --confirm-publication
 ```
 
+Both commands work on Simplified unless you add `--track mandarin-traditional`. The first Traditional release makes that track available to new learners, and `--undo` cannot withdraw it.
+
 Lessons already assigned keep their original release. New lessons use the new one.
 
 ## R2 delivery and Gate B

@@ -167,14 +167,12 @@ async function handleOperation<T>(promise: Promise<T>) {
 export const appRouter = t.router({
   onboarding: t.router({
     getState: productProcedure.query(({ ctx }) =>
-      getOnboardingState(ctx.database, ctx.userId, ctx.appEnvironment),
+      getOnboardingState(ctx.database, ctx.userId),
     ),
     savePreferences: productProcedure
       .input(preferencesInput)
       .mutation(({ ctx, input }) =>
-        handleOperation(
-          savePreferences(ctx.database, ctx.userId, ctx.appEnvironment, input),
-        ),
+        handleOperation(savePreferences(ctx.database, ctx.userId, input)),
       ),
     getDiagnosis: productProcedure.query(({ ctx }) =>
       getDiagnosis(ctx.database, ctx.userId, ctx.appEnvironment),
@@ -194,33 +192,24 @@ export const appRouter = t.router({
         ),
       ),
     getPlan: productProcedure.query(({ ctx }) =>
-      getPlan(ctx.database, ctx.userId, ctx.appEnvironment),
+      getPlan(ctx.database, ctx.userId),
     ),
     savePlan: productProcedure
       .input(savePlanInput)
       .mutation(({ ctx, input }) =>
-        handleOperation(
-          writePlan(ctx.database, ctx.userId, ctx.appEnvironment, input),
-        ),
+        handleOperation(writePlan(ctx.database, ctx.userId, input)),
       ),
     rankMilestones: productProcedure
       .input(rankMilestonesInput)
       .mutation(({ ctx, input }) =>
-        handleOperation(
-          writePlan(ctx.database, ctx.userId, ctx.appEnvironment, input),
-        ),
+        handleOperation(writePlan(ctx.database, ctx.userId, input)),
       ),
     confirmOnboarding: productProcedure
       .input(confirmOnboardingInput)
       .mutation(({ ctx, input }) =>
         handleOperation(
-          confirmOnboarding(
-            ctx.database,
-            ctx.userId,
-            ctx.appEnvironment,
-            input,
-            ctx.clock,
-            () => ctx.productEvent?.('onboarding_completed'),
+          confirmOnboarding(ctx.database, ctx.userId, input, ctx.clock, () =>
+            ctx.productEvent?.('onboarding_completed'),
           ),
         ),
       ),

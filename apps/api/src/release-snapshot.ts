@@ -5,7 +5,8 @@ import { downloadRelease } from './release-file';
 
 type Snapshot = Record<string, unknown>;
 
-const maxSnapshots = 3;
+// Room for both scripts and the older releases some lessons still use.
+const maxSnapshots = 6;
 
 /**
  * Published releases never change, so a snapshot stays valid for the life of

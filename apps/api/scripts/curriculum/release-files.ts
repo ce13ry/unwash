@@ -6,7 +6,11 @@ import { parseArgs, promisify } from 'node:util';
 import { brotliCompress, constants } from 'node:zlib';
 import { downloadRelease, releaseFileKey } from '../../src/release-file';
 import { canonical, compileRelease } from './compile';
-import { approvedReleases, firstRelease } from './published';
+import {
+  approvedReleases,
+  approvedTraditionalReleases,
+  firstRelease,
+} from './published';
 
 const registry = fileURLToPath(
   new URL('../../../../curriculum/', import.meta.url),
@@ -19,9 +23,13 @@ if (Boolean(values.out) === Boolean(values.check))
   throw new Error('Pass --out <folder> to build the files, or --check.');
 
 const directories = [
-  firstRelease,
-  ...approvedReleases.map(({ version }) => version),
-].map((version) => join('mandarin-simplified', version));
+  ...[firstRelease, ...approvedReleases.map(({ version }) => version)].map(
+    (version) => join('mandarin-simplified', version),
+  ),
+  ...approvedTraditionalReleases.map(({ version }) =>
+    join('mandarin-traditional', version),
+  ),
+];
 
 for (const directory of directories) {
   const { hash, snapshot } = await compileRelease(

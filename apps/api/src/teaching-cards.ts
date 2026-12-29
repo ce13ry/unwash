@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
-import { commonWords } from './common-words';
+import { commonWords, traditionalCommonWords } from './common-words';
 import { approvedReadingAudio } from './reviewed-reading';
 import { loadSnapshot } from './release-snapshot';
 
@@ -27,6 +27,13 @@ export function buildTeachingCards(snapshot: unknown, characterIds: string[]) {
   );
   const byReading = new Map(readings.map((reading) => [reading.id, reading]));
   const byAudio = new Map(audio.map((asset) => [asset.id, asset]));
+  // Many glyphs are shared by both scripts, so each track has its own list.
+  const familiarWords =
+    release?.trackCode === 'mandarin-simplified'
+      ? commonWords
+      : release?.trackCode === 'mandarin-traditional'
+        ? traditionalCommonWords
+        : new Map<string, never>();
   return characterIds.map((characterId) => {
     const character = byCharacter.get(characterId);
     const reading = character && byReading.get(character.primaryReadingId);
@@ -34,11 +41,7 @@ export function buildTeachingCards(snapshot: unknown, characterIds: string[]) {
       throw new Error(
         'Teaching card is missing its pinned character or reading.',
       );
-    // The list is Simplified only, and many glyphs are shared by both scripts.
-    const familiar =
-      release?.trackCode === 'mandarin-simplified'
-        ? commonWords.get(character.glyph)
-        : undefined;
+    const familiar = familiarWords.get(character.glyph);
     return {
       characterId,
       glyph: character.glyph,

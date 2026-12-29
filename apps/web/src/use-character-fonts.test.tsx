@@ -66,10 +66,17 @@ it('loads the Simplified font again only when the characters change', () => {
   expect(load).toHaveBeenCalledTimes(2);
 });
 
-it('loads nothing without characters or for Traditional system fonts', () => {
+it('loads nothing without characters or a track', () => {
   renderHook(() => useCharacterFonts('', 'mandarin-simplified'));
-  renderHook(() => useCharacterFonts('學', 'mandarin-traditional'));
+  renderHook(() => useCharacterFonts('學', undefined));
   expect(load).not.toHaveBeenCalled();
+});
+
+it('loads the Traditional font for Traditional characters', async () => {
+  renderHook(() => useCharacterFonts('學', 'mandarin-traditional'));
+  await waitFor(() =>
+    expect(load).toHaveBeenCalledExactlyOnceWith('1em "Noto Serif TC"', '學'),
+  );
 });
 
 it('ignores a failed load and a browser without the font API', async () => {

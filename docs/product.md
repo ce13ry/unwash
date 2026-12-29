@@ -13,7 +13,7 @@ Someone who can carry on a conversation in Mandarin should be able to spend 10�
 | Practice and progress | This Week’s Flashcards, All Flashcards and manual correction, Home progress and monthly activity history | Keep the weekly model. Validate the experience over several weeks as content and milestone choices expand. |
 | Installed app | Learners can install the website on Android, iPhone and computers and open it from an icon. Settings shows how. It is the same deployment and needs a connection. | Run the [phone checklist](runbooks/installable-app.md). Google sign-in in the installed iPhone app is unproven. |
 | Daily reminder | Home offers one optional reminder a day at a chosen time. It is sent only if the lesson is unfinished, and pauses after 7 days away. | Complete the [rollout](runbooks/s01b-vercel.md#turn-on-daily-reminders) and the [phone checks](runbooks/installable-app.md#reminder-checks). |
-| Script and launch | Both scripts have local curriculum fixtures. The approved hosted trial is Simplified Mandarin only. | Traditional Mandarin is a later expansion of content and review. The hosted release checklist tracks device, accessibility, and operational readiness. |
+| Script and launch | Simplified HSK 1–6 is live. The same course in Traditional characters is built and appears once it is published. | Publish the [Traditional release](evidence/traditional-hsk-1-6-v3-review.md). The hosted release checklist tracks device, accessibility, and operational readiness. |
 
 Sources: [Feature behavior](../features.md), [level registry](../curriculum/levels.json), [second release review](evidence/transit-v2-review.md), and [hosted release checklist](evidence/p5-release-checklist.md).
 

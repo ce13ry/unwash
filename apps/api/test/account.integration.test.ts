@@ -567,15 +567,6 @@ describe.runIf(Boolean(testDatabaseUrl))(
         revision: null,
       };
       expect(
-        (
-          await save(subject, track, {
-            ...bindings,
-            APP_ENV: 'preview',
-            CLERK_AUTHORIZED_PARTIES: 'https://preview.example.com',
-          })
-        ).status,
-      ).toBe(400);
-      expect(
         (await save(subject, { ...track, userId: fixture.learner })).status,
       ).toBe(400);
       expect(

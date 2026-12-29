@@ -1,9 +1,10 @@
 import { pronunciationFor } from '../scripts/curriculum/pronunciation';
+import { traditionalWords } from './common-words-traditional';
 
 // Everyday spoken words that help a Mandarin speaker recognize each Simplified
 // character, most familiar first. Each entry reads "word|numbered Pinyin|English".
 // 一 and 不 use their spoken tones, as in the curriculum releases.
-const words: Record<string, string[]> = {
+export const simplifiedWords: Record<string, string[]> = {
   车: [
     '汽车|qi4 che1|car',
     '开车|kai1 che1|drive a car',
@@ -414,16 +415,27 @@ const words: Record<string, string[]> = {
   ],
 };
 
-export const commonWords = new Map(
-  Object.entries(words).map(([glyph, entries]) => [
-    glyph,
-    entries.map((entry) => {
-      const [text, numbered, gloss] = entry.split('|') as [
-        string,
-        string,
-        string,
-      ];
-      return { id: text, text, gloss, numbered, ...pronunciationFor(numbered) };
-    }),
-  ]),
-);
+function readWords(words: Record<string, readonly string[]>) {
+  return new Map(
+    Object.entries(words).map(([glyph, entries]) => [
+      glyph,
+      entries.map((entry) => {
+        const [text, numbered, gloss] = entry.split('|') as [
+          string,
+          string,
+          string,
+        ];
+        return {
+          id: text,
+          text,
+          gloss,
+          numbered,
+          ...pronunciationFor(numbered),
+        };
+      }),
+    ]),
+  );
+}
+
+export const commonWords = readWords(simplifiedWords);
+export const traditionalCommonWords = readWords(traditionalWords);

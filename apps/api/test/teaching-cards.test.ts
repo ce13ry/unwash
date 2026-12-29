@@ -72,14 +72,7 @@ describe.each(['mandarin-simplified', 'mandarin-traditional'])(
       expect(train?.compounds.map(({ text }) => text)).toEqual(
         track === 'mandarin-simplified'
           ? ['汽车', '开车', '火车', '上车']
-          : snapshot.compounds
-              .flatMap(({ text, cards }) =>
-                cards
-                  .filter(({ characterId }) => characterId === 'han-8eca')
-                  .map(({ order }) => ({ text, order })),
-              )
-              .sort((a, b) => a.order - b.order)
-              .map(({ text }) => text),
+          : ['汽車', '開車', '火車', '上車'],
       );
       const cards = buildTeachingCards(
         snapshot,
