@@ -306,7 +306,7 @@ function SignedInAccount() {
               }
             />
           ) : (
-            <Card>
+            <Card className="setup-step">
               {(step === 'track' || step === 'pronunciation') && (
                 <ProgressIndicator
                   value={step === 'track' ? 1 : 2}
@@ -396,15 +396,17 @@ function SignedInAccount() {
                       {pronunciationNames[account.pronunciation]}
                     </p>
                     <p>Placement is the next step in setup.</p>
-                    <Button onClick={() => navigate('diagnosis')}>
-                      Start placement
-                    </Button>{' '}
-                    <Button
-                      variant="secondary"
-                      onClick={() => navigate('pronunciation')}
-                    >
-                      Edit preferences
-                    </Button>
+                    <div className="setup-actions">
+                      <Button onClick={() => navigate('diagnosis')}>
+                        Start placement
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        onClick={() => navigate('pronunciation')}
+                      >
+                        Edit preferences
+                      </Button>
+                    </div>
                   </>
                 )}
               {step === 'diagnosis' && (
@@ -435,7 +437,9 @@ function SignedInAccount() {
               )}
             </Card>
           )}
-          {step !== 'home' && <Card>{accountData}</Card>}
+          {step !== 'home' && (
+            <Card className="setup-account">{accountData}</Card>
+          )}
         </>
       )}
     </PageShell>
