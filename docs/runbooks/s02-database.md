@@ -56,6 +56,8 @@ corepack pnpm --filter @unwash/api db:retention --project-ref <unwash-project-re
 corepack pnpm --filter @unwash/api db:retention --project-ref <unwash-project-ref> --apply --confirm-rollout
 ```
 
+The `daily-reminder` schedule already clears past flashcard answers every 15 minutes. If the hosted logs show `PAST_ANSWERS_NOT_CLEARED`, this command clears them too.
+
 Each table runs in a separate transaction. A failed pass can leave earlier batches committed. Preview before retrying. Pruning removes expired 48-hour operation receipts and practice attempts and decisions from before each learner's current week (Monday, in their timezone), including for inactive learners. It compacts assignment and completion events older than 90 days for completed lessons. Durable learning events, saved weekly reports, and events of unfinished lessons remain available. Track PostgreSQL database size and table growth separately from deletion counts. PostgreSQL can reuse freed space after vacuuming, and allocated size can stay high after a successful cleanup. See [Staying free](../../specs.md#staying-free) for the limits to watch. An older [capacity report](../archive/evidence/p5-capacity.md) shows how they were measured.
 
 The [capacity rehearsal](../../apps/api/test/capacity.rehearsal.ts) exercises Hono and PostgreSQL on synthetic learners. To repeat it locally, set `TEST_DATABASE_URL` as above and run `corepack pnpm --filter @unwash/api db:rehearse-capacity`. It creates and drops its own database.

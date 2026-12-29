@@ -26,6 +26,7 @@ import {
   type ObservabilityOptions,
 } from './observability';
 import { createPushSender } from './push';
+import { clearPastAnswers } from './past-answers';
 import { sendDueReminders } from './reminder-sender';
 import { appRouter } from './trpc';
 
@@ -306,10 +307,22 @@ export function createApp(dependencies: AppDependencies = {}) {
         ),
         401,
       );
+    const connection = database(
+      validateServerEnvironment(context.env).databaseUrl,
+    );
+    // The same schedule clears flashcard answers from past weeks. A problem
+    // there must not stop the reminders.
+    try {
+      const cleared = await clearPastAnswers(connection, dependencies.clock);
+      if (cleared)
+        console.info(JSON.stringify({ code: 'PAST_ANSWERS_CLEARED', cleared }));
+    } catch {
+      console.error(JSON.stringify({ code: 'PAST_ANSWERS_NOT_CLEARED' }));
+    }
     if (!publicKey || !privateKey)
       return context.json({ status: 'unavailable' }, 503);
     const counts = await sendDueReminders(
-      database(validateServerEnvironment(context.env).databaseUrl),
+      connection,
       createPushSender({ publicKey, privateKey }),
       dependencies.clock,
     );

@@ -54,20 +54,34 @@ describe('S01 API contract', () => {
       (await run('Bearer short', { ...configured, CRON_SECRET: 'short' }))
         .status,
     ).toBe(401);
+    expect(execute).not.toHaveBeenCalled();
+
+    // Past answers are cleared even when push messages are not set up.
     expect(
       (await run('Bearer ' + secret, { ...bindings, CRON_SECRET: secret }))
         .status,
     ).toBe(503);
-    expect(execute).not.toHaveBeenCalled();
+    expect(execute).toHaveBeenCalledTimes(2);
 
+    execute.mockClear();
     info.mockClear();
     const response = await run('Bearer ' + secret, configured);
     expect(response.status).toBe(200);
     const counts = { claimed: 0, sent: 0, gone: 0, failed: 0 };
     expect(await response.json()).toEqual(counts);
-    expect(execute).toHaveBeenCalledTimes(1);
+    expect(execute).toHaveBeenCalledTimes(3);
     expect(info.mock.calls).toEqual([
       [JSON.stringify({ code: 'DAILY_REMINDERS_SENT', ...counts })],
+    ]);
+
+    // A failed cleanup is logged and does not stop the reminders.
+    const error = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    execute.mockRejectedValueOnce(new Error('Database is busy'));
+    expect((await run('Bearer ' + secret, configured)).status).toBe(200);
+    expect(error.mock.calls).toEqual([
+      [JSON.stringify({ code: 'PAST_ANSWERS_NOT_CLEARED' })],
     ]);
   });
 

@@ -50,7 +50,7 @@ Learning rules live in plain TypeScript in `apps/api/src`, separate from the req
 
 Before storing something new, name what reads it and the oldest record it can use. That sets how long to keep it.
 
-Saving a flashcard pass clears that learner's older answers. Learners who stop practicing, and the other expired rows, are cleared only when someone runs the [cleanup command](docs/runbooks/s02-database.md#retention-maintenance).
+The job that sends daily reminders runs every 15 minutes and also clears everyone's flashcard answers from past weeks. The other expired rows are cleared only when someone runs the [cleanup command](docs/runbooks/s02-database.md#retention-maintenance).
 
 Deleting an account erases its learning data and leaves a marker so that a late webhook or restored backup cannot bring it back. The [database runbook](docs/runbooks/s02-database.md) covers cleanup, backups and restores.
 

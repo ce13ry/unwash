@@ -2067,7 +2067,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     ).rejects.toMatchObject({ code: '42501' });
   });
 
-  it('confirms difficulty decisions once, resets the count, and expires old practice', async () => {
+  it('confirms difficulty decisions once, resets the count, and protects this week’s practice', async () => {
     const subject = 'user_difficulty_fixture';
     const learner = await seedCompletedLearner(subject);
     await activate(reviewed.snapshot.release.releaseId);
@@ -2163,35 +2163,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect((await card(first!)).learned).toBe(false);
     expect(await card(second!)).toMatchObject({ learned: true, recent: [] });
 
-    // The week began at midnight on Monday, March 2 in Los Angeles. Only this
-    // learner's rows from before then go.
-    await db.pool.query(
-      `insert into unwash.practice_attempts (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
-       select owner, gen_random_uuid(), 1, $3, $4, 'today', 'missed', at
-       from unnest($1::uuid[]) as owner, unnest($2::timestamptz[]) as at`,
-      [
-        [learner, userId],
-        ['2026-03-02T07:59:59Z', '2026-03-02T08:00:00Z'],
-        fixture.simplified,
-        second,
-      ],
-    );
-    await save(second!, 'got_it');
-    expect(
-      (
-        await db.pool.query(
-          "select user_id = $1 as mine, count(*)::int as count from unwash.practice_attempts where user_id = any($2) and occurred_at <= '2026-03-02T08:00:00Z' group by 1 order by 1",
-          [learner, [learner, userId]],
-        )
-      ).rows,
-    ).toEqual([
-      { mine: false, count: 2 },
-      { mine: true, count: 1 },
-    ]);
-    expect((await card(second!)).recent).toEqual(['got_it']);
-
-    // The runtime role cannot delete anything from the current week, even
-    // without the app's own cutoff.
+    // The runtime role cannot delete anything from the current week.
     await db.pool.query(
       `insert into unwash.practice_attempts (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
        values ($1, gen_random_uuid(), 1, $2, $3, 'today', 'missed', now())`,
