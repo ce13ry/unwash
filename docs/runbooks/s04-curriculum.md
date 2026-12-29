@@ -24,6 +24,18 @@ The operator rehearsal CLI targets an explicit loopback database named `unwash_s
 
 Pass `--approval <file>` and `--media-dir <path>` to `curriculum:rehearse <track> <version>`. The review record has `reviewer`, `reviewedAt`, `compilerVersion`, `candidateHash`, `reportHash`, `parentHash`, `expectedActiveReleaseId` and `activate`. Use JSON null for the first parent or absent pointer. The command verifies all bytes before acquiring the track lock and returns a committed receipt. A matching replay returns the previous receipt without moving the active pointer.
 
+## Upload the release file
+
+The hosted API loads lesson content from R2 ([ADR-020](../decisions/020-release-content-on-r2.md)). After adding a release to `apps/api/scripts/curriculum/published.ts`, build its file and upload it before publishing. The build prints each key. Wrangler must be signed in to the Cloudflare account.
+
+```powershell
+corepack pnpm --filter @unwash/api curriculum:release-files --out <folder outside the repository>
+npx wrangler@4 r2 object put "unwash-audio/<key>" --file "<folder>/<key>" --remote --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable"
+corepack pnpm --filter @unwash/api curriculum:release-files --check
+```
+
+The check downloads every approved release and compares it with its content hash. Do not delete files of older releases. If the hosted logs show `RELEASE_FILE_FALLBACK`, run the check. Lessons keep working from the database copy, but each server start then uses about 9.4 MB of the monthly Supabase egress.
+
 ## Publish the next approved release
 
 With separate authorization and a fresh backup, set `MIGRATION_DATABASE_URL` privately as in the [database runbook](s02-database.md#shared-supabase-rollout). The first command only reports the live release and the next one. The second switches to it. Releases go live one at a time in the order of `apps/api/scripts/curriculum/published.ts`, so run it once for `transit-v2` and again for `hsk-1-6-v1`. Deploy the matching app and upload the new clips to R2 before `hsk-1-6-v1`. Add `--undo` to go back one release. All four later releases were published on 2026-12-27, and `hsk-1-6-v3` is live.

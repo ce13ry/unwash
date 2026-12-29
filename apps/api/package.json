@@ -10,6 +10,7 @@
     "curriculum:hsk-gaps": "tsx scripts/curriculum/hsk-gaps.ts",
     "curriculum:prepare-wei-gao": "tsx scripts/curriculum/prepare-wei-gao.ts",
     "curriculum:publish": "tsx scripts/curriculum/publish.ts",
+    "curriculum:release-files": "tsx scripts/curriculum/release-files.ts",
     "curriculum:rehearse": "tsx scripts/curriculum/rehearse.ts",
     "db:apply": "tsx scripts/apply-migrations.ts",
     "db:retention": "tsx scripts/run-retention.ts",
