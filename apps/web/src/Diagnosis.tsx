@@ -199,7 +199,7 @@ export function Diagnosis({
       {issue && <p role="alert">{issue}</p>}
       {!state ? (
         issue ? (
-          <div className="diagnosis-actions">
+          <div className="setup-actions">
             <Button
               onClick={() => {
                 setIssue(null);
@@ -221,7 +221,7 @@ export function Diagnosis({
             Choose your starting level
           </h2>
           {levelPicker}
-          <div className="diagnosis-actions">
+          <div className="setup-actions">
             <Button
               disabled={saving || startingLevel === undefined}
               onClick={() => void submit(null, startingLevel)}
@@ -280,7 +280,7 @@ export function Diagnosis({
               void submit({ questionId: question.id, answer })
             }
           />
-          <div className="diagnosis-actions">
+          <div className="setup-actions">
             {position > 0 && (
               <Button
                 variant="secondary"
@@ -332,7 +332,7 @@ export function Diagnosis({
                     : 'This starting point gives you time to build familiarity with the characters you met here.'}
             </p>
             {levelPicker}
-            <div className="diagnosis-actions">
+            <div className="setup-actions">
               <Button
                 disabled={saving}
                 onClick={() =>
