@@ -8,7 +8,7 @@
 
 The project owner approved these limits on 2026-12-26:
 
-- **Track:** Simplified Mandarin only. The server already hides Traditional and rejects its plan and placement outside the `local` environment.
+- **Track:** Simplified Mandarin only. Superseded on 2026-12-28, when the owner asked for a [Traditional version of the course](traditional-hsk-1-6-v3-review.md). It appears once its release is published.
 - **Learners:** at most 250 daily learners. Nothing in the app enforces this. Control access through Clerk sign-up settings, or review the learner count before inviting more people.
 
 ## Launch content

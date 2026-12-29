@@ -61,5 +61,26 @@
     "ordinal": 3,
     "label": "HSK 3",
     "hskBand": "3"
+  },
+  {
+    "trackCode": "mandarin-traditional",
+    "code": "hsk-4",
+    "ordinal": 4,
+    "label": "HSK 4",
+    "hskBand": "4"
+  },
+  {
+    "trackCode": "mandarin-traditional",
+    "code": "hsk-5",
+    "ordinal": 5,
+    "label": "HSK 5",
+    "hskBand": "5"
+  },
+  {
+    "trackCode": "mandarin-traditional",
+    "code": "hsk-6",
+    "ordinal": 6,
+    "label": "HSK 6",
+    "hskBand": "6"
   }
 ]

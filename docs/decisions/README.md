@@ -76,6 +76,14 @@ To add one, write a few lines in the same shape. When a decision changes, edit i
 
 **Revisit if** someone who does not use Git needs to edit the course.
 
+## Convert the Traditional course from the Simplified one
+
+*2026-12-28.*
+
+**Why:** the goal was the same course in Traditional characters, and one source keeps the two from drifting apart. Characters that split or merge are checked by hand in `traditional-forms.ts`. It uses Taiwan character forms but keeps mainland vocabulary and pronunciation.
+
+**Revisit if** learners need Taiwan vocabulary, which would make it a separate course.
+
 ## Load course content from Cloudflare R2
 
 *2026-12-28. Replaced loading it from Supabase.*

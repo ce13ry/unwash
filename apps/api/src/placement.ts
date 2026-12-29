@@ -54,11 +54,7 @@ export const confirmPlacementInput = z
 const activeUser = (userId: string) =>
   and(eq(users.id, userId), isNull(users.deletedAt));
 
-async function loadDiagnosis(
-  database: NodePgDatabase,
-  userId: string,
-  environment: AppEnvironment,
-) {
+async function loadDiagnosis(database: NodePgDatabase, userId: string) {
   const [record] = await database
     .select({
       user: {
@@ -112,8 +108,7 @@ async function loadDiagnosis(
   if (
     !release ||
     !content ||
-    (track !== 'mandarin-simplified' &&
-      (track !== 'mandarin-traditional' || environment !== 'local')) ||
+    (track !== 'mandarin-simplified' && track !== 'mandarin-traditional') ||
     (session &&
       (session.contentVersion !== content.version ||
         session.algorithmVersion !== algorithmVersion))
@@ -132,7 +127,7 @@ export async function getDiagnosis(
   environment: AppEnvironment,
 ) {
   const { user, profile, session, release, track, content } =
-    await loadDiagnosis(database, userId, environment);
+    await loadDiagnosis(database, userId);
   const answers = session?.answers ?? {};
   const progress = placementProgress(content, answers);
   const startLevels = environment === 'local' ? content.startLevels : undefined;
@@ -196,7 +191,6 @@ export async function writeDiagnosis(
       const { user, profile, session, release, content } = await loadDiagnosis(
         tx,
         userId,
-        environment,
       );
       if (
         user.revision !== input.preferenceRevision ||

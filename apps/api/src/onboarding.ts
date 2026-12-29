@@ -11,7 +11,6 @@ import {
   tracks,
   users,
 } from './database/schema';
-import type { AppEnvironment } from './environment';
 import { isLearningReady } from './onboarding-completion';
 
 const trackCode = z.enum(['mandarin-simplified', 'mandarin-traditional']);
@@ -30,10 +29,7 @@ function activeUser(userId: string) {
   return and(eq(users.id, userId), isNull(users.deletedAt));
 }
 
-async function availableTracks(
-  database: NodePgDatabase,
-  environment: AppEnvironment,
-) {
+async function availableTracks(database: NodePgDatabase) {
   const active = await database
     .select({ id: tracks.id, code: tracks.code })
     .from(tracks)
@@ -43,18 +39,13 @@ async function availableTracks(
     )
     .orderBy(tracks.code);
 
-  // Traditional has reviewed local fixtures. Launch readiness is still open.
-  return active.filter(
-    ({ code }) =>
-      trackCode.safeParse(code).success &&
-      (environment === 'local' || code === 'mandarin-simplified'),
-  );
+  // A track is offered once a release for it is live.
+  return active.filter(({ code }) => trackCode.safeParse(code).success);
 }
 
 export async function getOnboardingState(
   database: NodePgDatabase,
   userId: string,
-  environment: AppEnvironment,
 ) {
   const [[state], available] = await Promise.all([
     database
@@ -86,7 +77,7 @@ export async function getOnboardingState(
         ),
       )
       .where(activeUser(userId)),
-    availableTracks(database, environment),
+    availableTracks(database),
   ]);
   if (!state) throw new TRPCError({ code: 'UNAUTHORIZED' });
   const trackAvailable = available.some(({ code }) => code === state.track);
@@ -120,7 +111,6 @@ export async function getOnboardingState(
 export async function savePreferences(
   database: NodePgDatabase,
   userId: string,
-  environment: AppEnvironment,
   commandInput: z.infer<typeof preferencesInput>,
 ) {
   const { operationId, ...input } = commandInput;
@@ -157,7 +147,7 @@ export async function savePreferences(
         throw new TRPCError({ code: 'CONFLICT', message: 'STALE_PREFERENCES' });
       }
 
-      const available = await availableTracks(tx, environment);
+      const available = await availableTracks(tx);
       const track = available.find(({ id, code }) =>
         input.step === 'track'
           ? code === input.track
@@ -209,5 +199,5 @@ export async function savePreferences(
       return { saved: true };
     },
   });
-  return getOnboardingState(database, userId, environment);
+  return getOnboardingState(database, userId);
 }

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Client, Pool } from 'pg';
 import { compileRelease } from './curriculum/compile';
 import { publishRelease } from './curriculum/publication';
+import { approvedTraditionalReleases } from './curriculum/published';
 import { loadMigrations, runMigrations } from './migration-runner';
 
 const name = 'unwash_preview';
@@ -80,14 +81,27 @@ for (const { version, ...approval } of releases) {
   );
   parent = release;
 }
-const {
-  rows: [active],
-} = await pool.query<{ version: string }>(
-  `select release.version from unwash.active_curriculum_releases as active
-   join unwash.curriculum_releases as release on release.id = active.release_id`,
+for (const { version, approval } of approvedTraditionalReleases)
+  await publishRelease(
+    pool,
+    await compileRelease(
+      curriculum,
+      join(curriculum, 'releases', 'mandarin-traditional', version),
+    ),
+    approval,
+    join(curriculum, 'media'),
+  );
+const { rows: active } = await pool.query<{ name: string }>(
+  `select track.code || ' ' || release.version as name
+   from unwash.active_curriculum_releases as active
+   join unwash.tracks as track on track.id = active.track_id
+   join unwash.curriculum_releases as release on release.id = active.release_id
+   order by track.code`,
 );
 await pool.end();
-console.log(`Preview database ready with ${active?.version}.`);
+console.log(
+  `Preview database ready with ${active.map(({ name }) => name).join(', ')}.`,
+);
 
 const probe = createServer().listen(0, '127.0.0.1');
 await once(probe, 'listening');

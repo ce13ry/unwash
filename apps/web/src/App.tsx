@@ -36,6 +36,7 @@ import {
 } from './design/primitives';
 import { validatePublicEnvironment } from './environment';
 import { isReadingGoalsPreview } from './reading-goals-preview';
+import { useTrackFont } from './use-character-fonts';
 import { Diagnosis } from './Diagnosis';
 import { LearningPlan } from './LearningPlan';
 import { LearningHome } from './LearningHome';
@@ -58,6 +59,7 @@ function SignedInAccount() {
   const { getToken, userId } = useAuth();
   const clerk = useClerk();
   const [account, setAccount] = useState<OnboardingState | null>(null);
+  useTrackFont(account?.track);
   const [path, setPath] = useState(window.location.pathname);
   const [reload, setReload] = useState(0);
   const [issue, setIssue] = useState<

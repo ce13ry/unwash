@@ -86,7 +86,7 @@ These questions are not S00 implementation work. Resolve each in the named sprin
 | --- | --- | --- |
 | Curriculum author and pronunciation reviewer | S04 | Resolved: the project owner holds both roles |
 | Diagnosis scoring rubric | S07 | No algorithm may be invented during UI work |
-| Traditional-track production method and launch readiness | S04/S07 | Model supports it; production method remains unresolved |
+| Traditional-track production method and launch readiness | S04/S07 | Resolved: [converted from the Simplified release](../evidence/traditional-hsk-1-6-v3-review.md) and reviewed. Publication is pending |
 | Initial data region and minimum-age policy | S22 | No child-directed positioning assumed |
 | Repository workflow versus CMS | S04/S22 | Version-controlled imports for v1 |
 

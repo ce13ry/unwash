@@ -1285,6 +1285,7 @@ Execute one checkpoint at a time.
 
 - **Scope.** On 2026-12-26 the owner approved a Simplified-only launch with at most 250 daily learners. The server already withholds Traditional outside local development. The learner limit is an operating rule without enforcement in the app.
 - **Content.** The launch slice matches its S04 approval hashes, and all 65 live audio clips match their approved bytes. New learners get no reading sentences for their first one to six lessons, depending on placement and pace, and ranges starting at HSK 2 or 3 never get one. The longest path is 13 lessons. A [second draft release](evidence/transit-v2-review.md) closes the sentence gap in simulation. The owner approved it, and it was published on 2026-12-27 before the HSK 1–6 release replaced it. The reading selector now counts characters below the starting level as known.
+- **Traditional.** On 2026-12-28 the owner asked for the same course in Traditional characters. A [converted HSK 1–6 release](evidence/traditional-hsk-1-6-v3-review.md) is built and approved but not published. The server now offers a track once a release for it is live. The 250-learner limit covers both tracks.
 - **Regression evidence.** All 190 repository tests, the build smoke test and 13 onboarding and curriculum browser tests passed. The 16 learner browser tests passed in both Chrome and Edge.
 - **Checklist.** The [release checklist](evidence/p5-release-checklist.md) records the content gaps, browser and device matrix, hosted checks and owner decisions.
 
