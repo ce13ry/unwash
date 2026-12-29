@@ -1,4 +1,4 @@
-# S22 observability and incident response
+# Observability and incident response
 
 ## Controlled activation
 
@@ -42,13 +42,13 @@ Set the same release on the matching preview runtime. Use synthetic browser and 
 | Curriculum publication | Any failed rehearsal, validation or publish command in the authorized operator job | The job operator reviews the nonzero exit and follows the curriculum runbook before retrying. Keep the active release in place. |
 | Telemetry delivery and quota | Repeated `TELEMETRY_DELIVERY_FAILED` or provider usage crossing capacity warning thresholds | Check provider status, project credentials and quota. Keep usage review active if collection is suspended. |
 
-Use host metrics and sanitized logs for error rules before relying on sampled Sentry events. Send a synthetic failure for each alert, check notification receipt and acknowledge it. For a manual curriculum operation the named operator records failure and notifies the alert recipient directly. Set provider-level spend and ingestion limits within the approved budget before enabling collection. At 60% usage review trends, at 70% pause expansion and at 80% require an owner decision. Use the measured quota checklist for individual services. [Checkpoint 5 quota checklist](../evidence/p5-capacity.md)
+Use host metrics and sanitized logs for error rules before relying on sampled Sentry events. Send a synthetic failure for each alert, check notification receipt and acknowledge it. For a manual curriculum operation the named operator records failure and notifies the alert recipient directly. Set provider-level spend and ingestion limits within the approved budget before enabling collection. At 60% usage review trends, at 70% pause expansion and at 80% require an owner decision. Check the [limits for each service](../../specs.md#staying-free).
 
 ## Provider outage or quota exhaustion
 
 1. Record the first failure time in UTC, provider, environment, release, probe status and a small set of sanitized request IDs. Confirm impact using the existing status and quota dashboards. Notify the named operator and owner.
 2. For **Vercel**, check the last known healthy release and compare the public health and authenticated database probe. Follow the deployment rollback procedure with owner authorization. [Deployment runbook](s01b-vercel.md)
-3. For **Clerk**, pause new onboarding and account operations if identity is unavailable. Keep pending erasures blocked and reconcile signed webhook retries after recovery. [Clerk account lifecycle](../decisions/010-s02-clerk-user-lifecycle.md)
+3. For **Clerk**, pause new onboarding and account operations if identity is unavailable. Keep pending erasures blocked and reconcile signed webhook retries after recovery. [Account erasure](s02-database.md#account-erasure-and-restored-backups)
 4. For **Supabase**, pause expansion and affected writes during sustained database failure. Check connection capacity and storage before retries. If recovery requires restoring an archive, apply the deletion reconciliation before opening access. [Database and recovery runbook](s02-database.md)
 5. For **R2**, check reachability of approved audio and curriculum asset references. Pause content promotion while media is unavailable. [Curriculum runbook](s04-curriculum.md)
 6. For **Sentry or PostHog**, rely on host logs and health probes while the service is degraded. To suspend collection, remove the affected server binding in the approved environment and disable the browser flag at the next approved build. Verify a synthetic learner operation still succeeds. Resume after the approved usage ceiling and alerting have been confirmed.

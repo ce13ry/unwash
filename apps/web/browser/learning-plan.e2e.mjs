@@ -202,6 +202,27 @@ test('ranks milestones by keyboard and pointer, resumes, and retries without rep
   await expect(other.getByRole('listitem')).toHaveText(order);
 });
 
+test('lines up the saved plan with the page edges', async ({ page }) => {
+  await page.setViewportSize({ width: 403, height: 895 });
+  await openRanking(page);
+  const box = (name) => page.getByRole('button', { name }).boundingBox();
+  const save = await box('Save learning plan');
+  const edit = await box('Edit target and pace');
+  expect([edit.x, edit.width]).toEqual([save.x, save.width]);
+  await page.getByRole('button', { name: 'Save learning plan' }).click();
+  const confirm = await box('Confirm and finish setup');
+  for (const name of ['Edit target and pace', 'Edit milestone order']) {
+    const { x, width } = await box(name);
+    expect({ x, width }).toEqual({ x: confirm.x, width: confirm.width });
+  }
+  const signOut = await box('Sign out');
+  const card = await page.locator('.design-card').first().boundingBox();
+  expect(signOut.x + signOut.width).toBeCloseTo(card.x + card.width, 0);
+  await page.getByText('Delete account', { exact: true }).click();
+  const field = await page.getByLabel('Type DELETE to confirm').boundingBox();
+  expect(field.height).toBeGreaterThanOrEqual(44);
+});
+
 test('drags a milestone with a mouse', async ({ page }) => {
   const { rankings } = await openRanking(page);
   const from = await centerOf(handleFor(page, 'Read a menu'));

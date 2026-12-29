@@ -1,20 +1,20 @@
-# Unwash Product Specification — Working Draft v2.3 (Web App MVP)
+# Unwash features
 
 ## Using this reference
 
-Use [Product direction](docs/product.md) to choose what to build. This document preserves the detailed feature design. Check the running app and tests for current behavior, and follow the owner's latest direction when it changes the design.
+This is what the app should do and why. Update it in the same PR as the feature. Use [Product direction](docs/product.md) to choose what to build next. If the running app and this document disagree, point it out.
 
 ## 1. Product Overview
 
 * **Product Goal:** Help heritage speakers move from **speaking Chinese to reading it**, using real-world text in focused **10–15 minute daily sessions**. Japanese may be supported later.
 * **Target Audience:** Primarily university-age heritage speakers who know what words mean and how they are used when spoken aloud, but cannot confidently read the characters. They are motivated to reconnect with Chinese for family relationships, future work opportunities, or travel.
 * **Platform (MVP):** Mobile-first responsive **Web Application**.
-* **Design Philosophy:** Calm, distraction-free, non-gamified utility designed to blend into daily routines (focused morning lesson + casual transit/downtime flashcard checks + real-world reading). No leaderboards, XP, hearts, badges, or nagging push notifications. One optional daily reminder is allowed under the [reminder policy](docs/superpowers/specs/2026-12-27-daily-reminder-design.md).
+* **Design Philosophy:** Calm, distraction-free, non-gamified utility designed to blend into daily routines (focused morning lesson + casual transit/downtime flashcard checks + real-world reading). No leaderboards, XP, hearts, badges, or nagging push notifications. One optional [daily reminder](#daily-reminder) is allowed.
 * **Experience Character:** Warm and approachable while remaining quiet and academic—the kind of focused tool a user would comfortably open during downtime for a few flashcards.
 * **Product Name:** **Unwash**.
 * **Name Meaning:** A light play on “whitewashed,” not a heavy identity or assimilation statement. User-facing brand language should focus on the practical promise of helping people who already speak Chinese learn to read it.
 * **Curriculum Baseline:** Use the current HSK 3.0 syllabus to define versioned level scope and coverage. Within that scope, Unwash uses its own heritage-speaker teaching order based on character frequency, spoken familiarity, prerequisites, and prioritized real-world milestones rather than copying exam order. Maintain a legacy HSK crosswalk for users who know only their former HSK 1–6 level. HSK labels communicate approximate scope/coverage; they do not dictate the daily sequence.
-* **Pronunciation Quality:** Every published character reading must use an explicitly selected Pinyin/Zhuyin value and reviewer-approved audio. Correct pronunciation takes priority over voice novelty or variety. Audio may be pre-generated with TTS, but it must never be published solely on an automated result without a fluent/native Mandarin review.
+* **Pronunciation Quality:** Every published character reading must use an explicitly selected Pinyin/Zhuyin value and a recording that matches it. Correct pronunciation takes priority over voice novelty or variety. The AI agent reviews readings and checks each recording's file and tone label. It cannot listen to them, and the owner decided on 2026-12-27 that a human listening review is not needed.
 
 ### Experience at a Glance
 
@@ -92,6 +92,17 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 
 * **Primary Action Card:** **Today’s Lesson** (`Start` button; locks after completion until the next calendar day to prevent cramming). Once completed, the card changes to muted grey, reads **`Completed`**, and displays a live countdown until the next lesson unlocks.
 * **Secondary Side-by-Side Buttons:** **This Week’s Flashcards** and **All Flashcards** (always accessible for downtime/transit).
+
+#### Daily reminder
+
+Reminders help learners remember the lesson without nagging them.
+
+* Home offers reminders the first time a learner opens it on a device that supports them, with **Turn on reminders** or **Not now**. Phones require that tap. **Not now** stops the offer on that device.
+* Settings changes the time and turns reminders on or off. The time starts at 5:00 PM and applies to the whole account. Each device has its own switch.
+* Send at most one reminder a day to each device, and never a follow-up. Send nothing if the lesson is finished or there is no lesson to do.
+* Send only within two hours of the chosen time, so an outage does not cause a late-night reminder.
+* Pause after 7 days away. Opening Unwash resumes reminders.
+* Never mention streaks, missed days or lesson content.
 
 ### C. Today’s Lesson Flow *(every day; 10–15 min, locks until next calendar day)*
 

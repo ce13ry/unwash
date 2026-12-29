@@ -160,7 +160,7 @@ export function LearningPlan({
       {issue && <p role="alert">{issue}</p>}
       {!plan ? (
         issue ? (
-          <div className="diagnosis-actions">
+          <div className="setup-actions">
             <Button
               onClick={() => {
                 setIssue(null);
@@ -231,7 +231,7 @@ export function LearningPlan({
             day
           </p>
           {plan.ranking?.length ? (
-            <ol>
+            <ol className="plan-review-milestones">
               {plan.ranking.map((id) => (
                 <li key={id}>
                   {plan.eligible.find((milestone) => milestone.id === id)?.goal}
@@ -245,7 +245,7 @@ export function LearningPlan({
             Your Mandarin track and starting level will be fixed when you finish
             setup.
           </p>
-          <div className="diagnosis-actions">
+          <div className="setup-actions">
             <Button disabled={saving} onClick={() => void submit('finish')}>
               {saving ? 'Confirming…' : 'Confirm and finish setup'}
             </Button>

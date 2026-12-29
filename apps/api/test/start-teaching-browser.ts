@@ -196,7 +196,7 @@ async function seed() {
       root,
       join(root, 'releases', track, 's04-transit-v1'),
     );
-    // The owner-approved hashes are recorded in docs/evidence/s04/verification.md.
+    // The owner-approved hashes are recorded in docs/archive/evidence/s04/verification.md.
     await publishRelease(
       db.pool,
       release,

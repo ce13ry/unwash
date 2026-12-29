@@ -1,12 +1,10 @@
-# S01B Vercel Runbook
+# Vercel runbook
 
-This runbook replaces the Worker, Hyperdrive, and rollback sections of the [S01A runbook](s01a-supabase.md). The S01A steps for the local database, migrations, and a paused Supabase project still apply. This document does not authorize a deployment.
+How to run, deploy and roll back the site. Database steps are in the [database runbook](s02-database.md).
 
 ## Run locally
 
-For migration and database login instructions after S02, use the [S02 database runbook](s02-database.md).
-
-1. Start the local database and apply migrations, as described in the S01A runbook.
+1. Start the local database and apply migrations, as described in the [database runbook](s02-database.md#local-development).
 2. Copy `apps/api/.env.example` to `apps/api/.env.local` and enter the Clerk test keys.
 3. Start the API and the web app in separate terminals:
 
@@ -19,7 +17,7 @@ corepack pnpm --filter @unwash/web dev
 
 `corepack pnpm build` writes the deployable site to `.vercel/output`, then starts the bundled API and checks its routes. It needs `VITE_APP_ENV` and `VITE_CLERK_PUBLISHABLE_KEY`, from the shell or `apps/web/.env.local`.
 
-See the [S22 observability runbook](s22-observability.md) for private source map artifacts, optional telemetry settings, probes and incident response.
+See the [observability runbook](s22-observability.md) for private source map artifacts, optional telemetry settings, probes and incident response.
 
 ## Create the Vercel project
 
@@ -86,4 +84,4 @@ For the Clerk webhook, use the corresponding Clerk endpoint signing secret and s
 
 ## Roll back
 
-In the Vercel project, open **Deployments**, select an earlier working deployment, and roll back to it. This does not undo database changes. Until S01B is Done, the Cloudflare preview also remains available.
+In the Vercel project, open **Deployments**, select an earlier working deployment, and roll back to it. This does not undo database changes.
