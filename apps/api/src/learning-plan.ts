@@ -12,7 +12,6 @@ import {
   tracks,
   users,
 } from './database/schema';
-import type { AppEnvironment } from './environment';
 import {
   easiestFirst,
   eligibleMilestones,
@@ -48,11 +47,7 @@ export const rankMilestonesInput = z.strictObject({
 const activeUser = (id: string) =>
   and(eq(users.id, id), isNull(users.deletedAt));
 
-export async function loadPlan(
-  database: NodePgDatabase,
-  userId: string,
-  environment: AppEnvironment,
-) {
+export async function loadPlan(database: NodePgDatabase, userId: string) {
   const [record] = await database
     .select({
       status: users.onboardingStatus,
@@ -115,8 +110,7 @@ export async function loadPlan(
   if (
     !start ||
     !content ||
-    (track !== 'mandarin-simplified' &&
-      (track !== 'mandarin-traditional' || environment !== 'local'))
+    (track !== 'mandarin-simplified' && track !== 'mandarin-traditional')
   ) {
     throw new TRPCError({
       code: 'NOT_FOUND',
@@ -155,11 +149,7 @@ export async function loadPlan(
   };
 }
 
-export async function getPlan(
-  database: NodePgDatabase,
-  userId: string,
-  environment: AppEnvironment,
-) {
+export async function getPlan(database: NodePgDatabase, userId: string) {
   const {
     profile,
     track,
@@ -170,7 +160,7 @@ export async function getPlan(
     targets,
     eligible,
     ranking,
-  } = await loadPlan(database, userId, environment);
+  } = await loadPlan(database, userId);
   return {
     revision: plan?.revision ?? null,
     preferenceRevision,
@@ -193,7 +183,6 @@ export async function getPlan(
 export async function writePlan(
   database: NodePgDatabase,
   userId: string,
-  environment: AppEnvironment,
   request: z.infer<typeof savePlanInput> | z.infer<typeof rankMilestonesInput>,
 ) {
   const { operationId, ...input } = request;
@@ -214,7 +203,7 @@ export async function writePlan(
         .for('no key update');
       if (!active) throw new TRPCError({ code: 'UNAUTHORIZED' });
       const { placement, plan, start, targets, content, eligible, ranking } =
-        await loadPlan(tx, userId, environment);
+        await loadPlan(tx, userId);
       if (
         (plan?.revision ?? null) !== input.revision ||
         placement.revision !== input.placementRevision
@@ -291,5 +280,5 @@ export async function writePlan(
       return { saved: true };
     },
   });
-  return getPlan(database, userId, environment);
+  return getPlan(database, userId);
 }

@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
-import { loadSnapshot } from './release-snapshot';
+import { loadSentences, loadSnapshot } from './release-snapshot';
 
 type Sentence = z.infer<typeof releaseFilesSchema.shape.sentences.element>;
 type ReadingLesson = { releaseId: string; readingSentenceIds: string[] | null };
@@ -88,9 +88,10 @@ export async function getContextReading(
       .map(({ characterId }) => characterId),
   );
   if (!active.size || lesson.readingSentenceIds?.length === 0) return [];
-  const release = readingContent.parse(
-    await loadSnapshot(database, lesson.releaseId),
-  );
+  const release = readingContent.parse({
+    ...(await loadSnapshot(database, lesson.releaseId)),
+    sentences: await loadSentences(database, lesson.releaseId),
+  });
   const ordinals = new Map(
     release.levels.map(({ code, ordinal }) => [code, ordinal]),
   );

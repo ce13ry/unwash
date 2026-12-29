@@ -47,7 +47,7 @@ for (const { subject, glyph, pronunciation, reading, word } of [
     glyph: '車',
     pronunciation: 'zh-Bopo',
     reading: 'ㄔㄜ',
-    word: '車門ㄔㄜ ㄇㄣˊ - vehicle door',
+    word: '汽車ㄑㄧˋ ㄔㄜ - car',
   },
 ]) {
   test(
@@ -205,7 +205,7 @@ for (const { subject, glyph, pronunciation, reading, word } of [
 test('exhaustion continues to Review and rewinding preserves Already Know', async ({
   page,
   context,
-}, info) => {
+}) => {
   await authenticate(context, 'exhausted');
   await page.setViewportSize({ width: 320, height: 900 });
   await resume(page, true);
@@ -213,10 +213,9 @@ test('exhaustion continues to Review and rewinding preserves Already Know', asyn
   const card = page.getByRole('region', { name: 'child' });
   await expect(card.locator('.design-grid')).toHaveText('兒');
   await expect(card.getByText('Example sentence')).toHaveCount(0);
-  await expect(card.getByRole('list', { name: 'Common words' })).toHaveCount(0);
-  await page.locator('.lesson-session').screenshot({
-    path: info.outputPath('common-words-absent.png'),
-  });
+  await expect(
+    card.getByRole('list', { name: 'Common words' }).getByRole('listitem'),
+  ).toHaveCount(4);
   await card
     .getByRole('button', { name: 'I Already Know This Character' })
     .press('Enter');

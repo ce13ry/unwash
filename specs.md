@@ -648,7 +648,7 @@ The official HSK material should be treated as a reference until redistribution 
 1. **Timezone:** Resolved in [ADR-018](docs/decisions/018-learning-day-timezone.md). Save valid detection on first learning access and defer later edits to Settings.
 2. **Curriculum ownership:** Who authors and approves character levels, compounds, milestones, sentences, and pronunciation reviews?
 3. **Diagnosis algorithm:** Is there an existing scoring rubric, or is designing/validating placement part of the build?
-4. **Traditional track:** Is it a separately curated curriculum at launch, or derived and then manually reviewed from Simplified content?
+4. **Traditional track:** Resolved on 2026-12-28. It is converted from the Simplified release, and ambiguous characters are reviewed.
 5. **Data region and age policy:** Where are initial users expected to live, and are users under 13/16 in scope?
 6. **Admin needs:** Can curriculum releases be deployed with code initially, or must a non-technical editor publish independently?
 

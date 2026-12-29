@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "curriculum:build-hsk": "tsx scripts/curriculum/build-hsk.ts",
+    "curriculum:build-traditional": "tsx scripts/curriculum/build-traditional.ts",
     "curriculum:check": "tsx scripts/curriculum/cli.ts",
     "curriculum:coverage": "tsx scripts/curriculum/coverage.ts",
     "curriculum:hsk-gaps": "tsx scripts/curriculum/hsk-gaps.ts",
@@ -36,6 +37,7 @@
     "@types/pg": "8.23.1",
     "@types/web-push": "3.6.4",
     "drizzle-kit": "0.31.11",
+    "opencc-js": "1.4.2",
     "tsx": "4.23.16",
     "vitest": "5.1.2"
   }

@@ -73,3 +73,23 @@ export const approvedReleases = [
     },
   },
 ] as const;
+
+/** Traditional releases in publication order. The first one has no parent. */
+export const approvedTraditionalReleases = [
+  {
+    // Agent review recorded in docs/evidence/traditional-hsk-1-6-v3-review.md.
+    version: 'hsk-1-6-v3',
+    approval: {
+      reviewer: 'ai-agent',
+      reviewedAt: '2026-12-28T12:00:00Z',
+      compilerVersion: 1,
+      candidateHash:
+        'cd8b47b0258dccd3c8604fbb075e010b909f60ecd985ceedff4bbb2888db2ba1',
+      reportHash:
+        'ee4582bd844f6d140f53846863bea39902f0a954ae16b4700a082bb65071d9fd',
+      parentHash: null,
+      expectedActiveReleaseId: null,
+      activate: true,
+    },
+  },
+] as const;

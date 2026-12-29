@@ -12,7 +12,6 @@ import {
   tracks,
   users,
 } from './database/schema';
-import type { AppEnvironment } from './environment';
 import { loadPlan } from './learning-plan';
 import { isCompleteRanking, knownThrough } from './learning-plan-rules';
 import {
@@ -203,7 +202,6 @@ async function queueMissedCharacters(
 export async function confirmOnboarding(
   database: NodePgDatabase,
   userId: string,
-  environment: AppEnvironment,
   request: z.infer<typeof confirmOnboardingInput>,
   clock?: () => Date,
   afterCompletion?: () => void,
@@ -239,7 +237,7 @@ export async function confirmOnboarding(
           targets,
           eligible,
           ranking,
-        } = await loadPlan(tx, userId, environment);
+        } = await loadPlan(tx, userId);
         if (
           user.status !== 'in_progress' ||
           !plan ||

@@ -141,7 +141,7 @@ export async function getToday(
       }
       const queue = await selectQueue(tx, userId, account);
       if (!queue) return { action: 'unavailable' };
-      const items = queue.choose(account.profile.pace);
+      const items = await queue.choose(account.profile.pace);
       if (!items.length) return { action: 'empty' };
 
       const lessonId = v7();

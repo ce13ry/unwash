@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { v7 } from 'uuid';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   compileRelease,
   releaseDiff,
@@ -13,6 +13,7 @@ import { hskReleaseVersion } from '../scripts/curriculum/hsk-release';
 import { publishRelease } from '../scripts/curriculum/publication';
 import {
   approvedReleases,
+  approvedTraditionalReleases,
   firstRelease,
 } from '../scripts/curriculum/published';
 import { loadMigrations, runMigrations } from '../scripts/migration-runner';
@@ -86,12 +87,13 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
   let db: Awaited<ReturnType<typeof disposableDatabase>>;
   let runtime: Pool;
   let app: ReturnType<typeof createApp>;
+  let learner = 'hosted_learner';
   const call = async <T>(procedure: string, input?: object): Promise<T> => {
     const response = await app.request(
       '/api/trpc/' + procedure,
       {
         headers: {
-          authorization: 'hosted_learner',
+          authorization: learner,
           ...(input && { 'content-type': 'application/json' }),
         },
         ...(input && { method: 'POST', body: JSON.stringify(input) }),
@@ -150,19 +152,25 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     await db?.close();
   });
 
-  it('places a production learner at HSK 6 and teaches the first lesson', async () => {
+  type Session = Awaited<ReturnType<typeof getLessonSession>>;
+  type Account = Awaited<ReturnType<typeof getOnboardingState>>;
+
+  /** Signs up at HSK 6 and opens the first lesson. */
+  async function startLearning(
+    trackCode: 'mandarin-simplified' | 'mandarin-traditional',
+    pronunciation: 'pinyin' | 'zhuyin',
+  ) {
     type State = Awaited<ReturnType<typeof getDiagnosis>>;
     type Plan = { revision: string; eligible: { id: string }[] };
-    type Account = Awaited<ReturnType<typeof getOnboardingState>>;
     const track = await call<Account>('onboarding.savePreferences', {
       step: 'track',
-      track: 'mandarin-simplified',
+      track: trackCode,
       revision: null,
       operationId: v7(),
     });
     await call('onboarding.savePreferences', {
       step: 'pronunciation',
-      pronunciation: 'pinyin',
+      pronunciation,
       revision: track.revision,
       operationId: v7(),
     });
@@ -219,7 +227,6 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
       operationId: v7(),
     });
 
-    type Session = Awaited<ReturnType<typeof getLessonSession>>;
     const { lesson } = await call<Session>('lesson.getToday', {
       operationId: v7(),
     });
@@ -240,9 +247,25 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     await open();
     await next('complete_warmup');
     await open();
-    expect(session!.teaching).toHaveLength(5);
+    return {
+      lesson,
+      session: () => session,
+      next,
+      open,
+    };
+  }
+
+  it('places a production learner at HSK 6 and teaches the first lesson', async () => {
+    expect(
+      (await call<Account>('onboarding.getState')).availableTracks,
+    ).toEqual(['mandarin-simplified']);
+    const { lesson, session, next, open } = await startLearning(
+      'mandarin-simplified',
+      'pinyin',
+    );
+    expect(session().teaching).toHaveLength(5);
     // Published lessons play approved clips only, so none may be missing here.
-    for (const card of session!.teaching) {
+    for (const card of session().teaching) {
       expect(card.audioKey, card.glyph).toMatch(/^pronunciation\/sha256\//u);
       expect(card.compounds?.length, card.glyph).toBeGreaterThan(0);
     }
@@ -250,7 +273,7 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     await open();
     await next('complete_review');
     await open();
-    expect(session!.reading.length).toBeGreaterThan(0);
+    expect(session().reading.length).toBeGreaterThan(0);
 
     // A finished goal can be reopened once its first showing is over.
     const finished = () =>
@@ -292,5 +315,65 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     expect(await call('home.getDashboard')).toMatchObject({
       hasFinishedMilestones: true,
     });
+  });
+
+  it('offers Traditional once it is live and teaches the first lesson', async () => {
+    const { version, approval } = approvedTraditionalReleases[0];
+    const release = await compileRelease(
+      root,
+      join(root, 'releases', 'mandarin-traditional', version),
+    );
+    await publishRelease(db.pool, release, approval, join(root, 'media'));
+    learner = 'traditional_learner';
+    expect(
+      (await call<Account>('onboarding.getState')).availableTracks,
+    ).toEqual(['mandarin-simplified', 'mandarin-traditional']);
+
+    const { session, next, open } = await startLearning(
+      'mandarin-traditional',
+      'zhuyin',
+    );
+    expect(session()).toMatchObject({
+      track: 'mandarin-traditional',
+      pronunciation: 'zhuyin',
+    });
+    expect(session().teaching).toHaveLength(5);
+    const glyphs = new Set(
+      release.snapshot.characters.map(({ glyph }) => glyph),
+    );
+    for (const card of session().teaching) {
+      expect(glyphs, card.glyph).toContain(card.glyph);
+      expect(card.compounds.length, card.glyph).toBeGreaterThan(0);
+    }
+    await next('complete_learn');
+    await open();
+    await next('complete_review');
+    await open();
+    expect(session().reading.length).toBeGreaterThan(0);
+    for (const { text, spans } of session().reading)
+      for (const { start } of spans) expect(glyphs).toContain([...text][start]);
+  });
+
+  it('fetches each release once and leaves sentences until they are needed', async () => {
+    const queries: string[] = [];
+    const { rows } = await db.pool.query<{ id: string }>(
+      `select release_id as id from unwash.active_curriculum_releases as active
+       join unwash.tracks as track on track.id = active.track_id
+       where track.code = 'mandarin-traditional'`,
+    );
+    const database = drizzle(runtime, {
+      logger: { logQuery: (query) => queries.push(query) },
+    });
+    vi.resetModules();
+    const content = await import('../src/release-snapshot');
+    const first = await content.loadSnapshot(database, rows[0]!.id);
+    expect(first).not.toHaveProperty('sentences');
+    expect(first).toHaveProperty('characters');
+    expect(await content.loadSnapshot(database, rows[0]!.id)).toBe(first);
+    expect(queries).toHaveLength(1);
+    expect(await content.loadSentences(database, rows[0]!.id)).toHaveLength(
+      6798,
+    );
+    expect(queries).toHaveLength(2);
   });
 });

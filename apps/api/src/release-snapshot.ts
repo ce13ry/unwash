@@ -1,33 +1,46 @@
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { curriculumReleases } from './database/schema';
 
 type Snapshot = Record<string, unknown>;
 
-// Published releases never change, so a snapshot stays valid for the life of
+// Published releases never change, so their content stays valid for the life of
 // the process. The largest is over 8 MB, too much to fetch for every request.
-const snapshots = new Map<string, Snapshot>();
-const maxSnapshots = 3;
+// Sentences are about half of it and many screens never use them, so they are
+// fetched on their own. There is room for two scripts and their older releases.
+const maxCached = 6;
 
-/** The content of one release. Callers must not modify it. */
-export async function loadSnapshot(
-  database: NodePgDatabase,
-  releaseId: string,
-) {
-  const cached = snapshots.get(releaseId);
-  if (cached) return cached;
-  const {
-    rows: [release],
-  } = await database.execute<{ snapshot: Snapshot | null }>(sql`
-    select snapshot from unwash.curriculum_releases where id = ${releaseId}
-  `);
-  const snapshot = release?.snapshot;
-  if (!snapshot) return undefined;
-  if (snapshots.size >= maxSnapshots)
-    snapshots.delete(snapshots.keys().next().value!);
-  snapshots.set(releaseId, snapshot);
-  return snapshot;
+function cachedContent<T extends object>(content: SQL) {
+  const cache = new Map<string, T>();
+  return async (database: NodePgDatabase, releaseId: string) => {
+    const cached = cache.get(releaseId);
+    if (cached) {
+      // Keep releases in use and drop the one unused for longest.
+      cache.delete(releaseId);
+      cache.set(releaseId, cached);
+      return cached;
+    }
+    const {
+      rows: [release],
+    } = await database.execute<{ content: T | null }>(sql`
+      select ${content} as content from unwash.curriculum_releases where id = ${releaseId}
+    `);
+    if (!release?.content) return undefined;
+    if (cache.size >= maxCached) cache.delete(cache.keys().next().value!);
+    cache.set(releaseId, release.content);
+    return release.content;
+  };
 }
+
+/** A release without its sentences. Callers must not modify it. */
+export const loadSnapshot = cachedContent<Snapshot>(
+  sql`snapshot - array['sentences', 'sources', 'week']`,
+);
+
+/** The sentences of one release. Callers must not modify them. */
+export const loadSentences = cachedContent<unknown[]>(
+  sql`snapshot -> 'sentences'`,
+);
 
 /** Only the parts of a release that the placement questions use. */
 export const placementSnapshot = sql<unknown>`jsonb_build_object(
