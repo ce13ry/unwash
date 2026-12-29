@@ -4,7 +4,7 @@ Unwash teaches you to read Chinese if you already understand spoken Mandarin.
 
 Many people who grew up hearing Mandarin can hold a conversation but can't read a menu or a family group chat. Most Chinese courses start them at "hello." Unwash skips the speaking lessons and teaches the characters for words they already know by ear, in 10–15 minutes a day.
 
-It's a free, non-commercial web app designed for phones first. It teaches Simplified characters and is in an early trial.
+It's a free, non-commercial web app designed for phones first. It teaches Simplified or Traditional characters and is in an early trial.
 
 ## What you can do with it
 
@@ -46,7 +46,7 @@ Unwash does one job: it turns spoken Mandarin into reading ability. For that job
 | App | What it focuses on | How Unwash differs | Choose it instead if you want |
 | --- | --- | --- | --- |
 | [HelloChinese](https://www.hellochinese.cc) | A full course: reading, writing, speaking, vocabulary, and grammar | Teaches only reading and assumes you understand speech | To learn Mandarin from scratch |
-| [Skritter](https://skritter.com) | Handwriting, stroke order, and tones, with spaced repetition | Teaches recognition, then checks it in sentences | To write by hand, or to learn Traditional characters |
+| [Skritter](https://skritter.com) | Handwriting, stroke order, and tones, with spaced repetition | Teaches recognition, then checks it in sentences | To write by hand |
 | [Du Chinese](https://duchinese.net) | A library of graded texts with native-speaker audio and a pop-up dictionary | Teaches the characters step by step and plans each day for you | Longer texts and more to read |
 | [Han4ABC](https://apps.apple.com/us/app/id1453887399) | Characters by grade level, with stroke order and pronunciation quizzes | Orders characters by your reading level and goals | Cantonese pronunciation or stroke practice |
 

@@ -4,16 +4,10 @@ What is still open. Remove an item once it's done. The [checks from the first re
 
 **Current scope:** a small trial with at most 250 daily learners. The app does not enforce the limit, so control access through Clerk's sign-up settings. [Why 250](../specs.md#staying-free)
 
-## Publish the Traditional course
-
-- [ ] Upload its [release file](runbooks/s04-curriculum.md#upload-the-release-file) to R2
-- [ ] Back up the database
-- [ ] [Publish it](runbooks/s04-curriculum.md#publish-the-next-approved-release) with `--track mandarin-traditional`. This cannot be undone once learners start.
-- [ ] Choose Traditional with a new account on the live site and open a lesson
-
 ## Test on the live site
 
 - [ ] Create a new account, complete placement and finish a first lesson
+- [ ] Do the same with a new Traditional account
 - [ ] Sign in with an email code and with Google
 - [ ] Confirm that a scheduled reminder run appears in Vercel's logs
 - [ ] Resend a signed Clerk webhook and confirm nothing changes twice
