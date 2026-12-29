@@ -1,10 +1,18 @@
 import type { Pool } from 'pg';
 
 const batchSize = 1000;
-// Practice detail lasts until the learner's week ends on Sunday night.
+// Practice detail lasts until the learner's week ends on Sunday night, in the
+// timezone they use now. The scheduled job normally clears it first.
 const beforeThisWeek = `entry.occurred_at < (
-  select date_trunc('week', statement_timestamp() at time zone learner.timezone) at time zone learner.timezone
-  from unwash.users learner where learner.id = entry.user_id
+  select date_trunc('week', statement_timestamp() at time zone zone.name) at time zone zone.name
+  from (
+    select coalesce((
+      select timezone from unwash.learning_timezone_changes
+      where user_id = learner.id and effective_at <= statement_timestamp()
+      order by effective_at desc limit 1
+    ), learner.timezone) as name
+    from unwash.users learner where learner.id = entry.user_id
+  ) zone
 )`;
 const targets = [
   {

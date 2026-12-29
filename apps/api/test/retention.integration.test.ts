@@ -17,10 +17,15 @@ describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
       await seedFoundation(db.pool);
       const inactive = fixture.learner;
       // Monday started here at a different instant than in UTC.
-      const timezone = 'Pacific/Kiritimati';
+      // The learner moved there, so the account still has the old timezone.
       await db.pool.query(
-        'update unwash.users set timezone = $2 where id = $1',
-        [inactive, timezone],
+        "update unwash.users set timezone = 'Pacific/Pago_Pago' where id = $1",
+        [inactive],
+      );
+      await db.pool.query(
+        `insert into unwash.learning_timezone_changes (user_id, id, timezone, saved_at, effective_at, prior_date, next_date)
+         values ($1, $2, 'Pacific/Kiritimati', now() - interval '30 days', now() - interval '29 days', current_date - 30, current_date - 28)`,
+        [inactive, v7()],
       );
       const monday =
         "(date_trunc('week', now() at time zone 'Pacific/Kiritimati') at time zone 'Pacific/Kiritimati')";
