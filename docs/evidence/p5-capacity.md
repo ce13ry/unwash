@@ -30,6 +30,8 @@ These estimates cover practice attempts and their indexes. Accounts, lessons, re
 
 Lesson content now comes from R2 instead of Supabase, which removes the largest use of egress ([ADR-020](../decisions/020-release-content-on-r2.md)).
 
+**Processing time, 2026-12-29.** The figures above used the small transit release. With `hsk-1-6-v3`, most lesson requests checked all of the release content again. Each server process now checks a release once ([release-content.ts](../../apps/api/src/release-content.ts)). In a local run of eight learners, each with a Saturday lesson, two Already Know presses and two practice passes, application CPU fell from about 760 ms to 184 ms per learner. This leaves out process startup, the first check, Clerk and hosted overhead. Vercel Hobby includes 4 CPU-hours a month, shared by every project in the account.
+
 ## Provider usage checklist
 
 The project owner is accountable for quota review and assigns the authorized database operator for daily cleanup. Review trends monthly and before each increase in access. Configure a 60% warning and 80% escalation where supported. At sustained 70%, hold expansion and review usage. Configure provider controls in the authorized hosted pass.

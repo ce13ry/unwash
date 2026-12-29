@@ -2,10 +2,10 @@ import { TRPCError } from '@trpc/server';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
-import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import { applyOperation } from './database/idempotency';
 import { findLesson, lessonIdInput } from './lesson-session';
 import { lockLearningAccount } from './onboarding-completion';
+import { releaseContent } from './release-content';
 import { loadSnapshot } from './release-snapshot';
 
 export const claimAchievementInput = lessonIdInput.extend({
@@ -68,11 +68,9 @@ export async function listFinishedMilestones(
 }
 
 type Award = { milestone_id: string; release_id: string };
-const awardContent = z.object({
+const awardRelease = z.object({
   release: z.object({ intent: z.string() }),
   track: z.object({ languageTag: z.string() }),
-  milestones: releaseFilesSchema.shape.milestones,
-  sentences: z.array(z.object({ id: z.string(), text: z.string() })),
 });
 
 /** The goal and closing passage as they were in the release each was earned in. */
@@ -80,20 +78,20 @@ async function describeAwards(
   database: NodePgDatabase,
   awards: readonly Award[],
 ) {
-  const contents = new Map<string, z.infer<typeof awardContent>>();
   const described = [];
   for (const { milestone_id, release_id } of awards) {
-    let content = contents.get(release_id);
-    if (!content) {
-      content = awardContent.parse(await loadSnapshot(database, release_id));
-      contents.set(release_id, content);
-    }
-    const milestone = content.milestones.find(({ id }) => id === milestone_id);
+    const snapshot = await loadSnapshot(database, release_id);
+    const content = awardRelease.parse(snapshot);
+    const milestone = releaseContent.milestones
+      .parse(snapshot)
+      .find(({ id }) => id === milestone_id);
     if (!milestone) continue;
     const { id, goal, action, challenge } = milestone;
     const passage =
       challenge &&
-      content.sentences.find((row) => row.id === challenge.sentenceId);
+      releaseContent.sentences
+        .parse(snapshot)
+        .find((row) => row.id === challenge.sentenceId);
     described.push({
       id,
       goal,

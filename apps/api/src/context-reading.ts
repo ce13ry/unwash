@@ -1,15 +1,14 @@
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
-import { releaseFilesSchema } from '../scripts/curriculum/schemas';
+import type { releaseFilesSchema } from '../scripts/curriculum/schemas';
+import { releaseContent } from './release-content';
 import { loadSnapshot } from './release-snapshot';
 
 type Sentence = z.infer<typeof releaseFilesSchema.shape.sentences.element>;
 type ReadingLesson = { releaseId: string; readingSentenceIds: string[] | null };
 
-const readingContent = z.object({
-  sentences: releaseFilesSchema.shape.sentences,
-  characters: z.array(z.object({ id: z.string(), level: z.string() })),
+const readingLevels = z.object({
   levels: z.array(z.object({ code: z.string(), ordinal: z.int() })),
 });
 
@@ -88,13 +87,14 @@ export async function getContextReading(
       .map(({ characterId }) => characterId),
   );
   if (!active.size || lesson.readingSentenceIds?.length === 0) return [];
-  const release = readingContent.parse(
-    await loadSnapshot(database, lesson.releaseId),
-  );
+  const snapshot = await loadSnapshot(database, lesson.releaseId);
   const ordinals = new Map(
-    release.levels.map(({ code, ordinal }) => [code, ordinal]),
+    readingLevels
+      .parse(snapshot)
+      .levels.map(({ code, ordinal }) => [code, ordinal]),
   );
-  const { sentences } = release;
+  const sentences = releaseContent.sentences.parse(snapshot);
+  const characters = releaseContent.characters.parse(snapshot);
   const { rows: states } = await database.execute<{
     character_id: string;
     state: string;
@@ -104,7 +104,7 @@ export async function getContextReading(
   `);
   const recorded = new Set(states.map(({ character_id }) => character_id));
   // Characters from known levels need no record until they are sent back.
-  const assumed = release.characters.flatMap(({ id, level }) => {
+  const assumed = characters.flatMap(({ id, level }) => {
     const ordinal = ordinals.get(level) ?? Infinity;
     return ordinal <= knownOrdinal && !recorded.has(id)
       ? [{ id, ordinal }]

@@ -3,8 +3,14 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import { commonWords, traditionalCommonWords } from './common-words';
 import { approvedReadingAudio } from './reviewed-reading';
+import { releaseContent } from './release-content';
 import { loadSnapshot } from './release-snapshot';
 
+const teachingRelease = z.object({
+  release: z
+    .object({ intent: z.string(), trackCode: z.string().optional() })
+    .optional(),
+});
 const teachingContent = releaseFilesSchema
   .pick({
     characters: true,
@@ -12,16 +18,22 @@ const teachingContent = releaseFilesSchema
     compounds: true,
     audio: true,
   })
-  .extend({
-    release: z
-      .object({ intent: z.string(), trackCode: z.string().optional() })
-      .optional(),
-  })
+  .extend(teachingRelease.shape)
   .strip();
 
-export function buildTeachingCards(snapshot: unknown, characterIds: string[]) {
-  const { characters, readings, compounds, audio, release } =
-    teachingContent.parse(snapshot);
+export const buildTeachingCards = (snapshot: unknown, characterIds: string[]) =>
+  describeCards(teachingContent.parse(snapshot), characterIds);
+
+function describeCards(
+  {
+    characters,
+    readings,
+    compounds,
+    audio,
+    release,
+  }: z.infer<typeof teachingContent>,
+  characterIds: string[],
+) {
   const byCharacter = new Map(
     characters.map((character) => [character.id, character]),
   );
@@ -87,8 +99,15 @@ export async function getTeachingCards(
   characterIds: string[],
 ) {
   if (!characterIds.length) return [];
-  return buildTeachingCards(
-    await loadSnapshot(database, releaseId),
+  const snapshot = await loadSnapshot(database, releaseId);
+  return describeCards(
+    {
+      ...teachingRelease.parse(snapshot),
+      characters: releaseContent.characters.parse(snapshot),
+      readings: releaseContent.readings.parse(snapshot),
+      compounds: releaseContent.compounds.parse(snapshot),
+      audio: releaseContent.audio.parse(snapshot),
+    },
     characterIds,
   );
 }

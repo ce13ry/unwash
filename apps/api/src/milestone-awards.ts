@@ -1,11 +1,9 @@
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import {
-  levelsSchema,
-  releaseFilesSchema,
-} from '../scripts/curriculum/schemas';
+import { levelsSchema } from '../scripts/curriculum/schemas';
 import { eligibleMilestones, readPlanContent } from './learning-plan-rules';
 import type { lockLearningAccount } from './onboarding-completion';
+import { releaseContent } from './release-content';
 import { loadSnapshot } from './release-snapshot';
 
 export async function awardMilestones(
@@ -28,12 +26,8 @@ export async function awardMilestones(
     throw new Error(
       'Milestone eligibility is missing from the pinned release.',
     );
-  const milestones = releaseFilesSchema.shape.milestones.parse(
-    snapshot?.milestones,
-  );
-  const characters = releaseFilesSchema.shape.characters.parse(
-    snapshot?.characters,
-  );
+  const milestones = releaseContent.milestones.parse(snapshot);
+  const characters = releaseContent.characters.parse(snapshot);
   const requiredByMilestone = new Map(
     milestones.map(({ id, characterIds }) => [id, characterIds]),
   );
