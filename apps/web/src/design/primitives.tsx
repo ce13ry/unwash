@@ -2,6 +2,7 @@ import {
   Fragment,
   useId,
   type ComponentPropsWithRef,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 import './tokens.css';
@@ -162,26 +163,50 @@ export function AudioControl({
   );
 }
 
+// Rounds down so that 100% only ever means finished.
+function percentText(value: number, max: number) {
+  const percent = Math.floor((value / max) * 100);
+  return value > 0 && percent === 0 ? '<1%' : `${percent}%`;
+}
+
 export function ProgressIndicator({
   value,
   max,
   label,
   valueText,
+  showPercent = false,
 }: {
   value: number;
   max: number;
   label: string;
   valueText?: string;
+  showPercent?: boolean;
 }) {
+  const bar = (
+    <progress
+      aria-label={label}
+      aria-valuetext={valueText}
+      value={value}
+      max={max}
+    />
+  );
   return (
     <div className="design-progress">
       <span aria-hidden="true">{valueText ?? `${value} of ${max}`}</span>
-      <progress
-        aria-label={label}
-        aria-valuetext={valueText}
-        value={value}
-        max={max}
-      />
+      {showPercent ? (
+        <div className="design-progress-bar">
+          {bar}
+          <span
+            aria-hidden="true"
+            className="design-progress-percent"
+            style={{ '--filled': `${(value / max) * 100}%` } as CSSProperties}
+          >
+            {percentText(value, max)}
+          </span>
+        </div>
+      ) : (
+        bar
+      )}
     </div>
   );
 }
