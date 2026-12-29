@@ -17,6 +17,7 @@ import {
 import { v7 } from 'uuid';
 import {
   AccountRequestError,
+  offerPronunciationChoice,
   requestOnboarding,
   pronunciationNames,
   trackNames,
@@ -54,6 +55,8 @@ const paths = {
   locked: '/onboarding',
   home: '/home',
 };
+
+const preferencesStep = offerPronunciationChoice ? 'pronunciation' : 'track';
 
 function SignedInAccount() {
   const { getToken, userId } = useAuth();
@@ -135,6 +138,8 @@ function SignedInAccount() {
       step = 'pronunciation';
     if (path === paths.diagnosis && (step === 'placement' || step === 'plan'))
       step = 'diagnosis';
+    // The track screen also saves pronunciation while that choice is hidden.
+    if (step === 'pronunciation' && !offerPronunciationChoice) step = 'track';
   }
 
   useEffect(() => {
@@ -168,12 +173,7 @@ function SignedInAccount() {
     return () => window.removeEventListener('beforeunload', confirmExit);
   }, [lessonDirty]);
 
-  async function save(choice: PreferenceChoice) {
-    if (!account || submitting.current) return;
-    submitting.current = true;
-    setSaving(true);
-    setIssue(null);
-
+  async function send(current: OnboardingState, choice: PreferenceChoice) {
     const previous = pending.current;
     const sameChoice =
       choice.step === 'track'
@@ -181,15 +181,36 @@ function SignedInAccount() {
         : previous?.step === 'pronunciation' &&
           previous.pronunciation === choice.pronunciation;
     const command =
-      previous && sameChoice && previous.revision === account.revision
+      previous && sameChoice && previous.revision === current.revision
         ? previous
-        : { ...choice, revision: account.revision, operationId: v7() };
+        : { ...choice, revision: current.revision, operationId: v7() };
     pending.current = command;
+    const state = await requestOnboarding(getToken, command);
+    pending.current = null;
+    setAccount(state);
+    return state;
+  }
+
+  async function save(choice: PreferenceChoice) {
+    if (!account || submitting.current) return;
+    submitting.current = true;
+    setSaving(true);
+    setIssue(null);
 
     try {
-      const state = await requestOnboarding(getToken, command);
-      pending.current = null;
-      setAccount(state);
+      let state = account;
+      // After a failed pronunciation save, the track is already stored.
+      const trackStored =
+        !offerPronunciationChoice &&
+        choice.step === 'track' &&
+        state.nextStep === 'pronunciation' &&
+        state.track === choice.track;
+      if (!trackStored) state = await send(state, choice);
+      if (!offerPronunciationChoice && state.nextStep === 'pronunciation')
+        state = await send(state, {
+          step: 'pronunciation',
+          pronunciation: state.pronunciation ?? 'pinyin',
+        });
       navigate(state.nextStep);
     } catch (error) {
       const status = error instanceof AccountRequestError ? error.status : null;
@@ -307,13 +328,14 @@ function SignedInAccount() {
             />
           ) : (
             <Card className="setup-step">
-              {(step === 'track' || step === 'pronunciation') && (
-                <ProgressIndicator
-                  value={step === 'track' ? 1 : 2}
-                  max={2}
-                  label="Account preferences"
-                />
-              )}
+              {offerPronunciationChoice &&
+                (step === 'track' || step === 'pronunciation') && (
+                  <ProgressIndicator
+                    value={step === 'track' ? 1 : 2}
+                    max={2}
+                    label="Account preferences"
+                  />
+                )}
               {step === 'track' && (
                 <>
                   <h2 ref={heading} tabIndex={-1}>
@@ -392,8 +414,9 @@ function SignedInAccount() {
                       Preferences saved
                     </h2>
                     <p>
-                      {trackNames[account.track]} ·{' '}
-                      {pronunciationNames[account.pronunciation]}
+                      {trackNames[account.track]}
+                      {offerPronunciationChoice &&
+                        ` · ${pronunciationNames[account.pronunciation]}`}
                     </p>
                     <p>Placement is the next step in setup.</p>
                     <div className="setup-actions">
@@ -402,7 +425,7 @@ function SignedInAccount() {
                       </Button>
                       <Button
                         variant="secondary"
-                        onClick={() => navigate('pronunciation')}
+                        onClick={() => navigate(preferencesStep)}
                       >
                         Edit preferences
                       </Button>
@@ -416,7 +439,7 @@ function SignedInAccount() {
                     navigate('plan');
                     refresh();
                   }}
-                  onPreferences={() => navigate('pronunciation')}
+                  onPreferences={() => navigate(preferencesStep)}
                 />
               )}
               {step === 'plan' && (

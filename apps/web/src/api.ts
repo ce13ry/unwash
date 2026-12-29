@@ -5,6 +5,8 @@ export const trackNames = {
   'mandarin-traditional': 'Traditional Mandarin',
 };
 export const pronunciationNames = { pinyin: 'Pinyin', zhuyin: 'Zhuyin' };
+/** Zhuyin is hidden for now: setup saves Pinyin. Set to true to offer both. */
+export const offerPronunciationChoice: boolean = false;
 
 export type OnboardingState = {
   revision: string | null;

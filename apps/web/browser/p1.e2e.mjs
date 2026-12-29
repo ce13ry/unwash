@@ -35,10 +35,9 @@ test('resumes preferences, retries a lost response, rejects stale tabs, and sign
         } else {
           state.pronunciation = command.pronunciation;
           state.nextStep = 'placement';
-          if (state.pronunciation === 'zhuyin') {
-            await route.abort();
-            return;
-          }
+          // The first pronunciation save is stored, but its response is lost.
+          await route.abort();
+          return;
         }
       }
     }
@@ -54,12 +53,7 @@ test('resumes preferences, retries a lost response, rejects stale tabs, and sign
   await expect(page).toHaveURL(/\/onboarding\/track$/);
   await page.getByRole('radio', { name: 'Traditional Mandarin' }).focus();
   await page.keyboard.press('Space');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page).toHaveURL(/\/onboarding\/pronunciation$/);
-  await page.reload();
-  await expect(
-    page.getByRole('heading', { name: 'Choose how pronunciation is shown' }),
-  ).toBeFocused();
+  await expect(page.getByText(/Pinyin|Zhuyin/)).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(
@@ -72,28 +66,37 @@ test('resumes preferences, retries a lost response, rejects stale tabs, and sign
   const other = await context.newPage();
   await other.setViewportSize({ width: 1440, height: 900 });
   await other.goto('/onboarding/pronunciation');
-  await expect(other.getByRole('radio', { name: 'Pinyin' })).toBeVisible();
-  await page.getByRole('radio', { name: 'Zhuyin' }).check();
+  await expect(other).toHaveURL(/\/onboarding\/track$/);
+  await expect(
+    other.getByRole('radio', { name: 'Simplified Mandarin' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('alert')).toContainText('Saving failed');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(
     page.getByRole('heading', { name: 'Preferences saved' }),
   ).toBeVisible();
+  expect(submitted).toHaveLength(3);
   expect(submitted[2]).toBe(submitted[1]);
+  expect(state.pronunciation).toBe('pinyin');
+  await expect(page.getByText(/Pinyin|Zhuyin/)).toHaveCount(0);
   await page.goBack();
-  await expect(page.getByRole('radio', { name: 'Zhuyin' })).toBeChecked();
+  await expect(
+    page.getByRole('radio', { name: 'Traditional Mandarin' }),
+  ).toBeChecked();
   await page.goForward();
   await expect(
     page.getByRole('heading', { name: 'Preferences saved' }),
   ).toBeVisible();
 
-  await other.getByRole('radio', { name: 'Pinyin' }).check();
+  await other.getByRole('radio', { name: 'Simplified Mandarin' }).check();
   await other.getByRole('button', { name: 'Continue' }).click();
   await expect(other.getByRole('alert')).toContainText(
     'Review the latest choices',
   );
-  await expect(other.getByRole('radio', { name: 'Zhuyin' })).toBeChecked();
+  await expect(
+    other.getByRole('radio', { name: 'Traditional Mandarin' }),
+  ).toBeChecked();
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(

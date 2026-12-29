@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { v7 } from 'uuid';
 import {
   AccountRequestError,
+  offerPronunciationChoice,
   pronunciationNames,
   requestAccountProcedure,
   trackNames,
@@ -224,7 +225,9 @@ export function LearningPlan({
             Learning plan saved
           </h2>
           <p>
-            {trackNames[plan.track]} · {pronunciationNames[plan.pronunciation]}
+            {trackNames[plan.track]}
+            {offerPronunciationChoice &&
+              ` · ${pronunciationNames[plan.pronunciation]}`}
           </p>
           <p>
             {plan.start.label} to {targetLabel} · {plan.pace} new characters per
