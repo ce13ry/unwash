@@ -1,4 +1,4 @@
-# S02 database runbook
+# Database runbook
 
 ## Local development
 
@@ -41,6 +41,10 @@ The operator needs separate authorization for the specific Supabase project and 
 5. Verify the limited login through the transaction pooler on port 6543 using `unwash_api.<unwash-project-ref>` and verified TLS. With authorization, update `DATABASE_URL` in Vercel, deploy the compatible current build, and check the signed-in read-only diagnostic. The user merges dependent code after those checks and green CI. Clear operator connection details from the shell.
 6. For rollback, deploy compatible code with the limited login and keep the expanded schema. Verify the rollback build's environment before promotion. Correct a committed schema change with a forward migration. A restore of shared learner data requires its own approval and coordination with app writes.
 
+## Paused project
+
+Supabase can pause a free project after about a week of low activity. Database requests then fail with `DATABASE_UNAVAILABLE`, while `/api/health` still works. Open the project in the Supabase dashboard, select **Resume project**, and wait until its status is healthy.
+
 ## Retention maintenance
 
 Apply migration `0023` before enabling recurring cleanup. The project owner is accountable for the cadence and may assign an authorized database operator to run it. Start with a daily pass and record the oldest eligible timestamp, rows removed per table, and the remaining backlog. Confirm the assignment and cadence before enabling the live routine.
@@ -52,7 +56,7 @@ corepack pnpm --filter @unwash/api db:retention --project-ref <unwash-project-re
 corepack pnpm --filter @unwash/api db:retention --project-ref <unwash-project-ref> --apply --confirm-rollout
 ```
 
-Each table runs in a separate transaction. A failed pass can leave earlier batches committed. Preview before retrying. Pruning removes expired 48-hour operation receipts and practice attempts and decisions from before each learner's current week (Monday, in their timezone), including for inactive learners. It compacts assignment and completion events older than 90 days for completed lessons. Durable learning events, saved weekly reports, and events of unfinished lessons remain available. Track PostgreSQL database size and table growth separately from deletion counts. PostgreSQL can reuse freed space after vacuuming, and allocated size can stay high after a successful cleanup. See the [capacity report](../evidence/p5-capacity.md) for the usage checklist and warning levels.
+Each table runs in a separate transaction. A failed pass can leave earlier batches committed. Preview before retrying. Pruning removes expired 48-hour operation receipts and practice attempts and decisions from before each learner's current week (Monday, in their timezone), including for inactive learners. It compacts assignment and completion events older than 90 days for completed lessons. Durable learning events, saved weekly reports, and events of unfinished lessons remain available. Track PostgreSQL database size and table growth separately from deletion counts. PostgreSQL can reuse freed space after vacuuming, and allocated size can stay high after a successful cleanup. See [Staying free](../../specs.md#staying-free) for the limits to watch. An older [capacity report](../archive/evidence/p5-capacity.md) shows how they were measured.
 
 The [capacity rehearsal](../../apps/api/test/capacity.rehearsal.ts) exercises Hono and PostgreSQL on synthetic learners. To repeat it locally, set `TEST_DATABASE_URL` as above and run `corepack pnpm --filter @unwash/api db:rehearse-capacity`. It creates and drops its own database.
 

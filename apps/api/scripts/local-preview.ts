@@ -15,7 +15,7 @@ const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const curriculum = join(repository, 'curriculum');
 const releases = [
   {
-    // Approval recorded in docs/evidence/s04/verification.md.
+    // Approval recorded in docs/archive/evidence/s04/verification.md.
     version: 's04-transit-v1',
     reviewedAt: '2026-12-24T22:58:02Z',
     candidateHash:
@@ -24,7 +24,7 @@ const releases = [
       '188506e562ab9ef8bc6cf55e7dd44a9c9b1cab1d98a90408ce7cf07f4a0747d9',
   },
   {
-    // Approval recorded in docs/evidence/transit-v2-review.md.
+    // Approval recorded in docs/archive/evidence/transit-v2-review.md.
     version: 'transit-v2',
     reviewedAt: '2026-12-27T01:31:00Z',
     candidateHash:

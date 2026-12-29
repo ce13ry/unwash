@@ -117,23 +117,23 @@ PostgreSQL holds two kinds of data:
 
 Vitest covers the lesson rules, the interface, and the API against a real PostgreSQL database. GitHub Actions runs those tests on every pull request, along with formatting, lint, type, and build checks. Playwright tests cover the main learner flows in a browser, with axe accessibility checks. They run separately from CI.
 
-For more detail, see the [technical specification](specs.md) and [decision records](docs/decisions/README.md).
+For more detail, see the [technical notes](specs.md) and [decision notes](docs/decisions/README.md).
 
 ## Project documentation
 
 | Document | Use it for |
 | --- | --- |
+| [Features](features.md) | What the app does and why |
 | [Product direction](docs/product.md) | Deciding what to build next |
-| [Build chat prompt](docs/build-chat.md) | Starting a coding chat |
-| [Feature specification](features.md) | Detailed learner behavior |
-| [Technical specification](specs.md) and [decisions](docs/decisions/README.md) | Architecture and constraints |
-| [Curriculum authoring](curriculum/README.md) and [publication](docs/runbooks/s04-curriculum.md) | Changing and releasing course content |
+| [Technical notes](specs.md) | Security, data rules, and the reasons behind limits |
+| [Decision notes](docs/decisions/README.md) | Larger choices and what would change them |
+| [Release checklist](docs/release-checklist.md) | What's still open before a public launch |
+| [Curriculum authoring](curriculum/README.md) and [publishing](docs/runbooks/s04-curriculum.md) | Changing and releasing course content |
 | [Runbooks](docs/runbooks/) | Operating and deploying the app |
-| [Release checklist](docs/evidence/p5-release-checklist.md) | What's verified and what's still open before public launch |
-| [Implementation history](milestone.md), [contracts](docs/contracts/), [reviews](docs/reviews/), and [evidence](docs/evidence/) | Earlier decisions, tests, and releases |
 | [UI reference](docs/references/ui-reference.md) | Visual context |
+| [Archive](docs/archive/README.md) | How the app was built. History only. |
 
-Use the product direction and the owner's latest guidance to choose work. Use the running app, code, and tests to establish current behavior. Keep the checks on sensitive operations and data handling where they apply. For everyday development, a runnable change and a short verification note are enough.
+`features.md` describes the intended behavior. The code and tests show what the app does today. AI coding tools start from [`CLAUDE.md`](CLAUDE.md).
 
 ## Content credits
 

@@ -1,4 +1,4 @@
-# S04 curriculum review and publication rehearsal
+# Curriculum review and publishing
 
 ## Review the week
 
@@ -26,7 +26,7 @@ Pass `--approval <file>` and `--media-dir <path>` to `curriculum:rehearse <track
 
 ## Upload the release file
 
-The hosted API loads lesson content from R2 ([ADR-020](../decisions/020-release-content-on-r2.md)). After adding a release to `apps/api/scripts/curriculum/published.ts`, build its file and upload it before publishing. The build prints each key. Wrangler must be signed in to the Cloudflare account.
+The hosted API loads lesson content from R2. [Why](../decisions/README.md#load-course-content-from-cloudflare-r2) After adding a release to `apps/api/scripts/curriculum/published.ts`, build its file and upload it before publishing. The build prints each key. Wrangler must be signed in to the Cloudflare account.
 
 ```powershell
 corepack pnpm --filter @unwash/api curriculum:release-files --out <folder outside the repository>
@@ -47,6 +47,6 @@ corepack pnpm --filter @unwash/api curriculum:publish --project-ref <unwash-proj
 
 Lessons already assigned keep their original release. New lessons use the new one.
 
-## R2 delivery and Gate B
+## Recordings on R2
 
-Actual media hosting needs a separately authorized R2 Standard custom-domain rehearsal. Verify the approved media SHA-256 across local and delivered bytes, its MIME and range responses, and the cache behavior. Inventory every historical reference before deleting an object. Record observed writes, reads, cache behavior and storage against the expected allowance, and retain the credits and license text for distribution. Review the evidence alongside cross-platform font fallback and actual listening decisions before making the Gate B decision. [R2 proposal](../decisions/017-s04-pronunciation-delivery.md).
+Upload new recordings before publishing the release that uses them. Check that each delivered file matches its approved SHA-256 and plays as audio. Before deleting a file, confirm that no release still refers to it, including old ones. Keep the credits and license text with the recordings. [Why R2](../decisions/README.md#serve-recordings-from-cloudflare-r2)

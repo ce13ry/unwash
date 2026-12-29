@@ -5,7 +5,7 @@
 export const firstRelease = 's04-transit-v1';
 export const approvedReleases = [
   {
-    // Owner approval recorded in docs/evidence/transit-v2-review.md.
+    // Owner approval recorded in docs/archive/evidence/transit-v2-review.md.
     version: 'transit-v2',
     approval: {
       reviewer: 'project-owner',
@@ -22,7 +22,7 @@ export const approvedReleases = [
     },
   },
   {
-    // Agent review recorded in docs/evidence/hsk-1-6-v1-review.md.
+    // Agent review recorded in docs/archive/evidence/hsk-1-6-v1-review.md.
     version: 'hsk-1-6-v1',
     approval: {
       reviewer: 'ai-agent',
@@ -39,7 +39,7 @@ export const approvedReleases = [
     },
   },
   {
-    // Agent review recorded in docs/evidence/hsk-1-6-v2-review.md.
+    // Agent review recorded in docs/archive/evidence/hsk-1-6-v2-review.md.
     version: 'hsk-1-6-v2',
     approval: {
       reviewer: 'ai-agent',
@@ -56,7 +56,7 @@ export const approvedReleases = [
     },
   },
   {
-    // Agent review recorded in docs/evidence/hsk-1-6-v3-review.md.
+    // Agent review recorded in docs/archive/evidence/hsk-1-6-v3-review.md.
     version: 'hsk-1-6-v3',
     approval: {
       reviewer: 'ai-agent',

@@ -1,99 +1,125 @@
-# Decision Records
+# Decision notes
 
-This directory records material product and technical decisions without turning proposed mechanisms into accepted requirements. `features.md` remains authoritative for product behavior, `specs.md` for accepted technical constraints, and `milestone.md` for implementation scope and order.
+The larger choices, why they were made, and what would change them. These are reasons, not rules: if a reason no longer holds, say so.
 
-## Status vocabulary
+To add one, write a few lines in the same shape. When a decision changes, edit its note and mention what it replaced. The original long records are in the [archive](../archive/decisions/).
 
-- **Proposed:** The current planning default. It must be validated by the sprint that depends on it and may change through a decision record.
-- **Accepted:** Approved and binding until deliberately revised with evidence.
-- **Superseded:** Replaced by a linked later decision; retained for history.
-- **Deprecated:** Still present temporarily but must not be chosen for new work.
-- **Rejected:** Evaluated and deliberately not selected.
+## Host on Vercel's free plan
 
-Only an explicit user decision or an authorized sprint acceptance/closeout may promote a proposal to Accepted. Implementation convenience alone is not approval.
+*2026-12-23. Replaced Cloudflare Workers.*
 
-## Current decision register
+**Why:** Cloudflare's free plan allows 10 ms of processing per request, and a small test already went over it at times. Vercel has no such limit and runs beside the database.
 
-This register mirrors `specs.md` Section 18. It does not silently change those statuses.
+**Revisit if** Unwash earns any money, because the free plan is for non-commercial use, or if it nears the monthly request limit.
 
-| Area | Current direction | Status | Required validation or owner |
-| --- | --- | --- | --- |
-| Web framework | React + Vite + React Router | Proposed | S01 walking-skeleton evidence |
-| Future native framework | Expo + React Native | Proposed | Revisit only in the post-MVP mobile roadmap |
-| Authentication provider | Clerk | Proposed | S01 token boundary and S05 account-flow evidence |
-| API/client data layer | tRPC + TanStack Query | Proposed | S01 routing, bundle, and client-boundary evidence |
-| Database/ORM | Supabase PostgreSQL + Drizzle | Accepted | [ADR-005](005-supabase-migration.md); verified in S01B |
-| Audio storage | Cloudflare R2 | Accepted | [ADR-017](017-s04-pronunciation-delivery.md) |
-| Curriculum authoring | Version-controlled files with validated imports | Accepted | [ADR-016](016-s04-curriculum-publication.md) |
-| Repository architecture | Modular monolith in a pnpm workspace; Turborepo only if justified | Proposed | S01 workspace-friction evidence |
-| v1 sign-in methods | Clerk email one-time code and Google | Accepted | `specs.md` Section 5 and Section 18 |
-| HSK curriculum | Current HSK 3.0 scope, original Unwash heritage-speaker ordering, legacy crosswalk | Accepted | `features.md` Section 1 and `specs.md` Section 18 |
-| Audio sourcing | Openly licensed human recordings with explicit readings, attribution and fluent/native review | Accepted | `features.md` pronunciation rule and `specs.md` Section 11 |
-| Production hosting | Vercel Hobby, non-commercial use only | Accepted | [ADR-007](007-vercel-hosting.md); verified in S01B |
-| Learning-day timezone | Save valid detection automatically, with manual fallback and server-owned local day | Accepted | [ADR-018](018-learning-day-timezone.md) |
-| Release content delivery | Load release content from hash-checked R2 files, with the database copy as fallback | Accepted | [ADR-020](020-release-content-on-r2.md) |
+## Use Supabase for the database
 
-## S01 records
+*2026-12-23. Replaced Neon.*
 
-These records set the S01 walking-skeleton boundary and the database decision made at its closeout.
+**Why:** Neon's free plan limits how many hours the database can be awake, which would have capped daily learners at roughly 30 to 40. Supabase is used only as PostgreSQL. Its sign-in, storage and data API are not used.
 
-| Record | Decision | Status | Remaining evidence |
-| --- | --- | --- | --- |
-| [ADR-001](001-worker-routing.md) | One Worker owns same-origin static assets and Hono/tRPC API routing | Superseded in part by ADR-007 | None for S01; see the [closeout review](../reviews/s01-closeout.md) |
-| [ADR-002](002-clerk-verification-boundary.md) | Clerk session tokens are verified at the API boundary and yield only a subject | Accepted | None for S01; S05 owns the account flow |
-| [ADR-003](003-database-candidate.md) | Neon HTTP is the first S01 database candidate | Superseded by ADR-005 | None; Neon evidence retained for history |
-| [ADR-004](004-api-errors-and-request-ids.md) | Server-owned UUIDv4 request IDs and bounded error metadata | Accepted | None for S01 |
-| [ADR-005](005-supabase-migration.md) | Supabase Postgres replaces Neon | Accepted | None; see the [closeout review](../reviews/s01a-s01b-closeout.md) |
-| [ADR-006](006-supabase-connection.md) | Hyperdrive with `pg`, caching disabled | Superseded by ADR-008 | None; [Cloudflare results](../evidence/s01a/cloudflare-cpu.md) retained |
-| [ADR-007](007-vercel-hosting.md) | Vercel Hobby replaces Cloudflare hosting | Accepted | None; see the [test report](../evidence/s01b/test-report.md) |
-| [ADR-008](008-vercel-supabase-connection.md) | Reused `pg` pool through Supabase's transaction pooler | Accepted | Simultaneous use on the live site |
+**Revisit if** the 500 MB of space or 5 GB of monthly downloads becomes too small.
 
-## S02 records
+## Connect through Supabase's transaction pooler
 
-The project owner accepted these decisions in S02. The [closeout review](../reviews/s02-closeout.md) and [test report](../evidence/s02/test-report.md) record the verification.
+*2026-12-23. Replaced Cloudflare Hyperdrive.*
 
-| Record | Decision | Status | Remaining evidence |
-| --- | --- | --- | --- |
-| [ADR-009](009-s02-relational-foundation.md) | Track-scoped learning data and checked schema | Accepted | Curriculum and placement content in S04 and S07 |
-| [ADR-010](010-s02-clerk-user-lifecycle.md) | Lazy Clerk provisioning and deletion tombstones | Accepted | S05 account and webhook behavior |
-| [ADR-011](011-s02-operation-idempotency.md) | Transactional operation receipts with a 48-hour retry window | Accepted | Live write volume and cleanup cadence before enabling receipt-producing mutations |
-| [ADR-012](012-s02-database-roles.md) | Private application schema and restricted API login | Accepted | Request-level access rules in the sprints that expose product data |
-| [ADR-013](013-s02-migration-ledger.md) | Verified, manual migrations with a private ledger | Accepted | Compatibility checks for each future deployment |
-| [ADR-014](014-s02-free-tier-backups.md) | Encrypted logical backups on the owner's Windows PC | Accepted | Fresh application-schema archive and recurring schedule before friend access |
+**Why:** many short-lived server instances would otherwise use up the database's connections. Each instance keeps a small reusable pool and always verifies the server's certificate. This mode does not support named prepared statements.
 
-## S03 records
+**Revisit if** hosting or the database provider changes.
 
-The project owner approved the design foundation and fixture font delivery. See the [closeout review](../reviews/s03-closeout.md) and [verification report](../evidence/s03/verification.md).
+## Use Clerk for sign-in
 
-| Record | Decision | Status | Remaining evidence |
-| --- | --- | --- | --- |
-| [ADR-015](015-s03-font-delivery.md) | Self-host pinned Inter and Noto Serif SC/TC subsets for the local teaching fixture, with Taiwan-oriented Traditional glyphs | Accepted | S04 evaluates broader font coverage and transfer with real curriculum |
+*2026-12-23.*
 
-## S04 records
+**Why:** it handles email codes, Google sign-in and account recovery, and also supports native apps. Clerk only proves who someone is. Unwash keeps its own learner record, created on first use so that a late webhook cannot block anyone.
 
-The project owner accepted the publication and audio delivery decisions. See the [closeout review](../reviews/s04-closeout.md) and [verification report](../evidence/s04/verification.md).
+**Revisit if** moving from development to production keys proves impractical. User IDs change in that move, so learner records must be relinked first.
 
-| ADR | Decision | Status | Later evidence |
-| --- | --- | --- | --- |
-| [ADR-016](016-s04-curriculum-publication.md) | Immutable curriculum snapshots with an explicit active release per track | Accepted | Retrieval and storage checks before broad curriculum production |
-| [ADR-017](017-s04-pronunciation-delivery.md) | Approved pronunciation clips served from an R2 custom domain | Accepted | Cache behavior under real traffic and a dedicated domain before wider launch |
+## Make every action safe to repeat
 
-## Open decisions already scheduled
+*2026-12-23.*
 
-These questions are not S00 implementation work. Resolve each in the named sprint before it can materially affect implementation.
+**Why:** phones lose replies and resend. Each action has an ID, and its result is saved together with the change. These records expire after 48 hours so they do not fill the database.
 
-| Question | Required by | Current planning default |
-| --- | --- | --- |
-| Curriculum author and pronunciation reviewer | S04 | Resolved: the project owner holds both roles |
-| Diagnosis scoring rubric | S07 | No algorithm may be invented during UI work |
-| Traditional-track production method and launch readiness | S04/S07 | Model supports it; production method remains unresolved |
-| Initial data region and minimum-age policy | S22 | No child-directed positioning assumed |
-| Repository workflow versus CMS | S04/S22 | Version-controlled imports for v1 |
+**Revisit if** the app ever allows offline use, which would need a longer window.
 
-## File naming and lifecycle
+## Give the live API a restricted database login
 
-1. Copy `000-template.md` to the next zero-padded identifier, for example `001-database-provider.md`.
-2. Keep one material decision per record.
-3. Link evidence and affected authority sections.
-4. When a decision changes, create a new record and mark the old record Superseded; do not erase history.
-5. Update this register only in an authorized decision or sprint closeout pass.
+*2026-12-23.*
+
+**Why:** a mistake or break-in through the API should not be able to change the schema or skip access rules. A separate operator login applies migrations.
+
+**Revisit if** the database provider changes.
+
+## Apply migrations by hand
+
+*2026-12-23.*
+
+**Why:** every merge deploys automatically, and a bad schema change can damage real progress. A ledger in the database records what ran and rejects edited or missing files.
+
+**Revisit if** manual steps start causing more mistakes than they prevent.
+
+## Keep encrypted backups on the owner's PC
+
+*2026-12-23.*
+
+**Why:** Supabase's free plan has no automatic backups. The weak point is that losing the PC loses every backup.
+
+**Revisit before** opening Unwash to people beyond friends.
+
+## Publish the course as fixed snapshots
+
+*2026-12-23.*
+
+**Why:** a lesson must not change under a learner. Each release is stored whole, and a pointer selects the live one, so going back is quick. Course files live in Git, so no CMS is needed.
+
+**Revisit if** someone who does not use Git needs to edit the course.
+
+## Load course content from Cloudflare R2
+
+*2026-12-28. Replaced loading it from Supabase.*
+
+**Why:** each server start downloaded about 9.4 MB from Supabase, which allows 5 GB a month. A second script would have competed for the same allowance. R2 does not charge for downloads. The server checks each file against its published hash and falls back to the copy in Supabase, so an R2 outage does not stop lessons.
+
+**Revisit if** the `RELEASE_FILE_FALLBACK` log entry appears often.
+
+## Serve recordings from Cloudflare R2
+
+*2026-12-23.*
+
+**Why:** downloads are free, and recordings stay independent of app deployments. File names come from their contents, so a file never changes at the same address.
+
+**Revisit if** a recording needs restricted access, because everything there is public.
+
+## Set the timezone automatically
+
+*2026-12-25.*
+
+**Why:** the browser's timezone is nearly always right, so asking everyone adds a step for little gain. Learners are asked only if detection fails, and can change it in Settings.
+
+**Revisit if** learners often report the wrong day.
+
+## Save flashcard answers in batches
+
+*2026-12-26.*
+
+**Why:** one request per card would use most of the daily request budget. Answers are sent every ten cards, when a pass ends, on leaving, and after a difficulty decision. Closing the browser can lose up to nine answers, which is fine because practice never changes what is learned.
+
+**Revisit if** practice starts to affect what is learned.
+
+## Keep flashcard answers for the current week only
+
+*2026-12-28. Replaced 35 days.*
+
+**Why:** the deck starts empty each Monday, so nothing reads older answers. The 35 days dated from when All Flashcards also fed the difficulty check.
+
+**Revisit if** a feature needs to look further back. Start from what it reads.
+
+## Include our own fonts
+
+*2026-12-23.*
+
+**Why:** Chinese characters look different across devices, and learners need consistent shapes. Simplified and Traditional use separate fonts.
+
+**Revisit if** font downloads slow lessons on phones.
