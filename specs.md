@@ -240,8 +240,8 @@ Do not generate teaching sentences with an LLM at request time. Curate and valid
 
 - Bounded recent attempts for This Week's Flashcards (All Flashcards answers are not stored): character, result, mode, timestamp, and pass identifier. The client submits a batch every ten answers, when a pass ends, when the learner leaves, and after a difficulty decision. `mode` is always `today`, a value that predates the weekly deck. [ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)
 - The week is Monday to Sunday in the learner's timezone, by lesson completion time. The deck supplies each character's results since its latest completed lesson or its last difficulty decision, whichever is later. The client opens the popup immediately on the third miss within a five-appearance window, and the server checks the window again before recording the decision in `practice_decisions`.
-- Each saved pass deletes that learner's attempts and decisions older than 35 days. The operator retention pass applies the same cutoff across accounts, including inactive learners. [Database runbook](docs/runbooks/s02-database.md#retention-maintenance).
-- Keep only the detail needed for the rolling window. Remove detailed practice attempts after 35 days; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
+- Practice detail lasts until the learner's week ends on Sunday night. Each saved pass deletes that learner's attempts and decisions from before the pass's week. The operator retention pass deletes rows from before each learner's current week across accounts, including inactive learners. [Database runbook](docs/runbooks/s02-database.md#retention-maintenance).
+- Keep only the detail needed for the rolling window. Remove detailed practice attempts after the week ends; indefinite card-level practice history is not a product requirement and would waste the free database allowance.
 
 **`learning_events`**
 
@@ -556,7 +556,7 @@ These are engineering budgets, not a promise that every provider will sustain ex
 - Make TTS generation an offline, manual release command with no production credentials in the runtime application.
 - Cache immutable audio publicly with long-lived content-hash URLs so repeat playback does not reach application code.
 - Submit lesson work once per completed section, not once per card. Submit practice attempts every ten answers, at the end of a pass, on exit, and after a difficulty decision. The client counts misses during a pass so the difficulty prompt can appear immediately, and the server confirms the decision ([ADR-019](docs/decisions/019-p4-practice-attempt-batches.md)).
-- Review storage growth monthly. Detailed practice rows expire after 35 days and high-volume operational events after 90 days.
+- Review storage growth monthly. Detailed practice rows expire when the learner's week ends and high-volume operational events after 90 days.
 - Review sustained usage at 70% of a hard quota and reduce load or pause expansion to keep the project within its free-plan limits. Any paid upgrade requires the project owner's approval.
 
 ## 16. Environments and delivery

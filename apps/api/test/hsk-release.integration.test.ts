@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { v7 } from 'uuid';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   compileRelease,
   releaseDiff,
@@ -352,28 +352,5 @@ describe.runIf(Boolean(testDatabaseUrl))('the hosted HSK 1–6 release', () => {
     expect(session().reading.length).toBeGreaterThan(0);
     for (const { text, spans } of session().reading)
       for (const { start } of spans) expect(glyphs).toContain([...text][start]);
-  });
-
-  it('fetches each release once and leaves sentences until they are needed', async () => {
-    const queries: string[] = [];
-    const { rows } = await db.pool.query<{ id: string }>(
-      `select release_id as id from unwash.active_curriculum_releases as active
-       join unwash.tracks as track on track.id = active.track_id
-       where track.code = 'mandarin-traditional'`,
-    );
-    const database = drizzle(runtime, {
-      logger: { logQuery: (query) => queries.push(query) },
-    });
-    vi.resetModules();
-    const content = await import('../src/release-snapshot');
-    const first = await content.loadSnapshot(database, rows[0]!.id);
-    expect(first).not.toHaveProperty('sentences');
-    expect(first).toHaveProperty('characters');
-    expect(await content.loadSnapshot(database, rows[0]!.id)).toBe(first);
-    expect(queries).toHaveLength(1);
-    expect(await content.loadSentences(database, rows[0]!.id)).toHaveLength(
-      6798,
-    );
-    expect(queries).toHaveLength(2);
   });
 });

@@ -32,6 +32,7 @@ Characters follow Taiwan forms, with the everyday choice where the standard form
 ## Publication
 
 - [ ] Deploy the app. Traditional stays hidden until the release is live.
+- [ ] Upload the release file to R2 with the [runbook steps](../runbooks/s04-curriculum.md#upload-the-release-file). Publishing stops without it.
 - [ ] Back up the shared database.
 - [ ] Publish with the [publish command](../runbooks/s04-curriculum.md#publish-the-next-approved-release) and `--track mandarin-traditional`.
 - [ ] Sign up with a new account on the live site, choose Traditional and open a lesson.

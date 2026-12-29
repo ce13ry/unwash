@@ -461,6 +461,7 @@ export function LearningHome({
                 value={progress.learned}
                 max={progress.target}
                 label="Characters learned"
+                showPercent
                 valueText={
                   progress.learned +
                   ' / ' +

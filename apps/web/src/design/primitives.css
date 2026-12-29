@@ -285,6 +285,39 @@
   accent-color: var(--action-jade);
 }
 
+.design-progress-bar {
+  position: relative;
+}
+
+.design-progress .design-progress-bar progress {
+  block-size: 1.25rem;
+}
+
+/* The fill's edge can cross the centered text, so the text changes color there. */
+.design-progress-percent {
+  position: absolute;
+  inset: 1px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    to right,
+    var(--surface-card) var(--filled),
+    var(--text-charcoal) var(--filled)
+  );
+  background-clip: text;
+  color: transparent;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+@media (forced-colors: active) {
+  .design-progress-percent {
+    background: none;
+    color: CanvasText;
+  }
+}
+
 .design-progress progress::-webkit-progress-bar {
   background: var(--surface-card);
 }

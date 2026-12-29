@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { Pool, type PoolClient } from 'pg';
+import { downloadRelease } from '../../src/release-file';
 import { migrationConnection } from '../migration-runner';
 import { compileRelease } from './compile';
 import { publishRelease, repointRelease } from './publication';
@@ -120,6 +121,9 @@ try {
   } else if (!values['confirm-publication']) {
     console.log(`Ready to switch to ${target}. Nothing was changed.`);
   } else {
+    // Without its file on R2, every server start would download the release
+    // from the database. Undo must work even when R2 does not.
+    if (!values.undo) await downloadRelease(to.hash);
     await withClient(allowPublisher);
     // Published releases stay in the database, so switching back or forward again only moves the pointer.
     const known = await withClient((client) => isPublished(client, to.hash));

@@ -11,7 +11,7 @@ import {
 } from './learning-plan-rules';
 import { chooseMixedLesson } from './lesson-characters';
 import type { loadLearningAccount } from './onboarding-completion';
-import { loadSentences, loadSnapshot } from './release-snapshot';
+import { loadSnapshot } from './release-snapshot';
 
 type Account = Awaited<ReturnType<typeof loadLearningAccount>>;
 
@@ -161,12 +161,10 @@ export async function selectQueue(
       ),
     );
   /** Picks the next characters for a lesson, or a replacement within one. */
-  async function choose(slots: number) {
+  function choose(slots: number) {
     return chooseMixedLesson({
       candidates,
-      sentences: releaseFilesSchema.shape.sentences.parse(
-        await loadSentences(database, release!.id),
-      ),
+      sentences: releaseFilesSchema.shape.sentences.parse(snapshot!.sentences),
       known: new Set(
         characters
           .data!.filter(({ id, level }) => {

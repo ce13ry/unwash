@@ -1,6 +1,11 @@
 import type { Pool } from 'pg';
 
 const batchSize = 1000;
+// Practice detail lasts until the learner's week ends on Sunday night.
+const beforeThisWeek = `entry.occurred_at < (
+  select date_trunc('week', statement_timestamp() at time zone learner.timezone) at time zone learner.timezone
+  from unwash.users learner where learner.id = entry.user_id
+)`;
 const targets = [
   {
     table: 'operation_idempotency',
@@ -12,13 +17,13 @@ const targets = [
     table: 'practice_attempts',
     keys: ['user_id', 'pass_id', 'position'],
     time: 'occurred_at',
-    eligible: "entry.occurred_at < statement_timestamp() - interval '35 days'",
+    eligible: beforeThisWeek,
   },
   {
     table: 'practice_decisions',
     keys: ['user_id', 'pass_id'],
     time: 'occurred_at',
-    eligible: "entry.occurred_at < statement_timestamp() - interval '35 days'",
+    eligible: beforeThisWeek,
   },
   {
     table: 'learning_events',

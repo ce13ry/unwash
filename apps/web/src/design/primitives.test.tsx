@@ -92,6 +92,29 @@ describe('design primitives', () => {
     },
   );
 
+  it.each([
+    [0, 300, '0%'],
+    [1, 300, '<1%'],
+    [150, 300, '50%'],
+    [299, 300, '99%'],
+    [300, 300, '100%'],
+  ])('shows %i of %i as %s inside the bar', (value, max, percent) => {
+    render(
+      <ProgressIndicator
+        label="Progress"
+        value={value}
+        max={max}
+        showPercent
+      />,
+    );
+    expect(screen.getByText(percent)).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('shows no percent by default', () => {
+    render(<ProgressIndicator label="Progress" value={1} max={2} />);
+    expect(screen.queryByText('50%')).not.toBeInTheDocument();
+  });
+
   it('labels the shell and card, hides decoration and keeps pronunciation independent of script', () => {
     const { container } = render(
       <PageShell title="Today's Lesson">

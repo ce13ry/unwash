@@ -52,13 +52,9 @@
 - [x] Test on PostgreSQL that production offers Simplified only until the Traditional release is live, and that a Traditional learner then completes placement and a first lesson.
 - [x] Remove the `local`-only gates. A track is offered when it has a live release.
 
-### Task 4: Load less per request
+### Task 4: Keep traffic low
 
-**Files:** modify `release-snapshot.ts`, `learning-queue.ts`, `context-reading.ts`, `claim-milestone.ts` and callers.
-
-**Produces:** `loadSnapshot` without sentences, `loadSentences(database, releaseId)`.
-
-- [x] Test that a flashcard screen fetches no sentences and that a second request fetches nothing.
+Replaced by [ADR-020](../../decisions/020-release-content-on-r2.md), which moved lesson content to R2 while this was being built. The Traditional release joins that file list, and the server keeps up to six releases in memory.
 
 ### Task 5: Traditional font
 

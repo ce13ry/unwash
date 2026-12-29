@@ -6,7 +6,7 @@ import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import { applyOperation } from './database/idempotency';
 import { findLesson, lessonIdInput } from './lesson-session';
 import { lockLearningAccount } from './onboarding-completion';
-import { loadSentences, loadSnapshot } from './release-snapshot';
+import { loadSnapshot } from './release-snapshot';
 
 export const claimAchievementInput = lessonIdInput.extend({
   operationId: z.uuidv7(),
@@ -85,10 +85,7 @@ async function describeAwards(
   for (const { milestone_id, release_id } of awards) {
     let content = contents.get(release_id);
     if (!content) {
-      content = awardContent.parse({
-        ...(await loadSnapshot(database, release_id)),
-        sentences: await loadSentences(database, release_id),
-      });
+      content = awardContent.parse(await loadSnapshot(database, release_id));
       contents.set(release_id, content);
     }
     const milestone = content.milestones.find(({ id }) => id === milestone_id);

@@ -31,6 +31,7 @@ This register mirrors `specs.md` Section 18. It does not silently change those s
 | Audio sourcing | Openly licensed human recordings with explicit readings, attribution and fluent/native review | Accepted | `features.md` pronunciation rule and `specs.md` Section 11 |
 | Production hosting | Vercel Hobby, non-commercial use only | Accepted | [ADR-007](007-vercel-hosting.md); verified in S01B |
 | Learning-day timezone | Save valid detection automatically, with manual fallback and server-owned local day | Accepted | [ADR-018](018-learning-day-timezone.md) |
+| Release content delivery | Load release content from hash-checked R2 files, with the database copy as fallback | Accepted | [ADR-020](020-release-content-on-r2.md) |
 
 ## S01 records
 
