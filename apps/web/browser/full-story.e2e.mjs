@@ -72,8 +72,6 @@ for (const viewport of [
       await expect(button('Continue')).toBeFocused();
       await expect(button('Continue')).toHaveCSS('outline-style', 'solid');
       await page.keyboard.press('Enter');
-      await page.getByRole('radio', { name: /Pinyin/ }).press('Space');
-      await activate('Continue');
       await activate('Start placement');
       const answers = [/I don.t know/, 'Usually, on my own', /I.m not sure/];
       const question = (number) =>
