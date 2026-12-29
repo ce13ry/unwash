@@ -1,7 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
-import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import {
   compareTeachingOrder,
   eligibleMilestones,
@@ -11,6 +10,7 @@ import {
 } from './learning-plan-rules';
 import { chooseMixedLesson } from './lesson-characters';
 import type { loadLearningAccount } from './onboarding-completion';
+import { releaseContent } from './release-content';
 import { loadSnapshot } from './release-snapshot';
 
 type Account = Awaited<ReturnType<typeof loadLearningAccount>>;
@@ -39,12 +39,8 @@ export async function selectQueue(
   const snapshot = release && (await loadSnapshot(database, release.id));
   if (!snapshot) return null;
   const plan = readPlanContent(snapshot, profile.track);
-  const characters = releaseFilesSchema.shape.characters.safeParse(
-    snapshot.characters,
-  );
-  const milestones = releaseFilesSchema.shape.milestones.safeParse(
-    snapshot.milestones,
-  );
+  const characters = releaseContent.characters.safeParse(snapshot);
+  const milestones = releaseContent.milestones.safeParse(snapshot);
   const levels = z
     .array(z.object({ code: z.string(), ordinal: z.int() }))
     .safeParse(snapshot.levels);
@@ -164,7 +160,7 @@ export async function selectQueue(
   function choose(slots: number) {
     return chooseMixedLesson({
       candidates,
-      sentences: releaseFilesSchema.shape.sentences.parse(snapshot!.sentences),
+      sentences: releaseContent.sentences.parse(snapshot!),
       known: new Set(
         characters
           .data!.filter(({ id, level }) => {

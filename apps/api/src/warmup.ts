@@ -4,6 +4,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { releaseFilesSchema } from '../scripts/curriculum/schemas';
 import { approvedReadingAudio } from './reviewed-reading';
+import { releaseContent } from './release-content';
 import { loadSnapshot } from './release-snapshot';
 
 const characterIds = releaseFilesSchema.shape.characters.element.shape.id;
@@ -19,10 +20,7 @@ type WarmupItem = {
   eventId: string;
 };
 
-const warmupContent = z.object({
-  characters: releaseFilesSchema.shape.characters,
-  readings: releaseFilesSchema.shape.readings,
-  audio: releaseFilesSchema.shape.audio,
+const warmupRelease = z.object({
   release: z.object({ intent: z.string() }).optional(),
 });
 
@@ -94,8 +92,10 @@ export async function getWarmup(
   );
   const content = new Map(
     loaded.map(({ id, snapshot }) => {
-      const { characters, readings, audio, release } =
-        warmupContent.parse(snapshot);
+      const { release } = warmupRelease.parse(snapshot);
+      const characters = releaseContent.characters.parse(snapshot);
+      const readings = releaseContent.readings.parse(snapshot);
+      const audio = releaseContent.audio.parse(snapshot);
       return [
         id,
         {

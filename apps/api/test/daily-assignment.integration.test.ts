@@ -2267,6 +2267,64 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect((await save(next!.id)).status).toBe(400);
   });
 
+  it('replaces known characters repeatedly without affecting another learner', async () => {
+    await activate(reviewed.snapshot.release.releaseId);
+    async function start(subject: string) {
+      const learner = await seedCompletedLearner(subject);
+      const today = await getToday(
+        database,
+        learner,
+        { operationId: v7() },
+        saturday,
+      );
+      if (today.action !== 'lesson')
+        throw new Error('Expected an assigned lesson.');
+      const lessonId = today.lesson.id;
+      let revision = v7();
+      const warmup = {
+        lessonId,
+        operationId: revision,
+        revision: null,
+        action: 'complete_warmup',
+      };
+      expect(
+        (await call('lesson.moveCheckpoint', warmup, subject)).status,
+      ).toBe(200);
+      const characters = today.items.map(({ characterId }) => characterId);
+      async function press(characterId: string) {
+        const operationId = v7();
+        const response = await call(
+          'lesson.markAlreadyKnown',
+          { lessonId, revision, operationId, characterId },
+          subject,
+        );
+        expect(response.status).toBe(200);
+        revision = operationId;
+        const { result } = (await response.json()) as {
+          result: { data: { replacementId: string } };
+        };
+        return result.data.replacementId;
+      }
+      return { characters, press };
+    }
+    const first = await start('user_known_first');
+    const second = await start('user_known_second');
+    expect(second.characters).toEqual(first.characters);
+
+    // Each replacement is marked as known in turn.
+    const shown = [...first.characters];
+    let next = shown[0]!;
+    const replacements = [];
+    for (let press = 0; press < 5; press++) {
+      next = await first.press(next);
+      expect(shown).not.toContain(next);
+      shown.push(next);
+      replacements.push(next);
+    }
+    // The other learner knows none of those, so the same choices come up.
+    expect(await second.press(second.characters[0]!)).toBe(replacements[0]);
+  });
+
   it('builds one deck from the week’s lessons, releases, and relearned characters', async () => {
     const subject = 'user_week_deck';
     const learner = await seedCompletedLearner(subject);

@@ -60,8 +60,9 @@ Unwash must cost nothing to run. Vercel's free plan also requires it to stay non
 
 | Limit | What it protects |
 | --- | --- |
-| 250 daily learners | Database space. It came from an estimate based on keeping 35 days of flashcard answers, which no longer applies. Before raising it, check the other tables and API requests. Nothing in the app enforces it. |
+| 250 daily learners | Database space. Lesson and learning records stay until the account is deleted, at about 4 to 7 KB for each day studied. In a local estimate, 220 to 390 learners studying every day for six months fill 80% of the space. Look again when Supabase shows 200 MB. Nothing in the app enforces it. |
 | About 23 API requests per learner a day | Vercel's monthly request allowance, at a goal of 1,000 daily learners. A full day at ten characters was measured at 25. |
+| Vercel: 4 hours of processing a month | Shared with the owner's other Vercel projects. Checking a whole course release takes far longer than anything else in a request, so each server process does it once and shares the result. Never change that shared content. |
 | Supabase: 500 MB stored, 5 GB downloaded a month | Flashcard answers used to take most of the space. Course releases used to take most of the downloads, so the server now loads them from R2. If R2 fails, it falls back to Supabase and downloads count again. |
 
 Save lesson work once per section and flashcard answers in batches, because one request per card would use up the request budget. Recordings never change, so browsers can cache them for a long time.
