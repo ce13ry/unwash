@@ -36,8 +36,6 @@ for (const goal of [family, transit]) {
       .getByRole('radio', { name: /Simplified Mandarin/ })
       .press('Space');
     await activate('Continue');
-    await page.getByRole('radio', { name: /Pinyin/ }).press('Space');
-    await activate('Continue');
     await activate('Start placement');
     async function question(number) {
       await expect(page.getByRole('progressbar')).toHaveAttribute(

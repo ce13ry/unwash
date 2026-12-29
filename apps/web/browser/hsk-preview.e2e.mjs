@@ -30,8 +30,6 @@ async function openPlacement(page) {
   await page.getByRole('button', { name: /^Explore HSK 1–6/ }).click();
   await page.getByRole('radio', { name: /Simplified Mandarin/ }).check();
   await button('Continue').click();
-  await page.getByRole('radio', { name: /Pinyin/ }).check();
-  await button('Continue').click();
   await button('Start placement').click();
   await expect(
     page.getByRole('heading', {
