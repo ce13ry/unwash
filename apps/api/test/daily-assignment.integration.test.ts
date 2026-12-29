@@ -2163,21 +2163,24 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     expect((await card(first!)).learned).toBe(false);
     expect(await card(second!)).toMatchObject({ learned: true, recent: [] });
 
-    // Only this learner's rows past 35 days go, and the runtime role cannot
-    // delete anything newer.
+    // The week began at midnight on Monday, March 2 in Los Angeles. Only this
+    // learner's rows from before then go.
     await db.pool.query(
       `insert into unwash.practice_attempts (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
-       select owner, gen_random_uuid(), 1, $3, $4, 'today', 'missed', now() - age * interval '1 day'
-       from unnest($1::uuid[]) as owner, unnest($2::int[]) as age`,
-      [[learner, userId], [34, 36], fixture.simplified, second],
+       select owner, gen_random_uuid(), 1, $3, $4, 'today', 'missed', at
+       from unnest($1::uuid[]) as owner, unnest($2::timestamptz[]) as at`,
+      [
+        [learner, userId],
+        ['2026-03-02T07:59:59Z', '2026-03-02T08:00:00Z'],
+        fixture.simplified,
+        second,
+      ],
     );
-    const before = await count('practice_attempts');
     await save(second!, 'got_it');
-    expect(await count('practice_attempts')).toBe(before);
     expect(
       (
         await db.pool.query(
-          "select user_id = $1 as mine, count(*)::int as count from unwash.practice_attempts where user_id = any($2) and occurred_at < now() - interval '30 days' group by 1 order by 1",
+          "select user_id = $1 as mine, count(*)::int as count from unwash.practice_attempts where user_id = any($2) and occurred_at <= '2026-03-02T08:00:00Z' group by 1 order by 1",
           [learner, [learner, userId]],
         )
       ).rows,
@@ -2185,12 +2188,30 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
       { mine: false, count: 2 },
       { mine: true, count: 1 },
     ]);
-    expect((await card(second!)).recent).toEqual(['missed', 'got_it']);
-    const { rowCount } = await runtime.query(
+    expect((await card(second!)).recent).toEqual(['got_it']);
+
+    // The runtime role cannot delete anything from the current week, even
+    // without the app's own cutoff.
+    await db.pool.query(
+      `insert into unwash.practice_attempts (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
+       values ($1, gen_random_uuid(), 1, $2, $3, 'today', 'missed', now())`,
+      [learner, fixture.simplified, second],
+    );
+    const current = async () =>
+      (
+        await db.pool.query(
+          "select count(*)::int as count from unwash.practice_attempts where user_id = $1 and occurred_at > now() - interval '1 hour'",
+          [learner],
+        )
+      ).rows[0].count;
+    const kept = await current();
+    expect(kept).toBeGreaterThan(0);
+    await runtime.query(
       'delete from unwash.practice_attempts where user_id = $1',
       [learner],
     );
-    expect(rowCount).toBe(0);
+    expect(await current()).toBe(kept);
+    expect(await count('practice_attempts')).toBe(kept);
   });
 
   it.each([
@@ -2344,8 +2365,6 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     // Four misses in all, but only two since it was learned again.
     expect((await decide(b)).status).toBe(200);
     // Two saved misses from different days and this one reach the prompt.
-    // That save expired the old rows, so they are added again.
-    await miss(learner, a, '2026-03-03T19:00Z');
     await miss(learner, a, '2026-03-05T19:00Z');
     expect((await decide(a)).status).toBe(200);
     expect(
@@ -2358,7 +2377,7 @@ describe.runIf(Boolean(testDatabaseUrl))('P2-A Home and assignments', () => {
     ).toEqual([{ character_id: a }]);
     const after = await deckAt(friday);
     expect(after[0]!.recent).toEqual([]);
-    expect(after[2]!.recent).toEqual(['missed']);
+    expect(after[2]!.recent).toEqual(['missed', 'missed']);
   });
 
   it('explains an empty week', async () => {

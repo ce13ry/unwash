@@ -364,14 +364,16 @@ export function recordPass(
           });
       }
 
-      // The row policy limits these deletes to rows older than 35 days.
+      // Only the pass's own week still counts toward the prompt. The row policy
+      // also protects everything from the learner's current week.
+      const weekStart = sql`(${week}::date::timestamp at time zone ${timezone})`;
       await tx.execute(sql`
         delete from unwash.practice_attempts
-        where user_id = ${userId} and occurred_at < now() - interval '35 days'
+        where user_id = ${userId} and occurred_at < ${weekStart}
       `);
       await tx.execute(sql`
         delete from unwash.practice_decisions
-        where user_id = ${userId} and occurred_at < now() - interval '35 days'
+        where user_id = ${userId} and occurred_at < ${weekStart}
       `);
       return { recorded: attempts.length };
     },

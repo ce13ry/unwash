@@ -140,15 +140,15 @@ async function attemptsSize(pool: Pool) {
 }
 
 async function seedPracticeHistory(pool: Pool) {
-  // Model the previous 35 days at two passes/day, growing from one daily
-  // bundle on Monday to six on Saturday. Sunday's lesson is not finished yet.
+  // Model Monday to Friday at two passes/day, growing by one daily bundle each
+  // day. Older practice is deleted when the week ends.
   await pool.query(
     `
     with pass_days as (
       select p.user_id, day.at,
-        least(extract(isodow from day.at at time zone 'UTC')::int, 6) * p.daily_bundle_size as cards
+        extract(isodow from day.at at time zone 'UTC')::int * p.daily_bundle_size as cards
       from unwash.learning_profiles p
-      cross join generate_series($1::timestamptz - interval '35 days',
+      cross join generate_series($1::timestamptz - interval '5 days',
         $1::timestamptz - interval '1 day', interval '1 day') day(at)
       cross join generate_series(1, 2)
       where p.user_id = any($2::uuid[])
@@ -406,10 +406,11 @@ try {
       databaseBytesBeforeTraffic: dbSize,
       otherUnwashTableBytesAfterTraffic: legacyFixtureBytes,
       bytesPerAttempt: Math.round(bytesPerAttempt),
+      // Sunday night, the weekly peak: 2 x (1 + ... + 7) daily bundles.
       projectedPracticeOnlyMBAt1000: {
-        five: Math.round((bytesPerAttempt * 1350 * 1000) / 1_000_000),
-        mixed: Math.round((bytesPerAttempt * 2025 * 1000) / 1_000_000),
-        ten: Math.round((bytesPerAttempt * 2700 * 1000) / 1_000_000),
+        five: Math.round((bytesPerAttempt * 280 * 1000) / 1_000_000),
+        mixed: Math.round((bytesPerAttempt * 420 * 1000) / 1_000_000),
+        ten: Math.round((bytesPerAttempt * 560 * 1000) / 1_000_000),
       },
       expiredPracticeBatches: cleanupBatches,
       retentionMs: Math.round(performance.now() - cleanupStarted),
