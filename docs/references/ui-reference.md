@@ -35,7 +35,7 @@ The composite must not be treated as authority for:
 - Final navigation, labels, instructional copy, data values, progress calculations, or content.
 - Omitting loading, empty, error, retry, confirmation, keyboard, or screen-reader states.
 - Small touch targets, low-contrast text, color-only meaning, or any other accessibility compromise.
-- Product behavior that differs from `features.md`, accepted technical constraints in `specs.md`, or active scope in `milestone.md`.
+- Product behavior that differs from `features.md`.
 - Implementing every depicted screen or pursuing pixel similarity.
 
 ## Known reinterpretations for later design work
@@ -48,7 +48,7 @@ The composite must not be treated as authority for:
 
 ## Authority and replacement rules
 
-Authority order is the user's current explicit decision, `features.md`, accepted decisions in `specs.md`, the active sprint contract in `milestone.md`, and then this reference. If the image conflicts with a higher authority, the image yields.
+If the image conflicts with `features.md` or the owner's current direction, the image yields.
 
 When `beta-ui-v1.png` is added or replaced, record the export date and source revision below, confirm it still matches this interpretation, and use a new versioned filename for a materially different concept.
 
