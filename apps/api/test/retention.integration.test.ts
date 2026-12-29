@@ -16,23 +16,31 @@ describe.runIf(Boolean(testDatabaseUrl))('operator retention pass', () => {
       await runMigrations(db.connection, await loadMigrations());
       await seedFoundation(db.pool);
       const inactive = fixture.learner;
+      // Monday started here at a different instant than in UTC.
+      const timezone = 'Pacific/Kiritimati';
+      await db.pool.query(
+        'update unwash.users set timezone = $2 where id = $1',
+        [inactive, timezone],
+      );
+      const monday =
+        "(date_trunc('week', now() at time zone 'Pacific/Kiritimati') at time zone 'Pacific/Kiritimati')";
       const oldPass = v7();
       const recentPass = v7();
       await db.pool.query(
         `
         insert into unwash.practice_attempts
           (user_id, pass_id, position, track_id, character_id, mode, result, occurred_at)
-        select $1::uuid, $2::uuid, n, $3::uuid, 'han-8eca', 'today', 'missed', now() - interval '36 days'
+        select $1::uuid, $2::uuid, n, $3::uuid, 'han-8eca', 'today', 'missed', ${monday} - interval '1 second'
           from generate_series(1, 1001) n
-        union all select $1::uuid, $4::uuid, 1, $3::uuid, 'han-8eca', 'today', 'got_it', now() - interval '34 days'
+        union all select $1::uuid, $4::uuid, 1, $3::uuid, 'han-8eca', 'today', 'got_it', ${monday}
       `,
         [inactive, oldPass, fixture.simplified, recentPass],
       );
       await db.pool.query(
         `
         insert into unwash.practice_decisions (user_id, pass_id, track_id, character_id, choice, occurred_at)
-        values ($1, $2, $3, 'han-8eca', 'keep_practicing', now() - interval '36 days'),
-          ($1, $4, $3, 'han-8eca', 'send_back', now() - interval '34 days')
+        values ($1, $2, $3, 'han-8eca', 'keep_practicing', ${monday} - interval '1 second'),
+          ($1, $4, $3, 'han-8eca', 'send_back', ${monday})
       `,
         [inactive, oldPass, fixture.simplified, recentPass],
       );

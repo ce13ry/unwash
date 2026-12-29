@@ -26,6 +26,8 @@ These estimates cover practice attempts and their indexes. Accounts, lessons, re
 
 **Capacity decision needed.** The current workload exceeds the database quota at the 1,000-daily-learner target. Before expanding, the owner must select a smaller cap with monitored headroom, approve work to reduce request and storage costs, or approve a paid capacity change. A candidate initial ceiling of 250 daily learners puts the ten-character practice estimate near 177 MB, leaving about 123 MB below the first database warning for other data. The request-per-learner overage still needs an explicit release decision at pace ten.
 
+**Update, 2026-12-28.** Practice detail now lasts only until the learner's week ends on Sunday night, so the 35-day figures above no longer apply. At two passes a day, the weekly peak is 280 rows per learner at five characters a day and 560 at ten. A new rehearsal measured about 275 bytes per row. At ten characters a day, that is about 39 MB for 250 daily learners and 154 MB for 1,000. Rows of learners who stop practicing stay until the operator pass runs. The 250-learner cap has not changed. Raising it needs a fresh look at the other tables, Supabase egress and the request budget.
+
 ## Provider usage checklist
 
 The project owner is accountable for quota review and assigns the authorized database operator for daily cleanup. Review trends monthly and before each increase in access. Configure a 60% warning and 80% escalation where supported. At sustained 70%, hold expansion and review usage. Configure provider controls in the authorized hosted pass.
@@ -42,6 +44,6 @@ The project owner is accountable for quota review and assigns the authorized dat
 
 ## Cleanup
 
-The [operator pass](../../apps/api/scripts/retention.ts) prunes expired receipts and 35-day practice detail across all learners. It also removes only the approved 90-day operational event kinds when a saved report covers the completed lesson. The PostgreSQL regression verifies a 1,000-row limit, progress around a locked row, safe reruns, and preservation of recent practice, live receipts, saved reports, and durable or unsnapshotted events. It covers cleanup independently of whether a learner ever opens practice again. [Maintenance runbook](../runbooks/s02-database.md#retention-maintenance).
+The [operator pass](../../apps/api/scripts/retention.ts) prunes expired receipts and practice detail from before each learner's current week. It also removes only the approved 90-day operational event kinds when a saved report covers the completed lesson. The PostgreSQL regression verifies a 1,000-row limit, progress around a locked row, safe reruns, and preservation of recent practice, live receipts, saved reports, and durable or unsnapshotted events. It covers cleanup independently of whether a learner ever opens practice again. [Maintenance runbook](../runbooks/s02-database.md#retention-maintenance).
 
 With the 72,900-row history loaded, the rehearsal cleared 2,160 additional expired attempts in batches of 1,000, 1,000, and 160. The local cleanup and verification took 125 ms. The run recorded an empty eligible practice backlog afterward. This is a synthetic measurement on native PostgreSQL.
