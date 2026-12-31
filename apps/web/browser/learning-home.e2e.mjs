@@ -66,6 +66,94 @@ const uuidv7 =
 
 test.use({ timezoneId: 'America/Los_Angeles' });
 
+test.beforeEach(async ({ context }) => {
+  // These fixtures do not use the reminder API.
+  await context.addInitScript(() => {
+    if (globalThis.Notification)
+      Object.defineProperty(globalThis.Notification, 'permission', {
+        value: 'denied',
+      });
+  });
+});
+
+for (const width of [320, 1024]) {
+  test(`Home skeleton keeps the dashboard layout at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    let showAccount;
+    const accountReady = new Promise((resolve) => {
+      showAccount = resolve;
+    });
+    let showDashboard;
+    const dashboardReady = new Promise((resolve) => {
+      showDashboard = resolve;
+    });
+    await page.route('**/api/trpc/*', async (route) => {
+      const procedure = new URL(route.request().url()).pathname
+        .split('/')
+        .at(-1);
+      if (procedure === 'onboarding.getState') {
+        await accountReady;
+        return result(route, { nextStep: 'home' });
+      }
+      expect(procedure).toBe('home.getDashboard');
+      await dashboardReady;
+      return result(route, { ...day, action: 'start' });
+    });
+
+    await page.goto('/home');
+    await page.getByRole('button', { name: 'Sign in fixture' }).click();
+    const loading = page.getByRole('status', { name: 'Loading Unwash' });
+    await expect(loading).toBeVisible();
+    await expect(loading).toHaveText('');
+    await expect(loading.getByRole('button')).toHaveCount(0);
+
+    const sections = page.locator(
+      '.home-dashboard > :is(.design-card, .home-feature-links)',
+    );
+    const bounds = () =>
+      sections.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return { x, y, width, height };
+        }),
+      );
+    const loadingBounds = await bounds();
+    await expect(page.locator('.account-brand')).toBeHidden();
+    const dashboardRequest = page.waitForRequest(
+      '**/api/trpc/home.getDashboard*',
+    );
+    showAccount();
+    await dashboardRequest;
+    await expect(loading).toBeVisible();
+    expect(await bounds()).toEqual(loadingBounds);
+    await page.screenshot({ path: test.info().outputPath('loading.png') });
+
+    showDashboard();
+    await expect(
+      page.getByRole('button', { name: 'Start', exact: true }),
+    ).toBeVisible();
+    await expect(loading).toHaveCount(0);
+    await expect(page.locator('.account-brand')).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('home.png') });
+    const loadedBounds = await bounds();
+    expect(loadedBounds).toHaveLength(4);
+    expect(loadingBounds).toHaveLength(loadedBounds.length);
+    for (const [index, loaded] of loadedBounds.entries()) {
+      expect(loadingBounds[index].x).toBe(loaded.x);
+      expect(loadingBounds[index].width).toBe(loaded.width);
+      expect(Math.abs(loadingBounds[index].y - loaded.y)).toBeLessThanOrEqual(
+        4,
+      );
+      expect(
+        Math.abs(loadingBounds[index].height - loaded.height),
+      ).toBeLessThanOrEqual(4);
+    }
+  });
+}
+
 test('saves detection, retries a lost lesson response after refresh, and resumes in a second tab', async ({
   page,
   context,

@@ -10,7 +10,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { releaseOtherLearner, removeDevice } from './reminders';
 
-const { signOut, useAuth } = vi.hoisted(() => ({
+const { clerkIsLoading, signOut, useAuth } = vi.hoisted(() => ({
+  clerkIsLoading: vi.fn(() => false),
   signOut: vi.fn(),
   useAuth: vi.fn(),
 }));
@@ -21,8 +22,10 @@ vi.mock('./reminders', async (original) => ({
 }));
 vi.mock('@clerk/react', () => ({
   ClerkProvider: ({ children }: { children: ReactNode }) => children,
-  ClerkLoaded: ({ children }: { children: ReactNode }) => children,
-  ClerkLoading: () => null,
+  ClerkLoaded: ({ children }: { children: ReactNode }) =>
+    clerkIsLoading() ? null : children,
+  ClerkLoading: ({ children }: { children: ReactNode }) =>
+    clerkIsLoading() ? children : null,
   ClerkFailed: () => null,
   SignIn: () => <button>Sign in with Clerk</button>,
   useAuth,
@@ -31,8 +34,21 @@ vi.mock('@clerk/react', () => ({
 
 afterEach(() => {
   cleanup();
+  clerkIsLoading.mockReturnValue(false);
   vi.restoreAllMocks();
 });
+
+it.each([true, false])(
+  'shows the text-free skeleton before auth is ready (provider loading: %s)',
+  (providerLoading) => {
+    clerkIsLoading.mockReturnValue(providerLoading);
+    useAuth.mockReturnValue({ isLoaded: false });
+    render(<App />);
+    const loading = screen.getByRole('status', { name: 'Loading Unwash' });
+    expect(loading).toHaveTextContent(/^\s*$/u);
+    expect(screen.queryByRole('button')).toBeNull();
+  },
+);
 
 it('shows sign-in on a direct protected URL without requesting account data', () => {
   window.history.replaceState(null, '', '/onboarding/pronunciation');
@@ -96,7 +112,7 @@ it.each([
   });
   render(<App />);
   expect(releaseOtherLearner).toHaveBeenCalledWith('user');
-  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
   await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   expect(removeDevice).toHaveBeenCalledWith(getToken);
 });
