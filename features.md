@@ -78,6 +78,7 @@ Outside the scheduled lesson, users can open This Week’s Flashcards for a quic
 
 * **Navigation Model:** The experience is home-led rather than organized around a feature-heavy permanent navigation bar. The Home Screen acts as the central launch point for the daily lesson, flashcards, progress, and supporting views.
 * **Settings Access:** A small, unobtrusive settings icon on the Home Screen opens preferences, milestone reordering, and sign-out without adding a permanent navigation destination.
+  * **Download characters** appears below **Download my data** and saves the learned character set as a UTF-8 text file, one character per line.
 
 * **Progress Card:**
 * Displays the HSK range (e.g., `HSK 1 – HSK 4`), character ratio (e.g., `228 / 300`), a horizontal bar with eligible prioritized milestone nodes (e.g., `Family Texts → Menus → News`), and characters remaining until the next milestone (`72 chars to next milestone`).

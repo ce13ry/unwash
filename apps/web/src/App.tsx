@@ -254,6 +254,7 @@ function SignedInAccount() {
       getToken={getToken}
       onBlocked={() => setIssue('expired')}
       onDeleted={() => void signOut()}
+      showCharacterDownload={step === 'home'}
     />
   );
 

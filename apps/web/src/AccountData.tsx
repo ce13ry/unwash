@@ -1,24 +1,45 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { requestAccountProcedure } from './api';
 import { Button } from './design/primitives';
 
 type DeletionStatus = 'active' | 'pending' | 'complete';
+type AccountAction = 'export' | 'characters' | 'delete';
+
+const requestErrors: Record<AccountAction, string> = {
+  export: 'Your data could not be downloaded. Try again.',
+  characters: 'Your characters could not be downloaded. Try again.',
+  delete: 'The deletion request could not be confirmed. Try again.',
+};
+
+function downloadFile(file: Blob, filename: string) {
+  const href = URL.createObjectURL(file);
+  const download = document.createElement('a');
+  download.href = href;
+  download.download = filename;
+  document.body.append(download);
+  download.click();
+  download.remove();
+  window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
 
 export function AccountData({
   getToken,
   onBlocked,
   onDeleted,
   recovery = false,
+  showCharacterDownload = false,
 }: {
   getToken: () => Promise<string | null>;
   onBlocked: () => void;
   onDeleted: () => void;
   recovery?: boolean;
+  showCharacterDownload?: boolean;
 }) {
   const confirmationId = useId();
   const currentRequest = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<DeletionStatus | null>(null);
   const [confirmation, setConfirmation] = useState('');
-  const [busy, setBusy] = useState<'export' | 'delete' | null>(null);
+  const [busy, setBusy] = useState<AccountAction | null>(null);
   const [issue, setIssue] = useState('');
 
   useEffect(() => {
@@ -47,13 +68,28 @@ export function AccountData({
 
   useEffect(() => () => currentRequest.current?.abort(), []);
 
-  async function request(action: 'export' | 'delete') {
+  async function request(action: AccountAction) {
     if (currentRequest.current) return;
     const abort = new AbortController();
     currentRequest.current = abort;
     setBusy(action);
     setIssue('');
     try {
+      if (action === 'characters') {
+        const { cards } = await requestAccountProcedure<{
+          cards: { glyph: string }[];
+        }>(getToken, 'getAllDeck', undefined, abort.signal);
+        if (abort.signal.aborted) return;
+        const glyphs = new Set(cards.map(({ glyph }) => glyph));
+        downloadFile(
+          new Blob([[...glyphs].join('\n')], {
+            type: 'text/plain;charset=utf-8',
+          }),
+          'unwash-characters.txt',
+        );
+        return;
+      }
+
       const token = await getToken();
       if (abort.signal.aborted) return;
       if (!token) throw new Error('Session unavailable.');
@@ -76,14 +112,7 @@ export function AccountData({
       if (action === 'export') {
         const file = await response.blob();
         if (abort.signal.aborted) return;
-        const href = URL.createObjectURL(file);
-        const download = document.createElement('a');
-        download.href = href;
-        download.download = 'unwash-data.json';
-        document.body.append(download);
-        download.click();
-        download.remove();
-        window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+        downloadFile(file, 'unwash-data.json');
       } else {
         const { status } = (await response.json()) as {
           status: DeletionStatus;
@@ -94,12 +123,7 @@ export function AccountData({
         else if (!recovery) onBlocked();
       }
     } catch {
-      if (!abort.signal.aborted)
-        setIssue(
-          action === 'export'
-            ? 'Your data could not be downloaded. Try again.'
-            : 'The deletion request could not be confirmed. Try again.',
-        );
+      if (!abort.signal.aborted) setIssue(requestErrors[action]);
     } finally {
       currentRequest.current = null;
       if (!abort.signal.aborted) setBusy(null);
@@ -135,6 +159,17 @@ export function AccountData({
           >
             {busy === 'export' ? 'Preparing download…' : 'Download my data'}
           </Button>
+          {showCharacterDownload && (
+            <Button
+              variant="secondary"
+              disabled={busy !== null}
+              onClick={() => void request('characters')}
+            >
+              {busy === 'characters'
+                ? 'Preparing characters…'
+                : 'Download characters'}
+            </Button>
+          )}
           <details>
             <summary>Delete account</summary>
             <p>
