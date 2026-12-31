@@ -328,9 +328,40 @@ export function LearningHome({
         {signOut}
       </Card>
     ) : (
-      <Card>
-        <p role="status">Loading Home…</p>
-      </Card>
+      <div
+        className="learning-home home-dashboard home-skeleton"
+        role="status"
+        aria-label="Loading Home"
+      >
+        <Card>
+          <span className="home-skeleton-heading" />
+          <span className="home-skeleton-progress" />
+          <span className="home-skeleton-heading" />
+        </Card>
+        <Card>
+          <div className="home-title">
+            <span className="home-skeleton-heading" />
+            <span className="home-skeleton-history" />
+          </div>
+          <div className="home-week">
+            {weekdays.map((day) => (
+              <span key={day} className="home-skeleton-day" />
+            ))}
+          </div>
+        </Card>
+        <Card>
+          <span className="home-skeleton-heading" />
+          <span className="home-skeleton-action" />
+        </Card>
+        <div className="home-feature-links">
+          <Card>
+            <span className="home-skeleton-heading" />
+          </Card>
+          <Card>
+            <span className="home-skeleton-heading" />
+          </Card>
+        </div>
+      </div>
     );
 
   if (lesson)

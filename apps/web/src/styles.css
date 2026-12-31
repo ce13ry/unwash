@@ -642,6 +642,54 @@ html:has(.lesson-title--sticky) {
   outline: none;
 }
 
+.home-skeleton span {
+  display: block;
+  border-radius: var(--radius-control);
+  background: var(--border-subtle);
+}
+
+.home-skeleton-heading {
+  inline-size: min(7rem, 100%);
+  block-size: 1.125rem;
+  margin-block: var(--space-4);
+}
+
+.home-skeleton-progress {
+  block-size: 0.625rem;
+}
+
+.home-skeleton-history {
+  inline-size: 7.5rem;
+  max-inline-size: 100%;
+  block-size: var(--touch-target);
+}
+
+.home-skeleton-day {
+  block-size: 3.25rem;
+}
+
+.home-skeleton-action {
+  block-size: 3.25rem;
+}
+
+.home-skeleton .home-feature-links > .design-card {
+  display: grid;
+  align-items: center;
+  min-block-size: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-skeleton span {
+    animation: home-skeleton-pulse 1.5s ease-in-out 3;
+  }
+}
+
+@keyframes home-skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
 .home-settings {
   /* The icon itself lines up with the edge of the cards below. */
   justify-content: flex-end;
