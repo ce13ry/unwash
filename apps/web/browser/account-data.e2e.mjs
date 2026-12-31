@@ -21,6 +21,14 @@ test('downloads a saved learner report and retries a blocked account deletion af
     weeklyReports: [{ report: { daysPracticed: 1, charactersLearned: 3 } }],
   });
 
+  const charactersDownload = page.waitForEvent('download');
+  await page
+    .getByRole('button', { name: 'Download characters' })
+    .press('Enter');
+  const characters = await charactersDownload;
+  expect(await readFile(await characters.path(), 'utf8')).toBe('上\n到\n车');
+  expect(characters.suggestedFilename()).toBe('unwash-characters.txt');
+
   await page.getByText('Delete account', { exact: true }).press('Enter');
   const confirm = page.getByRole('button', {
     name: 'Permanently delete account',
@@ -39,6 +47,9 @@ test('downloads a saved learner report and retries a blocked account deletion af
   await expect(pending).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Download my data' }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Download characters' }),
   ).toHaveCount(0);
   await page.reload();
   await expect(pending).toBeVisible();
