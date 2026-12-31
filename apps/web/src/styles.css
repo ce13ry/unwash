@@ -632,7 +632,7 @@ html:has(.lesson-title--sticky) {
   margin-block: 0;
 }
 
-.home-dashboard h2 {
+.home-dashboard :is(h2, .home-skeleton-title) {
   margin: 0;
   font-size: 1.125rem;
 }
@@ -642,44 +642,93 @@ html:has(.lesson-title--sticky) {
   outline: none;
 }
 
-.home-skeleton span {
-  display: block;
-  border-radius: var(--radius-control);
+.home-shell:has(.home-skeleton) .account-brand {
+  position: relative;
+  visibility: hidden;
+}
+
+.home-shell:has(.home-skeleton) .account-brand::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 0.7em;
+  transform: translateY(-50%);
+  visibility: visible;
+  content: '';
+}
+
+.home-shell:has(.home-skeleton) .account-brand::after,
+.home-skeleton-line,
+.home-skeleton-bar {
+  border-radius: var(--radius-full);
   background: var(--border-subtle);
 }
 
-.home-skeleton-heading {
-  inline-size: min(7rem, 100%);
-  block-size: 1.125rem;
-  margin-block: var(--space-4);
+.home-skeleton-line {
+  display: inline-block;
+  max-inline-size: 100%;
+  block-size: 0.7em;
+  vertical-align: middle;
 }
 
-.home-skeleton-progress {
-  block-size: 0.625rem;
+.home-skeleton-title .home-skeleton-line {
+  block-size: 0.9em;
+}
+
+.home-skeleton-progress-title,
+.home-skeleton-week-title {
+  inline-size: 4.75rem;
+}
+
+.home-skeleton-plan,
+.home-skeleton-flashcard-label {
+  inline-size: 5rem;
+}
+
+.home-skeleton-count,
+.home-skeleton-lesson-title {
+  inline-size: 8.5rem;
 }
 
 .home-skeleton-history {
   inline-size: 7.5rem;
-  max-inline-size: 100%;
-  block-size: var(--touch-target);
 }
 
-.home-skeleton-day {
-  block-size: 3.25rem;
+.home-skeleton-bar {
+  block-size: 1.25rem;
+  background: var(--surface-paper);
+  border: 1px solid var(--border-subtle);
 }
 
-.home-skeleton-action {
-  block-size: 3.25rem;
+.home-skeleton-weekday-label {
+  inline-size: 1.25rem;
 }
 
-.home-skeleton .home-feature-links > .design-card {
-  display: grid;
-  align-items: center;
-  min-block-size: 5rem;
+.home-skeleton-date {
+  inline-size: 0.875rem;
+}
+
+.home-skeleton-mark {
+  inline-size: 0.5rem;
+}
+
+.home-skeleton-start {
+  inline-size: 2.5rem;
+}
+
+.design-button.home-skeleton-control {
+  pointer-events: none;
+  color: var(--border-subtle);
+}
+
+.home-skeleton-control.design-button--primary {
+  --design-button-background: var(--surface-positive);
+  --design-button-border: var(--border-subtle);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-skeleton span {
+  .home-skeleton-line,
+  .home-skeleton-bar {
     animation: home-skeleton-pulse 1.5s ease-in-out 3;
   }
 }
@@ -773,7 +822,7 @@ html:has(.lesson-title--sticky) {
   padding: 0;
 }
 
-.home-week time {
+.home-week :is(time, .home-skeleton-weekday) {
   display: grid;
   gap: var(--space-4);
   text-align: center;

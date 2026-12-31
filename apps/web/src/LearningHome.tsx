@@ -100,6 +100,122 @@ function unlockCountdown(seconds: number) {
   );
 }
 
+export function HomeSkeleton({
+  headerSlot,
+}: {
+  headerSlot: HTMLElement | null;
+}) {
+  return (
+    <div
+      className="learning-home home-dashboard home-skeleton"
+      role="status"
+      aria-label="Loading Unwash"
+    >
+      {headerSlot &&
+        createPortal(
+          <div
+            className="design-button design-button--secondary home-settings home-skeleton-control"
+            aria-hidden="true"
+          >
+            <GearIcon />
+          </div>,
+          headerSlot,
+        )}
+      <Card>
+        <div className="home-progress-title">
+          <div className="home-skeleton-title">
+            <span className="home-skeleton-line home-skeleton-progress-title" />
+          </div>
+          <div className="home-plan">
+            <span className="home-skeleton-line home-skeleton-plan" />
+          </div>
+        </div>
+        <div className="design-progress">
+          <div>
+            <span className="home-skeleton-line home-skeleton-count" />
+          </div>
+          <div className="home-skeleton-bar" />
+        </div>
+        <div className="home-levels">
+          <div>
+            <span className="home-skeleton-line home-skeleton-plan" />
+          </div>
+          <div>
+            <span className="home-skeleton-line home-skeleton-plan" />
+          </div>
+        </div>
+        <div className="home-next-milestone">
+          <div className="home-plan">
+            <span className="home-skeleton-line home-skeleton-plan" />
+          </div>
+          <p>
+            <span className="home-skeleton-line home-skeleton-plan" />
+          </p>
+          <p>
+            <span className="home-skeleton-line home-skeleton-count" />
+          </p>
+        </div>
+      </Card>
+      <Card>
+        <div className="home-title">
+          <div className="home-skeleton-title">
+            <span className="home-skeleton-line home-skeleton-week-title" />
+          </div>
+          <div className="design-button design-button--secondary home-skeleton-control">
+            <span className="home-skeleton-line home-skeleton-history" />
+          </div>
+        </div>
+        <div className="home-week">
+          {weekdays.map((day) => (
+            <div className="home-skeleton-weekday" key={day}>
+              <div>
+                <span className="home-skeleton-line home-skeleton-weekday-label" />
+              </div>
+              <div className="home-day">
+                <div>
+                  <span className="home-skeleton-line home-skeleton-date" />
+                </div>
+                <div>
+                  <span className="home-skeleton-line home-skeleton-mark" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card className="home-today">
+        <div className="home-skeleton-title">
+          <span className="home-skeleton-line home-skeleton-lesson-title" />
+        </div>
+        <div className="design-button design-button--primary home-skeleton-control">
+          <span className="home-skeleton-line home-skeleton-start" />
+        </div>
+      </Card>
+      <div className="home-feature-links">
+        {[2, 5].map((cards) => (
+          <div
+            className="design-button design-button--secondary home-skeleton-control"
+            key={cards}
+          >
+            <FlashcardStackIcon cards={cards} />
+            <div>
+              <span
+                className={
+                  cards === 2
+                    ? 'home-skeleton-line home-skeleton-plan'
+                    : 'home-skeleton-line home-skeleton-start'
+                }
+              />{' '}
+              <br className="phone-break" />
+              <span className="home-skeleton-line home-skeleton-flashcard-label" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function LearningHome({
   getToken,
   onAccountChange,
@@ -328,40 +444,7 @@ export function LearningHome({
         {signOut}
       </Card>
     ) : (
-      <div
-        className="learning-home home-dashboard home-skeleton"
-        role="status"
-        aria-label="Loading Home"
-      >
-        <Card>
-          <span className="home-skeleton-heading" />
-          <span className="home-skeleton-progress" />
-          <span className="home-skeleton-heading" />
-        </Card>
-        <Card>
-          <div className="home-title">
-            <span className="home-skeleton-heading" />
-            <span className="home-skeleton-history" />
-          </div>
-          <div className="home-week">
-            {weekdays.map((day) => (
-              <span key={day} className="home-skeleton-day" />
-            ))}
-          </div>
-        </Card>
-        <Card>
-          <span className="home-skeleton-heading" />
-          <span className="home-skeleton-action" />
-        </Card>
-        <div className="home-feature-links">
-          <Card>
-            <span className="home-skeleton-heading" />
-          </Card>
-          <Card>
-            <span className="home-skeleton-heading" />
-          </Card>
-        </div>
-      </div>
+      <HomeSkeleton headerSlot={headerSlot} />
     );
 
   if (lesson)

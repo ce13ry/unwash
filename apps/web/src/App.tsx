@@ -40,7 +40,7 @@ import { isReadingGoalsPreview } from './reading-goals-preview';
 import { useTrackFont } from './use-character-fonts';
 import { Diagnosis } from './Diagnosis';
 import { LearningPlan } from './LearningPlan';
-import { LearningHome } from './LearningHome';
+import { HomeSkeleton, LearningHome } from './LearningHome';
 import { AccountData } from './AccountData';
 import { releaseOtherLearner, removeDevice } from './reminders';
 import './styles.css';
@@ -57,6 +57,24 @@ const paths = {
 };
 
 const preferencesStep = offerPronunciationChoice ? 'pronunciation' : 'track';
+
+function StartupSkeleton() {
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+  return (
+    <PageShell
+      title="Unwash"
+      className="home-shell"
+      header={
+        <div className="account-bar">
+          <span className="account-brand">Unwash</span>
+          <span ref={setHeaderSlot} />
+        </div>
+      }
+    >
+      <HomeSkeleton headerSlot={headerSlot} />
+    </PageShell>
+  );
+}
 
 function SignedInAccount() {
   const { getToken, userId } = useAuth();
@@ -230,10 +248,11 @@ function SignedInAccount() {
     }
   }
 
+  if (!account && issue !== 'load' && issue !== 'expired')
+    return <StartupSkeleton />;
+
   // Home signs out from Settings and shows its Settings button in the header.
-  const onHome =
-    issue !== 'expired' &&
-    (step === 'home' || (!account && !issue && path === paths.home));
+  const onHome = issue !== 'expired' && step === 'home';
   const signOutButton = (
     <Button variant="secondary" onClick={() => void signOut()}>
       Sign out
@@ -244,7 +263,7 @@ function SignedInAccount() {
   );
   const actions = (
     <div className="account-bar">
-      <span>Unwash</span>
+      <span className="account-brand">Unwash</span>
       {!onHome && signOutButton}
       <span ref={setHeaderSlot} />
     </div>
@@ -285,21 +304,15 @@ function SignedInAccount() {
         </Card>
       ) : !account ? (
         <Card>
-          {issue === 'load' ? (
-            <>
-              <p role="alert">Your account could not be loaded.</p>
-              <Button
-                onClick={() => {
-                  setIssue(null);
-                  refresh();
-                }}
-              >
-                Try again
-              </Button>
-            </>
-          ) : (
-            <p role="status">Loading your account…</p>
-          )}
+          <p role="alert">Your account could not be loaded.</p>
+          <Button
+            onClick={() => {
+              setIssue(null);
+              refresh();
+            }}
+          >
+            Try again
+          </Button>
         </Card>
       ) : (
         <>
@@ -518,7 +531,7 @@ function ChoiceForm<Value extends string>({
 
 function AccountEntry() {
   const { isLoaded, isSignedIn, sessionId, userId } = useAuth();
-  if (!isLoaded) return null;
+  if (!isLoaded) return <StartupSkeleton />;
   if (!isSignedIn) {
     return (
       <PageShell
@@ -573,11 +586,7 @@ export function App() {
         </PageShell>
       </ClerkFailed>
       <ClerkLoading>
-        <PageShell title="Unwash">
-          <Card>
-            <p role="status">Connecting to sign-in…</p>
-          </Card>
-        </PageShell>
+        <StartupSkeleton />
       </ClerkLoading>
       <ClerkLoaded>
         <AccountEntry />
