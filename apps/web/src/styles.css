@@ -255,9 +255,7 @@ html:has(.lesson-title--sticky) {
 }
 
 .learn-card h4,
-.learn-card ul,
-.learn-card h4,
-.review-answer :is(h3, h4) {
+.learn-card ul {
   margin: 0;
   font-size: 1.5rem;
   text-align: center;
@@ -378,23 +376,24 @@ html:has(.lesson-title--sticky) {
   }
 }
 
-.review-prompt {
-  display: grid;
-  inline-size: 100%;
-  overflow-wrap: normal;
-}
-
-.review-prompt::before {
-  content: attr(data-gloss);
-  visibility: hidden;
+/* Reserve three lines on both sides so the actions stay put between cards. */
+.review-prompt,
+.review-gloss {
   font-size: 1.5rem;
-  font-weight: 700;
+  line-height: 1.5;
+  block-size: 3lh;
+  align-content: safe center;
 }
 
-.review-prompt::before,
 .review-prompt > span {
-  grid-area: 1 / 1;
-  place-self: center;
+  font-size: var(--type-ui);
+}
+
+.review-gloss {
+  margin: 0;
+  text-align: center;
+  overflow: auto;
+  overflow-wrap: anywhere;
 }
 
 .review-answer > :is(.design-button, .review-note) {

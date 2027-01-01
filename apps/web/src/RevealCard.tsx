@@ -76,7 +76,9 @@ export function RevealCard({
         />
       </div>
       {grid}
-      <Heading id={answerHeading}>{card.gloss}</Heading>
+      <Heading className="review-gloss" id={answerHeading} tabIndex={0}>
+        {card.gloss}
+      </Heading>
       {actions ?? (
         <>
           <Button
@@ -105,8 +107,7 @@ export function RevealCard({
       onClick={onReveal}
     >
       {grid}
-      {/* CSS reserves the meaning's space without exposing it as text. */}
-      <span className="review-prompt" data-gloss={card.gloss}>
+      <span className="review-prompt">
         <span>Tap to Reveal</span>
       </span>
     </Button>
